@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "version": 1,
+  "patterns": [
+    { "id": "flat", "name": "Flat" },
+    {
+      "id": "melt",
+      "name": "Melt",
+      "grid": { "columns": 10, "rows": 10 },
+      "distortions": [{ "type": "noise", "algorithm": "simplex", "amplitude": 0.9, "frequency": 1.5, "warp": 1.2 }]
+    },
+    {
+      "id": "crinkle",
+      "name": "Crinkle",
+      "grid": { "columns": 12, "rows": 12 },
+      "distortions": [{ "type": "noise", "algorithm": "worley", "amplitude": 0.35, "frequency": 3, "octaves": 2 }]
+    },
+    {
+      "id": "current",
+      "name": "Current",
+      "grid": { "columns": 9, "rows": 9, "rotation": 45 },
+      "distortions": [{ "type": "noise", "algorithm": "perlin", "flow": "curl", "amplitude": 1.4, "frequency": 1.2, "octaves": 2 }]
+    },
+    {
+      "id": "pour",
+      "name": "Pour",
+      "detail": 32,
+      "distortions": [{ "type": "swirl", "strength": 220, "radius": 0.6 }]
+    },
+    {
+      "id": "lens",
+      "name": "Lens",
+      "colors": { "a": "#2B1D14", "b": "#D9A066" },
+      "distortions": [{ "type": "bulge", "strength": 1.2, "radius": 0.5 }]
+    },
+    {
+      "id": "bloom",
+      "name": "Bloom",
+      "grid": { "columns": 14, "rows": 14 },
+      "detail": 24,
+      "distortions": [
+        { "type": "ripple", "amplitude": 0.5, "wavelength": 0.12, "decay": 0.8 },
+        { "type": "noise", "algorithm": "simplex", "amplitude": 0.2, "frequency": 4 }
+      ]
+    },
+    {
+      "id": "banner",
+      "name": "Banner",
+      "size": { "width": 1600, "height": 600 },
+      "grid": { "columns": 16, "rows": 6 },
+      "distortions": [{ "type": "wave", "axis": "both", "amplitude": 0.4, "frequency": 1.2 }]
+    }
+  ]
+}

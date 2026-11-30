@@ -7,7 +7,10 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "mobile": "pnpm --filter @dialed/mobile start"
+    "mobile": "pnpm --filter @dialed/mobile start",
+    "test": "turbo run test",
+    "tools:checkers": "npm --prefix tools/checkers run dev",
+    "patterns": "pnpm --filter @dialed/patterns patterns"
   },
   "devDependencies": {
     "turbo": "^2.11.13",

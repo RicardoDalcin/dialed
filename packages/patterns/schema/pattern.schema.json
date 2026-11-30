@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dialed:pattern:v1",
+  "title": "Dialed pattern document",
+  "description": "One or more checker pattern specs. Every field except `patterns` and each pattern's `id` has a default. Validate and preview with: pnpm --filter @dialed/patterns patterns render <file>",
+  "type": "object",
+  "required": ["patterns"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "patterns": { "type": "array", "items": { "$ref": "#/$defs/checker" } }
+  },
+  "$defs": {
+    "vec2": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "checker": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Unique within the document. Used as the output file name." },
+        "name": { "type": "string" },
+        "type": { "const": "checker", "default": "checker" },
+        "size": {
+          "type": "object",
+          "description": "Design size in px. Renderers scale uniformly to any output size.",
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "number", "minimum": 1, "maximum": 16384, "default": 1080 },
+            "height": { "type": "number", "minimum": 1, "maximum": 16384, "default": 1080 }
+          }
+        },
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "columns": { "type": "integer", "minimum": 1, "maximum": 128, "default": 8 },
+            "rows": { "type": "integer", "minimum": 1, "maximum": 128, "default": 8 },
+            "rotation": { "type": "number", "default": 0, "description": "Degrees around the artboard centre." },
+            "offset": { "$ref": "#/$defs/vec2", "default": [0, 0], "description": "Shift in cells." }
+          }
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "a": { "$ref": "#/$defs/color", "default": "#F2EDE4", "description": "Artboard fill and even cells." },
+            "b": { "$ref": "#/$defs/color", "default": "#2B1D14", "description": "Odd cells." }
+          }
+        },
+        "detail": { "type": "integer", "minimum": 1, "maximum": 64, "default": 16, "description": "Edge subdivisions per cell. Raise for strong distortions." },
+        "distortions": {
+          "type": "array",
+          "default": [],
+          "description": "Applied in order; each displaces the output of the previous one.",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/noise" },
+              { "$ref": "#/$defs/wave" },
+              { "$ref": "#/$defs/swirl" },
+              { "$ref": "#/$defs/bulge" },
+              { "$ref": "#/$defs/ripple" }
+            ]
+          }
+        }
+      }
+    },
+    "noise": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "noise" },
+        "algorithm": { "enum": ["perlin", "simplex", "value", "worley"], "default": "simplex", "description": "perlin/simplex: smooth organic. value: softer, blockier. worley: cellular, crinkled." },
+        "seed": { "type": "integer", "default": 1 },
+        "amplitude": { "type": "number", "minimum": -16, "maximum": 16, "default": 0.6, "description": "Peak displacement in cells." },
+        "frequency": { "type": "number", "minimum": 0, "maximum": 64, "default": 2, "description": "Noise features across the shorter artboard side." },
+        "octaves": { "type": "integer", "minimum": 1, "maximum": 8, "default": 3 },
+        "lacunarity": { "type": "number", "minimum": 1, "maximum": 4, "default": 2 },
+        "gain": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 },
+        "fractal": { "enum": ["fbm", "ridged", "billow"], "default": "fbm" },
+        "flow": { "enum": ["vector", "curl"], "default": "vector", "description": "vector: x/y pushed by independent fields. curl: swirling flow that folds less." },
+        "warp": { "type": "number", "minimum": 0, "maximum": 8, "default": 0, "description": "Domain-warp strength. 0 disables." }
+      }
+    },
+    "wave": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "wave" },
+        "axis": { "enum": ["x", "y", "both"], "default": "x" },
+        "amplitude": { "type": "number", "minimum": -16, "maximum": 16, "default": 0.5, "description": "Peak displacement in cells." },
+        "frequency": { "type": "number", "minimum": 0, "maximum": 64, "default": 1.5, "description": "Full waves across the shorter artboard side." },
+        "phase": { "type": "number", "default": 0, "description": "Degrees." }
+      }
+    },
+    "swirl": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "swirl" },
+        "center": { "$ref": "#/$defs/vec2", "default": [0.5, 0.5], "description": "Fraction of artboard width/height." },
+        "radius": { "type": "number", "minimum": 0, "maximum": 4, "default": 0.45, "description": "Fraction of the shorter artboard side." },
+        "strength": { "type": "number", "minimum": -1440, "maximum": 1440, "default": 120, "description": "Degrees of twist at the centre." }
+      }
+    },
+    "bulge": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "bulge" },
+        "center": { "$ref": "#/$defs/vec2", "default": [0.5, 0.5] },
+        "radius": { "type": "number", "minimum": 0, "maximum": 4, "default": 0.45 },
+        "strength": { "type": "number", "minimum": -2, "maximum": 2, "default": 0.8, "description": "Positive bulges, negative pinches." }
+      }
+    },
+    "ripple": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "ripple" },
+        "center": { "$ref": "#/$defs/vec2", "default": [0.5, 0.5] },
+        "amplitude": { "type": "number", "minimum": -16, "maximum": 16, "default": 0.35, "description": "Peak radial displacement in cells." },
+        "wavelength": { "type": "number", "minimum": 0.005, "maximum": 4, "default": 0.18, "description": "Crest spacing, fraction of the shorter side." },
+        "decay": { "type": "number", "minimum": 0, "maximum": 32, "default": 1.5 },
+        "phase": { "type": "number", "default": 0, "description": "Degrees." }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@dialed/patterns",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema.json": "./schema/pattern.schema.json"
+  },
+  "bin": {
+    "dialed-patterns": "./bin/patterns.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/*.test.ts && node scripts/sync-tools.mjs --check",
+    "patterns": "node ./bin/patterns.ts",
+    "sync:tools": "node scripts/sync-tools.mjs",
+    "check:tools": "node scripts/sync-tools.mjs --check"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.19",
+    "typescript": "~6.0.3"
+  }
+}

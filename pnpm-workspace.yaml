@@ -1,3 +1,5 @@
 packages:
   - "apps/*"
   - "packages/*"
+# tools/* are standalone Toolcraft apps with their own npm install (Toolcraft
+# forbids workspace dependencies). See tools/README.md.
