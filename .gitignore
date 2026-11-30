@@ -1,0 +1,15 @@
+node_modules/
+.turbo/
+dist/
+.expo/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+.env*.local
+.DS_Store
+npm-debug.*
+yarn-error.*
+*.log
+# native folders (managed via prebuild)
+apps/*/ios/
+apps/*/android/
