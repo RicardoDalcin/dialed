@@ -228,6 +228,34 @@
           "seed": 12
         }
       ]
+    },
+    {
+      "id": "c-taste-bg",
+      "size": {
+        "width": 1000,
+        "height": 1000
+      },
+      "grid": {
+        "columns": 10,
+        "rows": 10
+      },
+      "colors": {
+        "a": "#f8f2e5",
+        "b": "#f1e6d5"
+      },
+      "detail": 24,
+      "distortions": [
+        {
+          "type": "ripple",
+          "center": [
+            0.85,
+            0.1
+          ],
+          "amplitude": 0.6,
+          "wavelength": 0.16,
+          "decay": 0.3
+        }
+      ]
     }
   ]
 }

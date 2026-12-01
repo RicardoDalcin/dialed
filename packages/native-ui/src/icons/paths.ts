@@ -39,6 +39,8 @@ export const uiIcons = {
   mic: [{ rect: [9, 3.5, 6, 11, 3] }, { d: 'M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V20.5' }],
   check: [{ d: 'm5 12.5 4.5 4.5L19 7.5' }],
   person: [{ circle: [12, 8.5, 3.5] }, { d: 'M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5' }],
+  /** Filled: ratings. Draw unrated stars in `color.inactive`, rated ones in `color.accent`. */
+  star: [{ d: 'M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.6l-5.1 2.8L8 13.6l-4.3-4 5.8-.7L12 3.6Z', fill: true }],
 } as const satisfies Record<string, readonly IconShape[]>;
 
 export const methodIcons = {

@@ -9,7 +9,8 @@ Line icons on a 24pt grid with round caps and joins. Source:
 
 - `name` — one of the names below. Nothing else exists; new icons are drawn
   on the same grid and added to `paths.ts`.
-- `size` — 20, 24 (default) or 28. Other sizes blur the 1.6/1.8 strokes.
+- `size` — 20, 24 (default) or 28. Other sizes blur the 1.6/1.8 strokes. The
+  one exception is `star`, which is filled: `StarRating` draws it at 36.
 - `color` — leave it out. It defaults to the surface's text color, and inside
   `Button`, `IconButton` and `Chip` the control sets it.
 

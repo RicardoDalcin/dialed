@@ -17,7 +17,8 @@
     "react-native": "*",
     "react-native-svg": "*",
     "@shopify/react-native-skia": "*",
-    "react-native-reanimated": "*"
+    "react-native-reanimated": "*",
+    "expo-glass-effect": "*"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
@@ -30,6 +31,9 @@
       "optional": true
     },
     "react-native-reanimated": {
+      "optional": true
+    },
+    "expo-glass-effect": {
       "optional": true
     }
   }

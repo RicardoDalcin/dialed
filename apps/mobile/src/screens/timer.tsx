@@ -24,13 +24,21 @@ export default function TimerScreen() {
   const { method: id } = useLocalSearchParams<{ method: string }>();
   const method = methodById(id ?? '');
   const router = useRouter();
-  const close = () => (router.canDismiss() ? router.dismissAll() : router.replace('/'));
+  const close = () => (router.canDismiss() ? router.dismissAll() : router.replace('/(tabs)/index'));
 
   if (!method) return <UnknownMethod onClose={close} />;
-  return <Timer method={method} onClose={close} />;
+  return (
+    <Timer
+      method={method}
+      onClose={close}
+      onFinish={(elapsed) =>
+        router.replace({ pathname: '/taste/[method]', params: { method: method.id, time: String(Math.round(elapsed)) } })
+      }
+    />
+  );
 }
 
-function Timer({ method, onClose }: { method: Method; onClose: () => void }) {
+function Timer({ method, onClose, onFinish: finish }: { method: Method; onClose: () => void; onFinish: (elapsed: number) => void }) {
   // The screen stays on for the whole brew. Deactivating can race activation (web, Android): don't throw.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const insets = useSafeAreaInsets();
@@ -38,6 +46,7 @@ function Timer({ method, onClose }: { method: Method; onClose: () => void }) {
   const timer = useBrewTimer();
   const { elapsed, phase } = timer;
 
+  const onFinish = () => finish(elapsed);
   const total = brewLength(method);
   const done = elapsed >= total;
   const index = done ? method.steps.length : Math.max(0, method.steps.findIndex((s) => elapsed < s.end));
@@ -127,7 +136,7 @@ function Timer({ method, onClose }: { method: Method; onClose: () => void }) {
               size="lg"
               onPress={phase === 'running' ? timer.pause : timer.resume}
             />
-            <Button variant="primary" size="lg" icon="check" onPress={onClose} style={{ flex: 1 }}>
+            <Button variant="primary" size="lg" icon="check" onPress={onFinish} style={{ flex: 1 }}>
               Finish brew
             </Button>
           </View>

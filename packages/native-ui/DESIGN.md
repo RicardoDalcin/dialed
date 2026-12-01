@@ -18,6 +18,7 @@ touch that part of a screen.
 | [docs/tiles.md](docs/tiles.md) | show a brew method or a bag as a tappable block |
 | [docs/navigation.md](docs/navigation.md) | build a screen that scrolls under the tab dock |
 | [docs/timer.md](docs/timer.md) | touch the brew timer, its dial or the moving checker field |
+| [docs/rating-and-notes.md](docs/rating-and-notes.md) | ask how something was, or take a note |
 | [docs/choices-and-tags.md](docs/choices-and-tags.md) | ask a quick question or label an item |
 | [docs/icons.md](docs/icons.md) | draw an icon |
 | [docs/texture.md](docs/texture.md) | put a checker pattern behind something |

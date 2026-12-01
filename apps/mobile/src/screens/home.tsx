@@ -15,7 +15,7 @@ import {
 } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Animated, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -26,33 +26,41 @@ import {
   grams,
   greeting,
   recipe,
+  sortBags,
   timeOfDay,
 } from '@/data/format';
 import { brewLength, methods, openBags, unlinkedBrew, type Bag, type Method } from '@/data/sample';
 
 const byId = (id: Method['id']) => methods.find((m) => m.id === id)!;
 
-// Bags in their window first, then resting ones, then the last few grams.
-const stateOrder = { peak: 0, resting: 1, low: 2 } as const;
-const sortedBags = [...openBags].sort((a, b) => stateOrder[bagState(a)] - stateOrder[bagState(b)]);
+const sortedBags = sortBags(openBags);
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const featured = sortedBags[0];
+  const [scrollY] = useState(() => new Animated.Value(0));
+  // Pulling down past the top (iOS bounce) moves the content but not the texture:
+  // it shifts up by exactly the overscroll. Scrolling down, it scrolls away as usual.
+  const pin = scrollY.interpolate({ inputRange: [-1, 0], outputRange: [-1, 0], extrapolateLeft: 'extend', extrapolateRight: 'clamp' });
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: Platform.OS !== 'web',
+        })}
+        scrollEventThrottle={16}
         contentContainerStyle={{
           paddingTop: insets.top,
           paddingBottom: insets.bottom + dockClearance + layout.section,
           paddingHorizontal: layout.gutter,
         }}>
         {/* Tonal checker behind the top of the screen, fading into the cream. */}
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 480 }}>
+        <Animated.View
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 480, transform: [{ translateY: pin }] }}>
           <Texture id="c-home-bg" fade />
-        </View>
+        </Animated.View>
 
         <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <IconButton icon="person" label="Profile and settings" onPress={() => router.navigate('/gear')} />
@@ -76,7 +84,7 @@ export default function HomeScreen() {
                     icon={m.kind}
                     name={m.name}
                     detail={`${recipe(m)} · ${formatClock(brewLength(m))}`}
-                    onPress={() => router.push(`/brew/${m.id}`)}
+                    onPress={() => router.push({ pathname: '/brew/[method]', params: { method: m.id } })}
                     style={{ flex: 1 }}
                   />
                 ))}
@@ -107,12 +115,13 @@ export default function HomeScreen() {
                   stateTone={bagStateTone[state]}
                   name={b.name}
                   detail={`${b.roaster} · ${grams(b.left)} left`}
+                  onPress={() => router.push({ pathname: '/bag/[id]', params: { id: b.id } })}
                 />
               );
             })}
           </ScrollView>
         </Section>
-      </ScrollView>
+      </Animated.ScrollView>
     </Surface>
   );
 }
@@ -138,7 +147,7 @@ function Lead({ bag }: { bag: Bag }) {
         title={`Start ${usual.name}`}
         detail={`${recipe(usual)} · grind ${usual.grind}`}
         icon={usual.kind}
-        onPress={() => router.push(`/brew/${usual.id}`)}
+        onPress={() => router.push({ pathname: '/brew/[method]', params: { method: usual.id } })}
         style={{ marginTop: 22 }}
       />
     </>

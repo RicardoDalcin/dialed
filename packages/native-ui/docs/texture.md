@@ -24,7 +24,7 @@ Give it a sized parent; it never sizes itself.
 <Svg><Path d={toSvgPathData(buildCheckerGeometry(spec))} /></Svg>
 ```
 
-Ids that exist: `c-home-bg`, `p-v60`, `p-aero`, `p-moka`, `p-espresso`,
+Ids that exist: `c-home-bg`, `c-taste-bg`, `p-v60`, `p-aero`, `p-moka`, `p-espresso`,
 `m-bag-0`, `m-bag-1`, `m-bag-2`, `p-bag-hero`. Nothing else exists; the
 `TextureId` type is checked.
 
@@ -37,7 +37,7 @@ Ids that exist: `c-home-bg`, `p-v60`, `p-aero`, `p-moka`, `p-espresso`,
 
 - **Tonal** — two close shades of the surface's own tone. It should be felt,
   not read: if you notice the checker before the text on top, it's too strong.
-  - Top of cream screens (`c-home-bg`: cream / cream2), with `fade`.
+  - Top of cream screens (`c-home-bg`, `c-taste-bg`: cream / cream2), with `fade`.
   - Bag cards (`m-bag-0`: green / a darker green).
   - The timer field (`m-timer-bg`: deep green / green), which drifts.
 - **Full contrast** — the tone against a light color. Only where the pattern
@@ -64,7 +64,7 @@ Does text sit directly on this area?
 
 Baking simplifies each cell to within half an artboard pixel and rounds to
 whole pixels, which cuts a pattern from about 300 KB of path data to under
-20 KB. The nine textures above are 87 KB together.
+20 KB. The ten textures above are 99 KB together.
 
 ## Rules
 

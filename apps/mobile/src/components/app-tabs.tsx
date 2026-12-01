@@ -1,7 +1,10 @@
-import { Dock, color, layout, type DockTab } from '@dialed/native-ui';
+import { Dock, color, type DockFeedback, type DockMenuOption, type DockTab } from '@dialed/native-ui';
+import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
-import { View } from 'react-native';
+
+import { methods } from '@/data/sample';
+import { usualMethod } from '@/data/usual';
 
 type TabKey = 'index' | 'journal' | 'beans' | 'gear';
 
@@ -11,6 +14,19 @@ const tabs: readonly DockTab<TabKey>[] = [
   { key: 'beans', label: 'Beans', icon: 'beans' },
   { key: 'gear', label: 'Gear', icon: 'gear' },
 ];
+
+const brewOptions: DockMenuOption<string>[] = methods.map((m) => ({
+  key: m.id,
+  label: m.name,
+  icon: m.kind,
+  tone: m.tone,
+}));
+
+const feedback = (event: DockFeedback) => {
+  // A firmer tick when the menu opens, a light one per option under the finger.
+  if (event === 'open') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  else Haptics.selectionAsync().catch(() => {});
+};
 
 export default function AppTabs() {
   return (
@@ -25,9 +41,10 @@ export default function AppTabs() {
   );
 }
 
-/** Floats the dock over the screens instead of reserving a bar at the bottom. */
+/** The dock floats over the screens (it fills the navigator and lets touches through) instead of reserving a bar. */
 function DockBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const router = useRouter();
+  const usual = usualMethod();
   const current = state.routes[state.index]?.name;
   const active = tabs.find((t) => t.key === current)?.key ?? ('' as TabKey);
 
@@ -39,18 +56,18 @@ function DockBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   };
 
   return (
-    <View
-      style={{
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 0,
-        paddingHorizontal: layout.gutter,
-        // Sits just above the home indicator, not on top of it.
-        paddingBottom: Math.max(insets.bottom - 12, 12),
-        pointerEvents: 'box-none',
-      }}>
-      <Dock tabs={tabs} active={active} onTabPress={onTabPress} action={{ icon: 'brew', label: 'Start a brew', onPress: () => router.push('/brew') }} />
-    </View>
+    <Dock
+      tabs={tabs}
+      active={active}
+      onTabPress={onTabPress}
+      bottomInset={insets.bottom}
+      onFeedback={feedback}
+      action={{
+        icon: 'brew',
+        label: `Start ${usual.name}`,
+        onPress: () => router.push({ pathname: '/brew/[method]', params: { method: usual.id } }),
+        menu: { options: brewOptions, onPick: (id) => router.push({ pathname: '/brew/[method]', params: { method: id } }) },
+      }}
+    />
   );
 }

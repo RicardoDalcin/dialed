@@ -26,6 +26,8 @@ export const color = {
   border: alpha(p.green, 0.12),
   /** Hairline separators. */
   divider: alpha(p.green, 0.08),
+  /** Dims the screen under a menu that floats over everything (the Brew radial). Never under text. */
+  scrim: alpha(p.ink, 0.5),
   /** Unselected star glyphs. Decorative only. */
   inactive: p.sand,
 } as const;

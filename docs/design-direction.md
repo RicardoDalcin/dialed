@@ -54,8 +54,11 @@ bold parts.
 - Home has three ways to start a brew: the primary button, the method tiles and the
   Brew button. The Brew button should probably open a method picker sheet rather than
   repeat the others.
-  - **Done (2026-12-01):** the Brew button opens a "What are you brewing?" sheet of
-    method tiles; Start and the tiles on Home go straight to the timer.
+  - **Decided (2026-12-01):** a tap on the Brew button starts the usual method; holding
+    it fans the methods out in a radial menu above it (slide and let go, or let go and
+    tap). Start and the tiles on Home go straight to the timer.
+  - **Rejected:** a "What are you brewing?" sheet of method tiles. It made the Brew
+    button a slower copy of the tiles on Home.
 
 ## Phone test: animated checkers (2026-11-30)
 

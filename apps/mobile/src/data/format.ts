@@ -38,3 +38,8 @@ export function greeting(now = new Date()) {
   if (h < 18) return 'Good afternoon';
   return 'Good evening';
 }
+
+const stateOrder: Record<BagState, number> = { peak: 0, resting: 1, low: 2 };
+
+/** Bags in their window first, then resting ones, then the last few grams. */
+export const sortBags = (bags: Bag[]) => [...bags].sort((a, b) => stateOrder[bagState(a)] - stateOrder[bagState(b)]);

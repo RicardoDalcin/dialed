@@ -50,8 +50,9 @@ It needs `@shopify/react-native-skia` and `react-native-reanimated` in the app
   right after the app was in the background. The screen stays awake.
 - **The step line is announced** (`aria-live="polite"`); the clock isn't, or a
   screen reader would talk every second.
-- **It's a full-screen modal with no swipe to dismiss.** Close and Finish go
-  back with `router.dismissAll()`.
+- **It's a full-screen modal with no swipe to dismiss.** Close goes back with
+  `router.dismissAll()`; Finish brew replaces the timer with the taste screen
+  ([rating-and-notes.md](rating-and-notes.md)), passing the brew's length.
 
 ```tsx
 // Correct: one dial, sized for the phone; the field follows the timer state

@@ -11,7 +11,17 @@ export { Tag, type TagProps, type TagTone } from './components/Tag';
 export { HeroButton, type HeroButtonProps } from './components/HeroButton';
 export { Texture, type TextureId, type TextureProps } from './components/Texture';
 export { MethodTile, BagCard, type MethodTileProps, type BagCardProps } from './components/Tiles';
-export { Dock, dockClearance, type DockProps, type DockTab } from './components/Dock';
+export {
+  Dock,
+  dockClearance,
+  type DockAction,
+  type DockFeedback,
+  type DockMenuOption,
+  type DockProps,
+  type DockTab,
+} from './components/Dock';
 export { CheckerField, type CheckerFieldProps } from './components/CheckerField';
 export { TimerDial, formatClock, type TimerDialProps } from './components/TimerDial';
 export type { FieldId } from './textures/fields';
+export { StarRating, ratingWords, type StarRatingProps } from './components/StarRating';
+export { Composer, type ComposerProps } from './components/Composer';

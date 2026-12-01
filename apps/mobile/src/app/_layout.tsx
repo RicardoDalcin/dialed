@@ -31,10 +31,11 @@ export default function RootLayout() {
       <AnimatedSplashOverlay />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
         <Stack.Screen name="(tabs)" />
-        {/* The Brew button's method picker. */}
-        <Stack.Screen name="brew/index" options={{ presentation: 'modal' }} />
         {/* The timer covers everything, and a stray swipe can't throw a running brew away. */}
         <Stack.Screen name="brew/[method]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+        {/* Straight after Finish brew; closing it goes back to Home. */}
+        <Stack.Screen name="taste/[method]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+        <Stack.Screen name="bag/[id]" />
       </Stack>
     </ThemeProvider>
   );

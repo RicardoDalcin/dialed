@@ -38,8 +38,9 @@ function ChipBase({ children, selected, icon, onPress, style, radio }: ChipProps
       style={[
         {
           minHeight: 44,
-          paddingLeft: icon ? 12 : 16,
-          paddingRight: 16,
+          // ChoiceGroup chips share the row equally, so they need less side room for "Balanced" to fit at 320pt.
+          paddingLeft: radio ? 8 : icon ? 12 : 16,
+          paddingRight: radio ? 8 : 16,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',

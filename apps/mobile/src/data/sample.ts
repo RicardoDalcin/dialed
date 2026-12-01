@@ -105,6 +105,19 @@ export const brewLength = (m: Method) => m.steps.at(-1)?.end ?? 0;
 
 export const methodById = (id: string) => methods.find((m) => m.id === id);
 
+export type Brew = {
+  /** Brew number for this bag, counting up. */
+  n: number;
+  method: Method['id'];
+  grind: number;
+  /** °C. */
+  temp: number;
+  /** 1–5, in halves. */
+  rating: number;
+  /** How the person described it, lower case: "balanced and sweet". */
+  taste: string;
+};
+
 export type Bag = {
   id: string;
   roaster: string;
@@ -112,6 +125,8 @@ export type Bag = {
   name: string;
   /** What the person says out loud. */
   short: string;
+  /** "Huila, Colombia". */
+  origin: string;
   roasted: Date;
   /** Grams left. */
   left: number;
@@ -120,46 +135,90 @@ export type Bag = {
   texture: TextureId;
   /** The method this bag is usually brewed with. */
   usual: Method['id'];
+  /** Tasting notes from the roaster. */
+  notes: string[];
+  /** Whatever the bag says; any of these can be missing. */
+  facts: { producer?: string; variety?: string; process?: string; altitude?: string };
+  /** Oldest first. */
+  brews: Brew[];
 };
 
 export const openBags: Bag[] = [
   {
     id: 'pink-bourbon',
     roaster: 'Friedhats',
-    name: 'Pink Bourbon, Thermal Shock Natural',
+    name: 'Finca La Esperanza Pink Bourbon, Thermal Shock Natural',
     short: 'Pink Bourbon',
+    origin: 'Huila, Colombia',
     roasted: daysAgo(18),
     left: 142,
     weight: 250,
     tone: 'green',
     texture: 'm-bag-0',
     usual: 'v60',
+    notes: ['Raspberry', 'Hibiscus', 'Cacao nib'],
+    facts: { producer: 'Jairo Arcila', variety: 'Pink Bourbon', process: 'Thermal shock natural', altitude: `1,750${nb}m` },
+    brews: [
+      { n: 1, method: 'v60', grind: 18, temp: 94, rating: 2.5, taste: 'bitter and dry' },
+      { n: 2, method: 'v60', grind: 19, temp: 94, rating: 3, taste: 'a bit bitter' },
+      { n: 3, method: 'v60', grind: 20, temp: 94, rating: 3, taste: 'bitter at the end' },
+      { n: 4, method: 'v60', grind: 23, temp: 94, rating: 4, taste: 'bright, light body' },
+      { n: 5, method: 'v60', grind: 20, temp: 93, rating: 3.5, taste: 'heavy' },
+      { n: 6, method: 'v60', grind: 24, temp: 94, rating: 3.5, taste: 'sour and thin' },
+      { n: 7, method: 'v60', grind: 22, temp: 94, rating: 4.5, taste: 'balanced and sweet' },
+      { n: 8, method: 'v60', grind: 21, temp: 94, rating: 4, taste: 'juicy' },
+      { n: 9, method: 'v60', grind: 22, temp: 95, rating: 4, taste: 'sweet, a little flat' },
+      { n: 10, method: 'v60', grind: 25, temp: 94, rating: 3, taste: 'sour' },
+    ],
   },
   {
     id: 'kiamaina',
     roaster: 'Tim Wendelboe',
     name: 'Kiamaina AA',
     short: 'Kiamaina AA',
+    origin: 'Nyeri, Kenya',
     roasted: daysAgo(9),
     left: 198,
     weight: 250,
     tone: 'blue',
     texture: 'm-bag-1',
     usual: 'aero',
+    notes: ['Blackcurrant', 'Grapefruit'],
+    facts: { variety: 'SL28, SL34', process: 'Washed' },
+    brews: [
+      { n: 1, method: 'aero', grind: 18, temp: 92, rating: 3.5, taste: 'sharp, needs rest' },
+      { n: 2, method: 'aero', grind: 17, temp: 92, rating: 4, taste: 'opening up' },
+    ],
   },
   {
     id: 'gatomboya',
     roaster: 'Sey Coffee',
     name: 'Gatomboya Washed SL28/SL34',
     short: 'Gatomboya',
+    origin: 'Nyeri, Kenya',
     roasted: daysAgo(31),
     left: 14,
     weight: 250,
     tone: 'orange',
     texture: 'm-bag-2',
     usual: 'v60',
+    notes: ['Tomato leaf', 'Red currant', 'Cane sugar'],
+    facts: { producer: 'Gatomboya Cooperative', variety: 'SL28, SL34', process: 'Washed', altitude: `1,800${nb}m` },
+    brews: [
+      { n: 1, method: 'v60', grind: 21, temp: 95, rating: 4, taste: 'juicy' },
+      { n: 2, method: 'v60', grind: 22, temp: 95, rating: 4.5, taste: 'sweet and savoury' },
+      { n: 3, method: 'v60', grind: 22, temp: 96, rating: 4.5, taste: 'perfect' },
+      { n: 4, method: 'espresso', grind: 6, temp: 93, rating: 3, taste: 'too sharp as espresso' },
+      { n: 5, method: 'v60', grind: 23, temp: 95, rating: 4, taste: 'a little thin' },
+    ],
   },
 ];
+
+export const bagById = (id: string) => openBags.find((b) => b.id === id);
+
+/** The highest-rated brew, the newest one on a tie. */
+export const bestBrew = (b: Bag) =>
+  b.brews.reduce<Brew | undefined>((best, x) => (!best || x.rating >= best.rating ? x : best), undefined);
 
 /** A brew logged without a bag: Home asks which one it was. */
 export const unlinkedBrew = (() => {

@@ -4,12 +4,14 @@ import {
   Card,
   CheckerField,
   ChoiceGroup,
+  Composer,
   Chip,
   Dock,
   HeroButton,
   Icon,
   IconButton,
   MethodTile,
+  StarRating,
   Surface,
   Tag,
   Text,
@@ -20,6 +22,7 @@ import {
   layout,
   methodIcons,
   radii,
+  ratingWords,
   space,
   tones,
   typeScale,
@@ -492,17 +495,38 @@ const dockTabs = [
   { key: 'gear', label: 'Gear', icon: 'gear' },
 ] as const;
 
+const dockMethods = [
+  { key: 'v60', label: 'V60', icon: 'pourover', tone: 'green' },
+  { key: 'aero', label: 'AeroPress', icon: 'other', tone: 'blue' },
+  { key: 'moka', label: 'Bialetti Moka Express', icon: 'moka', tone: 'orange' },
+  { key: 'espresso', label: 'Espresso', icon: 'espresso', tone: 'ink' },
+] as const;
+
 function DockDemo() {
   const [active, setActive] = useState<(typeof dockTabs)[number]['key']>('home');
+  const [last, setLast] = useState('Tap the Brew button, or hold it.');
   return (
     <figure className="demo demo-phone">
-      <Surface tone="cream" style={{ padding: layout.gutter, paddingTop: 64, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 160 }}>
+      <Surface tone="cream" style={{ height: 460, overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 200 }}>
           <Texture id="c-home-bg" fade />
         </View>
-        <Dock tabs={dockTabs} active={active} onTabPress={setActive} action={{ icon: 'brew', label: 'Start a brew' }} />
+        <Text variant="title" style={{ padding: layout.gutter, paddingTop: 28 }}>
+          {last}
+        </Text>
+        <Dock
+          tabs={dockTabs}
+          active={active}
+          onTabPress={setActive}
+          action={{
+            icon: 'brew',
+            label: 'Start V60',
+            onPress: () => setLast('Starting V60, the usual.'),
+            menu: { options: dockMethods, onPick: (k) => setLast(`Starting ${dockMethods.find((m) => m.key === k)?.label}.`) },
+          }}
+        />
       </Surface>
-      <figcaption>Tap the tabs. The Brew button is an action, not a tab.</figcaption>
+      <figcaption>Hold the orange button, then slide to a method and let go. Or let go first and click one.</figcaption>
     </figure>
   );
 }
@@ -549,6 +573,40 @@ function TimerDemo() {
   );
 }
 
+// ---------------------------------------------------------------- rating and notes
+
+function RatingDemo() {
+  const [rating, setRating] = useState<number | null>(null);
+  const [note, setNote] = useState('');
+  const [saved, setSaved] = useState<string | null>(null);
+  return (
+    <figure className="demo demo-phone">
+      <Surface tone="cream" style={{ padding: layout.gutter, gap: 8 }}>
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 260 }}>
+          <Texture id="c-taste-bg" fade />
+        </View>
+        <Text variant="display" style={{ marginBottom: 8 }}>
+          How did that one taste?
+        </Text>
+        <StarRating value={rating} onChange={setRating} label="How it tasted" />
+        <Text variant="label" color="muted">
+          {rating ? ratingWords[rating - 1] : 'Tap a star'}
+        </Text>
+        <Text variant="body" color="muted" style={{ marginTop: 16, minHeight: 25 }}>
+          {saved ?? ' '}
+        </Text>
+        <Composer
+          value={note}
+          onChangeText={setNote}
+          placeholder="Add a note…"
+          sendLabel="Save brew"
+          onSend={() => setSaved(`Saved${rating ? ` with ${rating} star${rating > 1 ? 's' : ''}` : ''}${note ? `: “${note}”` : '.'}`)}
+        />
+      </Surface>
+    </figure>
+  );
+}
+
 // ---------------------------------------------------------------- registry
 
 const demos: Record<string, () => ReactNode> = {
@@ -572,6 +630,7 @@ const demos: Record<string, () => ReactNode> = {
   'bag-cards': BagCards,
   dock: DockDemo,
   timer: TimerDemo,
+  rating: RatingDemo,
 };
 
 export function Demo({ name }: { name: string }) {
