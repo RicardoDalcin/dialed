@@ -1,0 +1,537 @@
+/* Direction 4 — Companion+ (mix). Layers on top of v3-companion.css. */
+
+.v-mix {
+  --glass: oklch(0.985 0.01 84 / 0.82);
+  --dock-shadow:
+    0 0 0 1px oklch(0.36 0.07 162 / 0.08),
+    0 2px 6px oklch(0.3 0.04 70 / 0.08),
+    0 14px 30px -10px oklch(0.3 0.04 70 / 0.3);
+}
+
+/* Room for the floating dock to sit over the end of the content. */
+.mx-body {
+  padding-bottom: 112px;
+}
+
+.mx-bagscreen .mx-sheet-body {
+  padding-bottom: 112px;
+}
+
+.mx-primary-go {
+  margin-inline-start: auto;
+  display: flex;
+  opacity: 0.8;
+}
+
+.v-mix .cs-primary-icon {
+  padding-inline-start: 0;
+}
+
+.mx-sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mx-sec-head .cs-h2 {
+  margin: 0;
+}
+
+.mx-link {
+  min-height: 44px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--orange-ink);
+}
+
+/* ---- floating dock ---- */
+
+.cs > .mx-dock {
+  position: sticky;
+  bottom: 28px;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  gap: 10px;
+  margin: -84px 14px 28px; /* overlap the body's bottom padding */
+}
+
+.mx-tabs {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: var(--dock-shadow);
+}
+
+.mx-tab {
+  height: 52px;
+  border-radius: 999px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.mx-tab[aria-current] {
+  background: var(--cream-3);
+  color: var(--green);
+}
+
+.mx-brew {
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+  color: var(--ink);
+  box-shadow: var(--dock-shadow);
+  transition: transform 150ms ease-out;
+}
+
+.mx-brew:active,
+.mx-tile:active,
+.mx-bag:active {
+  transform: scale(0.97);
+}
+
+/* ---- method tiles (from Poster) ---- */
+
+.mx-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mx-tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: 104px auto;
+  border-radius: 24px;
+  overflow: hidden;
+  text-align: start;
+  isolation: isolate;
+  transition: transform 150ms ease-out;
+}
+
+.mx-tile-art {
+  width: 100%;
+  height: 100%;
+}
+
+.mx-tile-v60 { background: var(--green); color: var(--cream); }
+.mx-tile-aero { background: var(--blue); color: var(--cream); }
+.mx-tile-moka { background: var(--orange); color: var(--ink); }
+.mx-tile-espresso { background: var(--ink); color: var(--cream); }
+
+.mx-tile-foot {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px 12px 10px;
+  min-width: 0;
+}
+
+.mx-tile-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.mx-tile-text {
+  display: grid;
+  min-width: 0;
+}
+
+.mx-tile-name {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mx-tile-meta {
+  font-family: var(--sans);
+  font-size: 12px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- open bags (Poster slabs + Companion texture) ---- */
+
+.mx-bags {
+  display: flex;
+  gap: 10px;
+  margin: 4px -20px 0;
+  padding: 0 20px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 20px;
+  scrollbar-width: none;
+}
+
+.mx-bag {
+  position: relative;
+  flex: none;
+  width: 220px;
+  min-height: 200px;
+  display: grid;
+  align-content: space-between;
+  padding: 16px 18px 18px;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: start;
+  scroll-snap-align: start;
+  transition: transform 150ms ease-out;
+}
+
+.mx-bag-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.mx-bag-0 { color: var(--cream); }
+.mx-bag-1 { color: var(--cream); }
+.mx-bag-2 { color: var(--ink); }
+
+.mx-bag-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mx-bag-days {
+  font-family: var(--serif);
+  font-size: 60px;
+  font-weight: 300;
+  line-height: 0.9;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.mx-bag-days::after {
+  content: ' days';
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mx-bag-state {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: oklch(0.962 0.018 84 / 0.16);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mx-bag-2 .mx-bag-state {
+  background: oklch(0.27 0.045 165 / 0.12);
+}
+
+.mx-bag-bottom {
+  display: grid;
+  gap: 4px;
+}
+
+.mx-bag-name {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mx-bag-meta {
+  font-family: var(--sans);
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+/* ---- timer: Companion layout on Poster's moving field ---- */
+
+.v-mix .mx-timer {
+  background: var(--green-deep);
+  color: var(--cream);
+  --sb-bg: transparent;
+  --sb-fg: var(--cream);
+}
+
+.v-mix .mx-timer > .sb,
+.v-mix .mx-bagscreen > .sb {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.v-mix .mx-bagscreen {
+  --sb-bg: transparent;
+}
+
+.mx-timer-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.mx-on-dark {
+  background: oklch(1 0 0 / 0.12);
+  color: var(--cream);
+}
+
+.mx-on-light {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.mx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  background: oklch(0.962 0.018 84 / 0.14);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mx-dial {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 24px auto 0;
+  display: grid;
+  place-items: center;
+}
+
+.mx-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.mx-ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.mx-ring-bg {
+  stroke: oklch(0.962 0.018 84 / 0.18);
+}
+
+.mx-ring-fg {
+  stroke: var(--orange);
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring);
+  stroke-dashoffset: calc(var(--ring) * (1 - var(--total-p, 0)));
+}
+
+.mx-dial-face {
+  width: 248px;
+  height: 248px;
+  border-radius: 999px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: oklch(0.29 0.06 162 / 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.mx-clock {
+  font-family: var(--serif);
+  font-size: 84px;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.mx-of {
+  margin-top: 6px;
+  font-family: var(--sans);
+  font-size: 14px;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-kind {
+  margin: 26px 0 0;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--orange-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-step {
+  margin: 4px 0 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.15;
+  text-shadow: 0 2px 16px oklch(0.29 0.06 162 / 0.9);
+}
+
+.mx-hint {
+  margin: 6px auto 0;
+  max-width: 30ch;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+  color: oklch(0.962 0.018 84 / 0.85);
+  text-shadow: 0 1px 12px oklch(0.29 0.06 162 / 0.9);
+}
+
+.mx-sheet {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 8px 8px;
+  padding: 18px 18px 26px;
+  border-radius: 36px 36px 46px 46px;
+  background: var(--cream);
+  color: var(--green);
+}
+
+.mx-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.mx-next-label {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-next-act {
+  font-family: var(--serif);
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.mx-sheet-actions {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ---- bag: Poster's bleeding hero under Companion's tan sheet ---- */
+
+.mx-bagscreen > .sb {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.mx-hero {
+  position: relative;
+  height: 330px;
+}
+
+.mx-hero-art {
+  position: absolute;
+  inset: 0;
+}
+
+.mx-hero-bar {
+  position: absolute;
+  top: 54px;
+  left: 20px;
+  right: 20px;
+}
+
+.mx-sheet-body {
+  position: relative;
+  margin-top: -40px;
+  padding: 24px 20px 0;
+  border-radius: 32px 32px 0 0;
+  background: var(--cream);
+}
+
+.mx-roaster {
+  margin: 0;
+}
+
+.mx-title {
+  margin: 4px 0 14px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.mx-card-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--orange-ink);
+}
+
+/* ---- taste: simpler stars ---- */
+
+.mx-top-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mx-stars {
+  display: flex;
+  gap: 2px;
+  margin: 16px 0 0 -5px;
+}
+
+.v-mix .mx-star {
+  width: 48px;
+  height: 48px;
+  border-radius: 0;
+  background: none;
+  color: var(--sand);
+}
+
+.v-mix .mx-star[data-on] {
+  background: none;
+  color: var(--orange);
+}

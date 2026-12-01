@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dialed directions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Schibsted+Grotesk:wght@400..700&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..700&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..700&family=Figtree:wght@400..700&display=swap"
+    />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="v1-broadsheet.css" />
+    <link rel="stylesheet" href="v2-poster.css" />
+    <link rel="stylesheet" href="v3-companion.css" />
+    <link rel="stylesheet" href="v4-companion-plus.css" />
+  </head>
+  <body>
+    <header class="harness">
+      <p class="h-title">Dialed · screen directions</p>
+      <p class="h-variant"><strong id="v-name"></strong><span id="v-axis"></span></p>
+    </header>
+    <main id="stage" class="stage"></main>
+
+    <nav class="proto-picker" data-position="top" aria-label="Prototype variants">
+      <span class="proto-picker-highlight" aria-hidden="true"></span>
+      <button type="button" class="proto-picker-item" data-active aria-current="true">Broadsheet</button>
+      <button type="button" class="proto-picker-item">Poster</button>
+      <button type="button" class="proto-picker-item">Companion</button>
+      <button type="button" class="proto-picker-item">Companion+</button>
+      <span class="proto-picker-divider" aria-hidden="true"></span>
+      <button type="button" class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>
+    </nav>
+
+    <script type="module" src="harness.js"></script>
+  </body>
+</html>

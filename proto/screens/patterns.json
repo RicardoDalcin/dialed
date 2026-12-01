@@ -1,0 +1,254 @@
+{
+  "$schema": "../../packages/patterns/schema/pattern.schema.json",
+  "version": 1,
+  "patterns": [
+    {
+      "id": "b-home-plate",
+      "name": "Broadsheet · home plate",
+      "size": { "width": 1200, "height": 720 },
+      "grid": { "columns": 15, "rows": 9 },
+      "colors": { "a": "#f8f2e5", "b": "#104832" },
+      "detail": 28,
+      "distortions": [{ "type": "noise", "algorithm": "simplex", "amplitude": 0.85, "frequency": 1.3, "warp": 1.1, "seed": 4 }]
+    },
+    {
+      "id": "b-m-v60",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 6, "rows": 6 },
+      "colors": { "a": "#f8f2e5", "b": "#104832" },
+      "detail": 24,
+      "distortions": [{ "type": "swirl", "strength": 160, "radius": 0.55 }]
+    },
+    {
+      "id": "b-m-aero",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 6, "rows": 6 },
+      "colors": { "a": "#f8f2e5", "b": "#173766" },
+      "detail": 24,
+      "distortions": [{ "type": "bulge", "strength": 1.3, "radius": 0.5 }]
+    },
+    {
+      "id": "b-m-moka",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 7, "rows": 7 },
+      "colors": { "a": "#f8f2e5", "b": "#b04613" },
+      "detail": 16,
+      "distortions": [{ "type": "noise", "algorithm": "worley", "amplitude": 0.35, "frequency": 2.6, "octaves": 2 }]
+    },
+    {
+      "id": "b-m-espresso",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 8, "rows": 8 },
+      "colors": { "a": "#f8f2e5", "b": "#0d2d21" },
+      "detail": 24,
+      "distortions": [{ "type": "ripple", "amplitude": 0.45, "wavelength": 0.16, "decay": 0.6 }]
+    },
+    {
+      "id": "b-timer-plate",
+      "size": { "width": 1000, "height": 1000 },
+      "grid": { "columns": 12, "rows": 12 },
+      "colors": { "a": "#f8f2e5", "b": "#0d2d21" },
+      "detail": 24,
+      "distortions": [{ "type": "swirl", "strength": 40, "radius": 0.62 }]
+    },
+    {
+      "id": "b-bag-plate",
+      "size": { "width": 1000, "height": 1250 },
+      "grid": { "columns": 10, "rows": 12 },
+      "colors": { "a": "#f8f2e5", "b": "#b04613" },
+      "detail": 20,
+      "distortions": [
+        { "type": "noise", "algorithm": "worley", "amplitude": 0.32, "frequency": 2.4, "octaves": 2, "seed": 7 },
+        { "type": "wave", "axis": "y", "amplitude": 0.3, "frequency": 0.8 }
+      ]
+    },
+    {
+      "id": "b-taste-plate",
+      "size": { "width": 1200, "height": 480 },
+      "grid": { "columns": 20, "rows": 8 },
+      "colors": { "a": "#f8f2e5", "b": "#173766" },
+      "detail": 24,
+      "distortions": [{ "type": "ripple", "center": [0.5, 1.1], "amplitude": 0.55, "wavelength": 0.14, "decay": 0.4 }]
+    },
+
+    {
+      "id": "p-hero",
+      "size": { "width": 1000, "height": 1000 },
+      "grid": { "columns": 8, "rows": 8, "rotation": 45 },
+      "colors": { "a": "#0c264a", "b": "#e46f2a" },
+      "detail": 28,
+      "distortions": [{ "type": "noise", "algorithm": "perlin", "flow": "curl", "amplitude": 1.3, "frequency": 1.1, "octaves": 2, "seed": 3 }]
+    },
+    {
+      "id": "p-v60",
+      "size": { "width": 600, "height": 600 },
+      "grid": { "columns": 7, "rows": 7 },
+      "colors": { "a": "#104832", "b": "#edc09d" },
+      "detail": 28,
+      "distortions": [{ "type": "swirl", "strength": 240, "radius": 0.62 }]
+    },
+    {
+      "id": "p-aero",
+      "size": { "width": 600, "height": 600 },
+      "grid": { "columns": 7, "rows": 7 },
+      "colors": { "a": "#173766", "b": "#f8f2e5" },
+      "detail": 28,
+      "distortions": [{ "type": "bulge", "strength": 1.6, "radius": 0.55 }]
+    },
+    {
+      "id": "p-moka",
+      "size": { "width": 600, "height": 600 },
+      "grid": { "columns": 8, "rows": 8 },
+      "colors": { "a": "#e46f2a", "b": "#0d2d21" },
+      "detail": 20,
+      "distortions": [{ "type": "noise", "algorithm": "worley", "amplitude": 0.4, "frequency": 2.2, "octaves": 2, "seed": 2 }]
+    },
+    {
+      "id": "p-espresso",
+      "size": { "width": 600, "height": 600 },
+      "grid": { "columns": 10, "rows": 10 },
+      "colors": { "a": "#0d2d21", "b": "#d8c0a1" },
+      "detail": 24,
+      "distortions": [{ "type": "ripple", "amplitude": 0.55, "wavelength": 0.15, "decay": 0.5 }]
+    },
+    {
+      "id": "p-timer-bg",
+      "size": { "width": 780, "height": 1688 },
+      "grid": { "columns": 6, "rows": 13 },
+      "colors": { "a": "#0c264a", "b": "#173766" },
+      "detail": 14,
+      "distortions": [
+        { "type": "noise", "algorithm": "simplex", "amplitude": 0.9, "frequency": 1.2, "warp": 0.8, "octaves": 2, "seed": 9 },
+        { "type": "swirl", "center": [0.5, 0.36], "strength": 90, "radius": 0.7 }
+      ]
+    },
+    {
+      "id": "p-bag-hero",
+      "size": { "width": 1000, "height": 1000 },
+      "grid": { "columns": 6, "rows": 6 },
+      "colors": { "a": "#f8f2e5", "b": "#e46f2a" },
+      "detail": 32,
+      "distortions": [{ "type": "noise", "algorithm": "simplex", "amplitude": 0.95, "frequency": 1.4, "warp": 1.3, "seed": 12 }]
+    },
+    {
+      "id": "p-taste",
+      "size": { "width": 1000, "height": 560 },
+      "grid": { "columns": 14, "rows": 8 },
+      "colors": { "a": "#104832", "b": "#edc09d" },
+      "detail": 24,
+      "distortions": [{ "type": "wave", "axis": "both", "amplitude": 0.5, "frequency": 1.4 }]
+    },
+
+    {
+      "id": "c-home-bg",
+      "size": { "width": 1000, "height": 900 },
+      "grid": { "columns": 7, "rows": 6 },
+      "colors": { "a": "#f8f2e5", "b": "#f1e6d5" },
+      "detail": 28,
+      "distortions": [{ "type": "noise", "algorithm": "simplex", "amplitude": 0.9, "frequency": 1.2, "warp": 1.2, "seed": 5 }]
+    },
+    {
+      "id": "c-m-v60",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 6, "rows": 6 },
+      "colors": { "a": "#f1e6d5", "b": "#104832" },
+      "detail": 24,
+      "distortions": [{ "type": "swirl", "strength": 200, "radius": 0.6 }]
+    },
+    {
+      "id": "c-m-aero",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 6, "rows": 6 },
+      "colors": { "a": "#f1e6d5", "b": "#173766" },
+      "detail": 24,
+      "distortions": [{ "type": "bulge", "strength": 1.5, "radius": 0.5 }]
+    },
+    {
+      "id": "c-m-moka",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 7, "rows": 7 },
+      "colors": { "a": "#f1e6d5", "b": "#e46f2a" },
+      "detail": 20,
+      "distortions": [{ "type": "noise", "algorithm": "worley", "amplitude": 0.38, "frequency": 2.4, "octaves": 2 }]
+    },
+    {
+      "id": "c-m-espresso",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 8, "rows": 8 },
+      "colors": { "a": "#f1e6d5", "b": "#0d2d21" },
+      "detail": 24,
+      "distortions": [{ "type": "ripple", "amplitude": 0.5, "wavelength": 0.17, "decay": 0.5 }]
+    },
+    {
+      "id": "c-timer-orb",
+      "size": { "width": 1000, "height": 1000 },
+      "grid": { "columns": 12, "rows": 12 },
+      "colors": { "a": "#f1e6d5", "b": "#104832" },
+      "detail": 24,
+      "distortions": [
+        { "type": "ripple", "amplitude": 0.5, "wavelength": 0.13, "decay": 0.7 },
+        { "type": "noise", "algorithm": "simplex", "amplitude": 0.15, "frequency": 3 }
+      ]
+    },
+    {
+      "id": "c-bag-hero",
+      "size": { "width": 1000, "height": 640 },
+      "grid": { "columns": 9, "rows": 6 },
+      "colors": { "a": "#f1e6d5", "b": "#e6d7c1" },
+      "detail": 28,
+      "distortions": [{ "type": "noise", "algorithm": "simplex", "amplitude": 0.9, "frequency": 1.3, "warp": 1.0, "seed": 21 }]
+    },
+    {
+      "id": "c-bag-cover",
+      "size": { "width": 400, "height": 400 },
+      "grid": { "columns": 6, "rows": 6 },
+      "colors": { "a": "#f8f2e5", "b": "#e46f2a" },
+      "detail": 28,
+      "distortions": [{ "type": "noise", "algorithm": "simplex", "amplitude": 0.8, "frequency": 1.6, "warp": 1.2, "seed": 2 }]
+    },
+    {
+      "id": "m-timer-bg",
+      "name": "Companion+ · timer field",
+      "size": { "width": 780, "height": 1688 },
+      "grid": { "columns": 6, "rows": 13 },
+      "colors": { "a": "#043422", "b": "#104832" },
+      "detail": 14,
+      "distortions": [
+        { "type": "noise", "algorithm": "simplex", "amplitude": 0.9, "frequency": 1.2, "warp": 0.8, "octaves": 2, "seed": 9 },
+        { "type": "swirl", "center": [0.5, 0.3], "strength": 90, "radius": 0.7 }
+      ]
+    },
+    {
+      "id": "m-bag-0",
+      "size": { "width": 440, "height": 400 },
+      "grid": { "columns": 5, "rows": 5 },
+      "colors": { "a": "#104832", "b": "#063d28" },
+      "detail": 24,
+      "distortions": [{ "type": "noise", "algorithm": "simplex", "amplitude": 0.8, "frequency": 1.4, "warp": 1.0, "seed": 31 }]
+    },
+    {
+      "id": "m-bag-1",
+      "size": { "width": 440, "height": 400 },
+      "grid": { "columns": 5, "rows": 5 },
+      "colors": { "a": "#173766", "b": "#0f2d57" },
+      "detail": 24,
+      "distortions": [{ "type": "swirl", "center": [0.8, 0.15], "strength": 160, "radius": 0.8 }]
+    },
+    {
+      "id": "m-bag-2",
+      "size": { "width": 440, "height": 400 },
+      "grid": { "columns": 6, "rows": 6 },
+      "colors": { "a": "#ee8b49", "b": "#e46f2a" },
+      "detail": 20,
+      "distortions": [{ "type": "noise", "algorithm": "worley", "amplitude": 0.4, "frequency": 2.2, "octaves": 2, "seed": 5 }]
+    },
+    {
+      "id": "c-taste-bg",
+      "size": { "width": 1000, "height": 1000 },
+      "grid": { "columns": 10, "rows": 10 },
+      "colors": { "a": "#f8f2e5", "b": "#f1e6d5" },
+      "detail": 24,
+      "distortions": [{ "type": "ripple", "center": [0.85, 0.1], "amplitude": 0.6, "wavelength": 0.16, "decay": 0.3 }]
+    }
+  ]
+}

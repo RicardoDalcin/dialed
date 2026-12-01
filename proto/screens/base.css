@@ -1,0 +1,353 @@
+/* ---------------------------------------------------------------
+   Harness chrome + shared palette. Not part of any direction.
+   --------------------------------------------------------------- */
+
+:root {
+  /* Shared Dialed palette (the brief: cream ground, deep green/blue/orange). */
+  --cream: oklch(0.962 0.018 84);
+  --cream-2: oklch(0.93 0.026 80);
+  --cream-3: oklch(0.885 0.034 78);
+  --sand: oklch(0.82 0.05 75);
+  --green: oklch(0.36 0.07 162);
+  --green-deep: oklch(0.29 0.06 162);
+  --ink: oklch(0.27 0.045 165);
+  --blue: oklch(0.34 0.09 258);
+  --blue-deep: oklch(0.27 0.075 258);
+  --orange: oklch(0.67 0.165 47);
+  --orange-soft: oklch(0.84 0.07 60);
+  --orange-ink: oklch(0.53 0.15 42); /* orange that passes as text on cream (5:1) */
+  --muted: oklch(0.47 0.03 150);
+
+  --hairline: 1px;
+  @media (min-resolution: 2dppx) {
+    --hairline: 0.5px;
+  }
+
+  --desk: oklch(0.86 0.012 80);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--desk);
+  color: oklch(0.3 0.01 80);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+  padding-top: 72px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid oklch(0.3 0 0 / 0.6);
+  outline-offset: 2px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.harness {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  justify-content: center;
+  padding: 0 16px 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.h-title {
+  margin: 0;
+  color: oklch(0.45 0.01 80);
+}
+
+.h-variant {
+  margin: 0;
+}
+
+.h-variant strong {
+  font-weight: 600;
+  margin-inline-end: 8px;
+}
+
+.h-variant span {
+  color: oklch(0.45 0.01 80);
+}
+
+/* ---- stage: four phones in a row ---- */
+
+.stage {
+  display: flex;
+  gap: 40px;
+  padding: 16px 40px 64px;
+  overflow-x: auto;
+  justify-content: safe center;
+}
+
+.shot {
+  margin: 0;
+  flex: none;
+  animation: shot-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--i) * 50ms);
+}
+
+@keyframes shot-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot {
+    animation: none;
+  }
+}
+
+.shot-label {
+  margin: 0 0 14px 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: oklch(0.45 0.01 80);
+}
+
+.phone {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  border-radius: 54px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 9px oklch(0.2 0 0),
+    0 0 0 10px oklch(0.35 0 0),
+    0 30px 60px -24px oklch(0.2 0.02 60 / 0.45);
+}
+
+/* Each screen scrolls on its own; status bar and tab bar stick. */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.screen::-webkit-scrollbar {
+  display: none;
+}
+
+.body {
+  flex: 1 0 auto;
+  position: relative;
+}
+
+.sb {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex: none;
+  height: 54px;
+  padding: 0 30px 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--sb-bg, transparent);
+  color: var(--sb-fg, var(--ink));
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hi {
+  position: absolute;
+  z-index: 5;
+  bottom: 8px;
+  left: 50%;
+  width: 136px;
+  height: 5px;
+  margin-left: -68px;
+  border-radius: 3px;
+  background: var(--hi, var(--ink));
+  pointer-events: none;
+}
+
+.phone:has(.p-timer) .hi {
+  --hi: var(--cream);
+}
+
+/* Checker slots: decorative, inert, never shift layout. */
+.ck {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ck > svg,
+.ck > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Chart pieces (colors set by each direction). */
+.gc {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gc-grid {
+  stroke: var(--gc-grid);
+  stroke-width: 1;
+}
+.gc-tick {
+  fill: var(--gc-tick);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--gc-font, inherit);
+}
+.gc-dot {
+  fill: var(--gc-dot);
+}
+.gc-best {
+  fill: var(--gc-best);
+}
+
+/* ---- The picker: verbatim from PICKER.md ---- */
+
+.proto-picker {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.proto-picker-highlight {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  will-change: transform;
+}
+
+.proto-picker[data-ready] .proto-picker-highlight {
+  transition:
+    transform 250ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-picker[data-ready] .proto-picker-highlight {
+    transition: none;
+  }
+}
+
+.proto-picker-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+
+.proto-picker-item:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.proto-picker-item:active {
+  transform: scale(0.97);
+}
+
+.proto-picker-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline-offset: 2px;
+}
+
+.proto-picker-item[data-active] {
+  color: #fff;
+}
+
+.proto-picker-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.proto-picker-replay {
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.proto-picker[data-position='top'] {
+  bottom: auto;
+  top: 24px;
+}
