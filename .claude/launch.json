@@ -4,8 +4,46 @@
     {
       "name": "checkers",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "tools/checkers", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "tools/checkers",
+        "run",
+        "dev"
+      ],
       "port": 3002
+    },
+    {
+      "name": "proto-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "proto/screens/serve.mjs"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "design",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@dialed/design",
+        "dev"
+      ],
+      "port": 4400
+    },
+    {
+      "name": "mobile-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@dialed/mobile",
+        "exec",
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8082"
+      ],
+      "port": 8082
     }
   ]
 }

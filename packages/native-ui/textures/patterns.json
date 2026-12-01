@@ -1,0 +1,233 @@
+{
+  "$schema": "../../patterns/schema/pattern.schema.json",
+  "version": 1,
+  "patterns": [
+    {
+      "id": "c-home-bg",
+      "size": {
+        "width": 1000,
+        "height": 900
+      },
+      "grid": {
+        "columns": 7,
+        "rows": 6
+      },
+      "colors": {
+        "a": "#f8f2e5",
+        "b": "#f1e6d5"
+      },
+      "detail": 28,
+      "distortions": [
+        {
+          "type": "noise",
+          "algorithm": "simplex",
+          "amplitude": 0.9,
+          "frequency": 1.2,
+          "warp": 1.2,
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "p-v60",
+      "size": {
+        "width": 600,
+        "height": 600
+      },
+      "grid": {
+        "columns": 7,
+        "rows": 7
+      },
+      "colors": {
+        "a": "#104832",
+        "b": "#edc09d"
+      },
+      "detail": 28,
+      "distortions": [
+        {
+          "type": "swirl",
+          "strength": 240,
+          "radius": 0.62
+        }
+      ]
+    },
+    {
+      "id": "p-aero",
+      "size": {
+        "width": 600,
+        "height": 600
+      },
+      "grid": {
+        "columns": 7,
+        "rows": 7
+      },
+      "colors": {
+        "a": "#173766",
+        "b": "#f8f2e5"
+      },
+      "detail": 28,
+      "distortions": [
+        {
+          "type": "bulge",
+          "strength": 1.6,
+          "radius": 0.55
+        }
+      ]
+    },
+    {
+      "id": "p-moka",
+      "size": {
+        "width": 600,
+        "height": 600
+      },
+      "grid": {
+        "columns": 8,
+        "rows": 8
+      },
+      "colors": {
+        "a": "#e46f2a",
+        "b": "#0d2d21"
+      },
+      "detail": 20,
+      "distortions": [
+        {
+          "type": "noise",
+          "algorithm": "worley",
+          "amplitude": 0.4,
+          "frequency": 2.2,
+          "octaves": 2,
+          "seed": 2
+        }
+      ]
+    },
+    {
+      "id": "p-espresso",
+      "size": {
+        "width": 600,
+        "height": 600
+      },
+      "grid": {
+        "columns": 10,
+        "rows": 10
+      },
+      "colors": {
+        "a": "#0d2d21",
+        "b": "#d8c0a1"
+      },
+      "detail": 24,
+      "distortions": [
+        {
+          "type": "ripple",
+          "amplitude": 0.55,
+          "wavelength": 0.15,
+          "decay": 0.5
+        }
+      ]
+    },
+    {
+      "id": "m-bag-0",
+      "size": {
+        "width": 440,
+        "height": 400
+      },
+      "grid": {
+        "columns": 5,
+        "rows": 5
+      },
+      "colors": {
+        "a": "#104832",
+        "b": "#063d28"
+      },
+      "detail": 24,
+      "distortions": [
+        {
+          "type": "noise",
+          "algorithm": "simplex",
+          "amplitude": 0.8,
+          "frequency": 1.4,
+          "warp": 1,
+          "seed": 31
+        }
+      ]
+    },
+    {
+      "id": "m-bag-1",
+      "size": {
+        "width": 440,
+        "height": 400
+      },
+      "grid": {
+        "columns": 5,
+        "rows": 5
+      },
+      "colors": {
+        "a": "#173766",
+        "b": "#0f2d57"
+      },
+      "detail": 24,
+      "distortions": [
+        {
+          "type": "swirl",
+          "center": [
+            0.8,
+            0.15
+          ],
+          "strength": 160,
+          "radius": 0.8
+        }
+      ]
+    },
+    {
+      "id": "m-bag-2",
+      "size": {
+        "width": 440,
+        "height": 400
+      },
+      "grid": {
+        "columns": 6,
+        "rows": 6
+      },
+      "colors": {
+        "a": "#ee8b49",
+        "b": "#e46f2a"
+      },
+      "detail": 20,
+      "distortions": [
+        {
+          "type": "noise",
+          "algorithm": "worley",
+          "amplitude": 0.4,
+          "frequency": 2.2,
+          "octaves": 2,
+          "seed": 5
+        }
+      ]
+    },
+    {
+      "id": "p-bag-hero",
+      "size": {
+        "width": 1000,
+        "height": 1000
+      },
+      "grid": {
+        "columns": 6,
+        "rows": 6
+      },
+      "colors": {
+        "a": "#f8f2e5",
+        "b": "#e46f2a"
+      },
+      "detail": 32,
+      "distortions": [
+        {
+          "type": "noise",
+          "algorithm": "simplex",
+          "amplitude": 0.95,
+          "frequency": 1.4,
+          "warp": 1.3,
+          "seed": 12
+        }
+      ]
+    }
+  ]
+}

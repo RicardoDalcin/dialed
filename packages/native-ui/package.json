@@ -8,14 +8,29 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "bake:textures": "node scripts/bake-textures.mts",
+    "test": "node scripts/bake-textures.mts --check"
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "react-native-svg": "*",
+    "@shopify/react-native-skia": "*",
+    "react-native-reanimated": "*"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "@dialed/patterns": "workspace:*",
+    "@types/node": "^22.19.19"
+  },
+  "peerDependenciesMeta": {
+    "@shopify/react-native-skia": {
+      "optional": true
+    },
+    "react-native-reanimated": {
+      "optional": true
+    }
   }
 }

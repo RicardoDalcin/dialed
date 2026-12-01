@@ -8,7 +8,9 @@ import {
   DISTORTION_DEFAULTS,
   parsePattern,
   parsePatternDocument,
+  toCompactSvgPathData,
   toSvg,
+  toSvgPathData,
   type CheckerPattern,
 } from './index.ts';
 
@@ -95,4 +97,53 @@ test('noise seeds and algorithms are independent', () => {
     svg({ fractal: 'ridged' }),
   ]);
   assert.equal(outputs.size, 8);
+});
+
+/** Reads `toCompactSvgPathData` output back into absolute rings. */
+function readCompact(d: string): number[][][] {
+  return d
+    .split('z')
+    .filter(Boolean)
+    .map((seg) => {
+      const n = seg.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+      const pts = [[n[0]!, n[1]!]];
+      for (let i = 2; i < n.length; i += 2) {
+        const [x, y] = pts.at(-1)!;
+        pts.push([x! + n[i]!, y! + n[i + 1]!]);
+      }
+      return pts;
+    });
+}
+
+function distToRing(x: number, y: number, pts: number[][]): number {
+  let best = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, ay] = pts[i]!;
+    const [bx, by] = pts[(i + 1) % pts.length]!;
+    const vx = bx! - ax!;
+    const vy = by! - ay!;
+    const len2 = vx * vx + vy * vy;
+    const t = len2 ? Math.max(0, Math.min(1, ((x - ax!) * vx + (y - ay!) * vy) / len2)) : 0;
+    best = Math.min(best, Math.hypot(x - (ax! + t * vx), y - (ay! + t * vy)));
+  }
+  return best;
+}
+
+test('compact path data stays within a pixel of the full outline, and is smaller', () => {
+  const result = parsePatternDocument(showcase);
+  assert.ok(result.ok);
+  for (const p of result.value.patterns) {
+    const g = buildCheckerGeometry(p);
+    const d = toCompactSvgPathData(g);
+    const rings = readCompact(d);
+    assert.equal(rings.length, g.cells.length, p.id);
+    rings.forEach((pts, r) => {
+      const ring = g.cells[r]!;
+      for (let i = 0; i < ring.length; i += 2) {
+        // 0.5 px simplification tolerance + up to 0.71 px of rounding.
+        assert.ok(distToRing(ring[i]!, ring[i + 1]!, pts) <= 1.21, `${p.id} ring ${r} point ${i / 2}`);
+      }
+    });
+    assert.ok(d.length < toSvgPathData(g).length / 2, `${p.id}: ${d.length} vs ${toSvgPathData(g).length}`);
+  }
 });
