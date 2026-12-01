@@ -1,0 +1,40 @@
+import type { TagTone } from '@dialed/native-ui';
+
+import type { Bag, Method } from './sample';
+
+const nb = '\u00a0'; // keeps a number and its unit on one line
+
+export const grams = (g: number) => `${g}${nb}g`;
+
+export const timeOfDay = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+/** "15 g · 250 g" for filter and immersion, "18 g → 36 g" for espresso. */
+export const recipe = (m: Method) =>
+  m.kind === 'espresso' ? `${grams(m.dose)} → ${grams(m.water)}` : `${grams(m.dose)} · ${grams(m.water)}`;
+
+export const daysOffRoast = (b: Bag, now = new Date()) =>
+  Math.floor((now.getTime() - b.roasted.getTime()) / (24 * 60 * 60 * 1000));
+
+export type BagState = 'resting' | 'peak' | 'low';
+
+/** Under 30 g is one brew or less; under 10 days most light roasts are still degassing. */
+export function bagState(b: Bag): BagState {
+  if (b.left < 30) return 'low';
+  return daysOffRoast(b) < 10 ? 'resting' : 'peak';
+}
+
+export const bagStateLabel: Record<BagState, string> = {
+  peak: 'In its window',
+  resting: 'Still resting',
+  low: 'Almost out',
+};
+
+export const bagStateTone: Record<BagState, TagTone> = { peak: 'positive', resting: 'neutral', low: 'neutral' };
+
+export function greeting(now = new Date()) {
+  const h = now.getHours();
+  if (h < 5) return 'Up late';
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}

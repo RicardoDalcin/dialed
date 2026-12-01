@@ -1,18 +1,41 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { color } from '@dialed/native-ui';
+import { Figtree_400Regular, Figtree_600SemiBold } from '@expo-google-fonts/figtree';
+import { Literata_300Light, Literata_400Regular } from '@expo-google-fonts/literata';
+import { useFonts } from 'expo-font';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+// Light only until dark mode is designed (packages/native-ui/DESIGN.md, rule 5).
+const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: color.bg } };
+
+export default function RootLayout() {
+  // The family names must match `fonts` in @dialed/native-ui.
+  const [fontsLoaded, fontError] = useFonts({
+    Literata_300Light,
+    Literata_400Regular,
+    Figtree_400Regular,
+    Figtree_600SemiBold,
+  });
+
+  // Keep the native splash up until the type is ready, so nothing reflows.
+  if (!fontsLoaded && !fontError) return null;
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={theme}>
+      <StatusBar style="dark" />
       <AnimatedSplashOverlay />
-      <AppTabs />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
+        <Stack.Screen name="(tabs)" />
+        {/* The Brew button's method picker. */}
+        <Stack.Screen name="brew/index" options={{ presentation: 'modal' }} />
+        {/* The timer covers everything, and a stray swipe can't throw a running brew away. */}
+        <Stack.Screen name="brew/[method]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+      </Stack>
     </ThemeProvider>
   );
 }
