@@ -17,6 +17,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { home } from '@/navigation';
+
 import { brewLength, methodById, type Method } from '@/data/sample';
 import { useBrewTimer } from '@/hooks/use-brew-timer';
 
@@ -24,7 +26,7 @@ export default function TimerScreen() {
   const { method: id } = useLocalSearchParams<{ method: string }>();
   const method = methodById(id ?? '');
   const router = useRouter();
-  const close = () => (router.canDismiss() ? router.dismissAll() : router.replace('/(tabs)/index'));
+  const close = () => (router.canDismiss() ? router.dismissAll() : router.replace(home));
 
   if (!method) return <UnknownMethod onClose={close} />;
   return (

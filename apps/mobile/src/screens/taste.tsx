@@ -19,6 +19,8 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { home } from '@/navigation';
+
 import { advice, type Acidity, type Body } from '@/data/advice';
 import { methodById, methods, type Method } from '@/data/sample';
 
@@ -48,7 +50,7 @@ function Taste({ method, seconds }: { method: Method; seconds?: number }) {
   const [acidity, setAcidity] = useState<Acidity | null>(null);
   const [body, setBody] = useState<Body | null>(null);
   const [note, setNote] = useState('');
-  const close = () => (router.canDismiss() ? router.dismissAll() : router.replace('/(tabs)/index'));
+  const close = () => (router.canDismiss() ? router.dismissAll() : router.replace(home));
 
   const reply =
     acidity && body

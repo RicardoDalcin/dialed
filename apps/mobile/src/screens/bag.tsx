@@ -15,6 +15,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { home } from '@/navigation';
+
 import { GrindChart } from '@/components/grind-chart';
 import { bagState, bagStateLabel, bagStateTone, daysOffRoast, grams, recipe } from '@/data/format';
 import { bagById, bestBrew, methodById, type Bag } from '@/data/sample';
@@ -27,7 +29,7 @@ export default function BagScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bag = bagById(id ?? '');
   const router = useRouter();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/index'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace(home));
 
   if (!bag) {
     return (

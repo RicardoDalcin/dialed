@@ -25,3 +25,4 @@ export { TimerDial, formatClock, type TimerDialProps } from './components/TimerD
 export type { FieldId } from './textures/fields';
 export { StarRating, ratingWords, type StarRatingProps } from './components/StarRating';
 export { Composer, type ComposerProps } from './components/Composer';
+export { TopFade, type TopFadeProps } from './components/TopFade';

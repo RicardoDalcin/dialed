@@ -19,6 +19,12 @@ instead of reserving a bar, so screens scroll underneath it.
   home indicator: pass `bottomInset={insets.bottom}`. Touches pass through
   everywhere except the pill and the button.
 
+- **The top edge fades.** A scrolling tab screen ends its `Surface` with
+  `<TopFade inset={insets.top} />`: the screen's color, solid behind the status bar,
+  easing to clear over 28pt. There's no top bar; the big `display` title scrolls away
+  with the content. Screens with their own top art (Home's texture, the bag hero) don't
+  need it.
+
 The app mounts it once, as the tab bar of Expo Router's `Tabs` (see
 `apps/mobile/src/components/app-tabs.tsx`). Screens never render a `Dock`.
 

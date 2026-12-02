@@ -63,7 +63,8 @@ export function HeroButton({ title, detail, icon, onPress, style, accessibilityH
         <Icon name={icon} size={24} color={c.bg} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <RNText numberOfLines={1} style={[typeScale.button, { color: c.fg }]}>
+        {/* Two lines, so a long brewer name ("Start Bialetti Moka Express") is never cut at 320pt. */}
+        <RNText numberOfLines={2} style={[typeScale.button, { color: c.fg }]}>
           {title}
         </RNText>
         {detail ? (

@@ -91,3 +91,67 @@ The test screen and its code (`src/spike/`) were removed once the shader moved i
     `textures/patterns.json` into `src/textures/baked.ts` (`bake:textures`). Each cell is
     simplified to within half an artboard pixel and rounded, which shrinks the path data
     about 40× (nine textures, 87 KB). Screens draw them with `<Texture id>`.
+
+## Journal — decided from the in-app prototype (2026-12-01)
+
+Three versions ran behind a picker in the Journal tab, on the same sample month of brews.
+
+- **Picked: Log.** A list of brews, newest first, grouped by day ("Today", "Sun 29 Nov").
+  - Header: "Journal", the brew count and average rating, then method filter chips
+    (All, V60, AeroPress…), each with its method icon.
+  - Row: method icon in its tone, the bag's short name, then time · method · grind · brew
+    time on one tabular line. The rating sits on the right as an orange star and a number.
+  - Unrated brews show a "Rate" button beside the row (never inside it) that opens the
+    taste screen. Brews with no bag say "No bag yet" and aren't tappable.
+  - Notes show under the row, two lines at most.
+  - Tapping a row opens its bag.
+- **Rejected: Calendar.** A five-week grid of days colored by their best rating. It made
+  habit and quality visible at a glance and matched the checker motif, but showed one
+  day's brews at a time and nothing to compare brews with each other. A calendar month
+  was also nearly empty on the 1st, so it had to become a rolling five weeks.
+- **Rejected: Dialing in.** One thread per bag, each brew told against the previous one
+  ("Grind 24 → 22", "+1 from last"). Strong for tuning a single coffee, but it dropped
+  *when* you brewed, and long threads hid behind "Show all".
+
+## Beans — decided from the in-app prototype (2026-12-01)
+
+- **Picked: Shelf.** The open bags themselves, big: a two-column grid of textured cards in
+  each bag's tone, freshest-to-drink first.
+  - Card: freshness tag, days off roast as a `figure`, short name, roaster, a level bar of
+    grams left, and "about N brews" (grams left ÷ the usual method's dose).
+  - Below: "Finished" as a compact list (swatch, name up to two lines, roaster and finish
+    date, average rating or "Not brewed"). Tapping a row opens its origin and brew count.
+  - Tapping an open bag opens its bag page.
+- **Rejected: Freshness.** Bags placed on a resting → in its window → fading track, under a
+  "brew this next" sentence. Best for choosing today's coffee, but abstract: the bags
+  lost their presence.
+- **Rejected: Roasters.** Sections per roaster with open and finished bags side by side.
+  Good for deciding where to reorder, but today's bag was buried in its roaster's row.
+
+## Gear — decided from the in-app prototype (2026-12-01)
+
+- **Picked: Kit.** A settings-style list in soft cards: Grinders, Brewers, Kettle and scale.
+  - Grinder rows: name, kind and range ("Hand grinder, Nitro Blade burrs · 0–40 clicks").
+  - Brewer rows: the exact brewer, then method · recipe · time. Tapping one opens it in
+    place: the recipe with grind on its grinder, the steps with their start times, and a
+    Start button for the timer.
+- **Rejected: Recipes.** One textured card per method with big recipe numbers and a step
+  bar. Made Gear about recipes; the grinders and kettle barely showed.
+- **Rejected: Grind scale.** Each grinder as a ruler with methods placed at their
+  settings. A striking single idea, but nowhere natural for the kettle and scale, and
+  close settings needed two marker heights to stay tappable.
+
+## Scroll header on the list tabs — decided (2026-12-01)
+
+Scrolled, Journal, Beans and Gear had nothing at the top: content ran into the status bar.
+
+- **Picked, for now: a fade over the safe area** (`TopFade`). The screen's color, solid
+  behind the status bar, easing to clear over 28pt below it. Content dissolves as it
+  scrolls up instead of colliding with the clock. No bar, no title.
+- **Rejected, tried in the app first:**
+  - **Collapse** (a bar and small title fading in as the big title leaves): familiar, but
+    told you nothing new.
+  - **Context** (the bar names the section you're in: "Journal · Sat 28 Nov · 2 brews"):
+    useful on long lists, but busier, and it repeats a heading sitting just below it.
+  - **Float** (the fade plus a floating title pill that scrolls to the top): the fade was
+    the part worth keeping; the pill can come back if the tabs need a title later.
