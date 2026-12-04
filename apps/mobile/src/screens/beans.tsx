@@ -1,12 +1,12 @@
-import { PressableScale, Surface, Tag, Text, Texture, TopFade, color, dockClearance, layout, radii, tones } from '@dialed/native-ui';
+import { IconButton, PressableScale, Surface, Tag, Text, Texture, color, dockClearance, layout, radii, tones } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { finishedBags, shortDate, type FinishedBag } from '@/data/beans';
+import { shortDate, useFinishedBags, type FinishedBag } from '@/data/beans';
 import { bagState, bagStateLabel, bagStateTone, daysOffRoast, grams, sortBags } from '@/data/format';
-import { methodById, openBags, type Bag } from '@/data/sample';
+import { methodById, useOpenBags, type Bag } from '@/data/sample';
 
 const score = (r: number) => (Number.isInteger(r) ? String(r) : r.toFixed(1));
 const brewsLeft = (b: Bag) => Math.floor(b.left / (methodById(b.usual)?.dose ?? 15));
@@ -17,6 +17,7 @@ const brewsLeftLabel = (b: Bag) => {
 
 function Page({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <ScrollView
@@ -27,23 +28,18 @@ function Page({ title, lead, children }: { title: string; lead: string; children
           gap: layout.section,
         }}>
         <View style={{ gap: 4 }}>
-          <Text variant="display" role="heading">
-            {title}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <Text variant="display" role="heading">
+              {title}
+            </Text>
+            <IconButton icon="plus" label="Add a bag" variant="primary" onPress={() => router.push('/bag/new')} />
+          </View>
           <Text variant="bodyLarge" color="muted">
             {lead}
           </Text>
         </View>
         {children}
       </ScrollView>
-      {/* PROTO:edge — dev-only top-edge picker. Revert to <TopFade> and delete src/proto/edge when one is picked. */}
-      {__DEV__ ? (
-        // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy, so release builds never load the prototype
-        (() => { const { ProtoTopEdge } = require('@/proto/edge/kit') as typeof import('@/proto/edge/kit'); return <ProtoTopEdge inset={insets.top} />; })()
-      ) : (
-        <TopFade inset={insets.top} />
-      )}
-      {/* /PROTO:edge */}
     </Surface>
   );
 }
@@ -68,6 +64,8 @@ function Level({ bag }: { bag: Bag }) {
   );
 }
 
+const againWords = { yes: 'You’d buy it again.', maybe: 'Maybe again.', no: 'Not again.' } as const;
+
 function FinishedRow({ bag: b }: { bag: FinishedBag }) {
   const [open, setOpen] = useState(false);
   return (
@@ -91,7 +89,8 @@ function FinishedRow({ bag: b }: { bag: FinishedBag }) {
       {open ? (
         <Text variant="body" color="muted" style={{ marginLeft: 48 }}>
           {b.origin}. Roasted {shortDate(b.roasted)}, {b.brews ? `${b.brews} brews` : 'never brewed'} before it ran out
-          {b.brews ? '' : ' or went stale'}.
+          {b.brews ? '' : ' or went stale'}.{b.again ? ` ${againWords[b.again]}` : ''}
+          {b.note ? ` “${b.note}”` : ''}
         </Text>
       ) : null}
     </PressableScale>
@@ -99,6 +98,7 @@ function FinishedRow({ bag: b }: { bag: FinishedBag }) {
 }
 
 function FinishedList() {
+  const finishedBags = useFinishedBags();
   return (
     <View>
       <Text variant="label" role="heading" style={{ marginBottom: 4 }}>
@@ -121,7 +121,9 @@ function FinishedList() {
  */
 export default function BeansScreen() {
   const open = useOpenBag();
+  const openBags = useOpenBags();
   const bags = sortBags(openBags);
+  const finishedBags = useFinishedBags();
   return (
     <Page title="Beans" lead={`${openBags.length} open, ${finishedBags.length} finished.`}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: layout.gap }}>

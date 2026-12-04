@@ -87,6 +87,13 @@ function build(): Entry[] {
 
 export const entries = build();
 
+export const entryById = (id: string) => entries.find((e) => e.id === id);
+
+/** Links a brew that was never linked to a bag, so the Log shows it too. */
+export function linkBag(e: Entry, b: Bag) {
+  e.bag = b;
+}
+
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

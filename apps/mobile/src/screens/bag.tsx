@@ -99,9 +99,7 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
             borderTopLeftRadius: radii.sheet,
             borderTopRightRadius: radii.sheet,
           }}>
-          <Text variant="meta">
-            {bag.roaster} · {bag.origin}
-          </Text>
+          <Text variant="meta">{[bag.roaster, bag.origin].filter(Boolean).join(' · ')}</Text>
           <Text variant="title" color="strong" role="heading" style={{ marginTop: 4 }}>
             {bag.name}
           </Text>
@@ -154,30 +152,34 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
             {chartBrews.length >= 3 && best ? <GrindNote bag={bag} grind={best.grind} /> : null}
           </Card>
 
-          <Card style={{ marginTop: layout.gap, gap: 14 }}>
-            <Text variant="label" role="heading">
-              About this coffee
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {bag.notes.map((n) => (
-                <Tag key={n}>{n}</Tag>
-              ))}
-            </View>
-            {facts.length ? (
-              <View style={{ gap: 10 }}>
-                {facts.map(([k, v]) => (
-                  <View key={k} style={{ flexDirection: 'row', gap: 10 }}>
-                    <Text variant="meta" style={{ width: 84 }}>
-                      {k}
-                    </Text>
-                    <Text variant="body" color="strong" style={{ flex: 1 }}>
-                      {v}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-          </Card>
+          {bag.notes.length || facts.length ? (
+            <Card style={{ marginTop: layout.gap, gap: 14 }}>
+              <Text variant="label" role="heading">
+                About this coffee
+              </Text>
+              {bag.notes.length ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {bag.notes.map((n) => (
+                    <Tag key={n}>{n}</Tag>
+                  ))}
+                </View>
+              ) : null}
+              {facts.length ? (
+                <View style={{ gap: 10 }}>
+                  {facts.map(([k, v]) => (
+                    <View key={k} style={{ flexDirection: 'row', gap: 10 }}>
+                      <Text variant="meta" style={{ width: 84 }}>
+                        {k}
+                      </Text>
+                      <Text variant="body" color="strong" style={{ flex: 1 }}>
+                        {v}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </Card>
+          ) : null}
         </Surface>
       </ScrollView>
     </Surface>

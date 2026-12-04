@@ -29,15 +29,14 @@ import {
   sortBags,
   timeOfDay,
 } from '@/data/format';
-import { brewLength, methods, openBags, unlinkedBrew, type Bag, type Method } from '@/data/sample';
+import { brewLength, methods, unlinkedBrew, useOpenBags, type Bag, type Method } from '@/data/sample';
 
 const byId = (id: Method['id']) => methods.find((m) => m.id === id)!;
-
-const sortedBags = sortBags(openBags);
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const sortedBags = sortBags(useOpenBags());
   const featured = sortedBags[0];
   const [scrollY] = useState(() => new Animated.Value(0));
   // Pulling down past the top (iOS bounce) moves the content but not the texture:
@@ -64,7 +63,7 @@ export default function HomeScreen() {
 
         <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <IconButton icon="person" label="Profile and settings" onPress={() => router.navigate('/gear')} />
-          <IconButton icon="scan" label="Scan a bag" />
+          <IconButton icon="scan" label="Scan a bag" onPress={() => router.push({ pathname: '/bag/new', params: { scan: '1' } })} />
         </View>
 
         <Text variant="meta" style={{ marginTop: 18 }}>
@@ -155,12 +154,18 @@ function Lead({ bag }: { bag: Bag }) {
 }
 
 function EmptyLead() {
+  const router = useRouter();
   return (
     <>
       <Text variant="title" role="heading" style={{ marginTop: 6 }}>
         No open bags yet. Scan one and I’ll keep track of how fresh it is.
       </Text>
-      <HeroButton title="Scan a bag" icon="scan" style={{ marginTop: 22 }} />
+      <HeroButton
+        title="Scan a bag"
+        icon="scan"
+        onPress={() => router.push({ pathname: '/bag/new', params: { scan: '1' } })}
+        style={{ marginTop: 22 }}
+      />
     </>
   );
 }
@@ -196,7 +201,7 @@ function WhichBag() {
   // undefined: not answered; null: "Not sure".
   const [answer, setAnswer] = useState<Bag | null | undefined>(undefined);
   const method = byId(unlinkedBrew.method);
-  const candidates = sortedBags.slice(0, 2);
+  const candidates = sortBags(useOpenBags()).slice(0, 2);
 
   return (
     <Card style={{ marginTop: layout.section, gap: 14 }}>

@@ -1,6 +1,7 @@
 // Sample data until there's a real store. Shapes are what the screens need,
 // not a storage schema. Dates are relative to now so the copy stays true.
 import type { BoldTone, MethodIconName, TextureId } from '@dialed/native-ui';
+import { useSyncExternalStore } from 'react';
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
@@ -215,6 +216,59 @@ export const openBags: Bag[] = [
 ];
 
 export const bagById = (id: string) => openBags.find((b) => b.id === id);
+
+// Bags added in the app live in memory until there's a real store.
+let bagsSnapshot = [...openBags];
+const bagListeners = new Set<() => void>();
+
+function emit() {
+  bagsSnapshot = [...openBags];
+  bagListeners.forEach((l) => l());
+}
+
+export function addBag(b: Bag) {
+  openBags.push(b);
+  emit();
+}
+
+/** Sets the grams left, as a new bag object so screens holding the old one re-render. */
+export function setLeft(id: string, left: number) {
+  const i = openBags.findIndex((b) => b.id === id);
+  if (i < 0) return;
+  const b = openBags[i]!;
+  openBags[i] = { ...b, left: Math.max(0, Math.min(Math.round(left), b.weight)) };
+  emit();
+}
+
+/** Takes a bag off the shelf. Returns it and where it was, to put it back. */
+export function removeBag(id: string) {
+  const i = openBags.findIndex((b) => b.id === id);
+  if (i < 0) return undefined;
+  const [bag] = openBags.splice(i, 1);
+  emit();
+  return { bag: bag!, index: i };
+}
+
+export function restoreBag(bag: Bag, index: number) {
+  openBags.splice(Math.min(index, openBags.length), 0, bag);
+  emit();
+}
+
+/** The open bags, re-rendering when one is added. */
+export const useOpenBags = () =>
+  useSyncExternalStore(
+    (l) => {
+      bagListeners.add(l);
+      return () => {
+        bagListeners.delete(l);
+      };
+    },
+    () => bagsSnapshot,
+    () => bagsSnapshot,
+  );
+
+/** One open bag, re-rendering when it changes. Undefined once it's finished. */
+export const useBag = (id: string) => useOpenBags().find((b) => b.id === id);
 
 /** The highest-rated brew, the newest one on a tie. */
 export const bestBrew = (b: Bag) =>

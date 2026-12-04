@@ -12,7 +12,7 @@ const topics = import.meta.glob('../../../packages/native-ui/docs/*.md', {
   eager: true,
 }) as Record<string, string>;
 
-const order = ['color', 'typography', 'layout', 'surfaces', 'buttons', 'choices-and-tags', 'tiles', 'navigation', 'timer', 'rating-and-notes', 'icons', 'texture'];
+const order = ['color', 'typography', 'layout', 'surfaces', 'buttons', 'choices-and-tags', 'forms', 'tiles', 'navigation', 'timer', 'rating-and-notes', 'icons', 'texture'];
 
 export interface Page {
   slug: string;
