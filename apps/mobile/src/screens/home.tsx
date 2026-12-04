@@ -62,7 +62,7 @@ export default function HomeScreen() {
         </Animated.View>
 
         <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton icon="person" label="Profile and settings" onPress={() => router.navigate('/gear')} />
+          <IconButton icon="person" label="Profile and settings" onPress={() => router.push('/settings')} />
           <IconButton icon="scan" label="Scan a bag" onPress={() => router.push({ pathname: '/bag/new', params: { scan: '1' } })} />
         </View>
 
