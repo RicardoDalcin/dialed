@@ -1,11 +1,11 @@
-import { Card, HeroButton, Icon, PressableScale, Surface, Text, dockClearance, formatClock, layout, radii, tones } from '@dialed/native-ui';
+import { Button, Card, HeroButton, Icon, PressableScale, Surface, Text, dockClearance, formatClock, layout, radii, tones } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { recipe } from '@/data/format';
-import { grinderOf, grinders, kit, other } from '@/data/gear';
+import { grinderOf, grinders, kit, other, useGearVersion } from '@/data/gear';
 import { brewLength, methods, type Method } from '@/data/sample';
 
 function Page({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
@@ -54,7 +54,10 @@ function Disc({ method: m, size = 36 }: { method: Method; size?: number }) {
  */
 export default function GearScreen() {
   const start = useStart();
+  const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
+  // Adding gear or editing a recipe changes the lists below.
+  useGearVersion();
   return (
     <Page title="Gear" lead={`${grinders.length} grinders, ${methods.length} brewers, and the rest.`}>
       <Group title="Grinders">
@@ -64,6 +67,7 @@ export default function GearScreen() {
             icon={<Surface tone="soft" style={{ width: 36, height: 36, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} /></Surface>}
             title={g.name}
             detail={`${g.kind} · ${g.min}–${g.max} ${g.unit}`}
+            onPress={() => router.push({ pathname: '/grinder/[id]', params: { id: g.id } })}
           />
         ))}
       </Group>
@@ -98,6 +102,9 @@ export default function GearScreen() {
                     ))}
                   </View>
                   <HeroButton title={`Start ${m.name}`} detail={`${recipe(m)} · grind ${m.grind}`} icon={m.kind} onPress={() => start(m)} />
+                  <Button onPress={() => router.push({ pathname: '/recipe/[method]', params: { method: m.id } })} style={{ alignSelf: 'stretch' }}>
+                    Edit recipe
+                  </Button>
                 </View>
               ) : null}
             </View>
@@ -114,6 +121,9 @@ export default function GearScreen() {
           />
         ))}
       </Group>
+      <Button icon="plus" onPress={() => router.push('/add-gear')} style={{ alignSelf: 'stretch' }}>
+        Add gear
+      </Button>
     </Page>
   );
 }

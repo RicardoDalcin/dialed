@@ -25,6 +25,7 @@ export const uiIcons = {
   gear: [{ d: 'M4 7h9M17 7h3M4 17h3M11 17h9' }, { circle: [15, 7, 2] }, { circle: [9, 17, 2] }],
   home: [{ d: 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19v-8.5Z' }],
   plus: [{ d: 'M12 5v14M5 12h14' }],
+  minus: [{ d: 'M5 12h14' }],
   chevron: [{ d: 'm9 6 6 6-6 6' }],
   back: [{ d: 'm15 6-6 6 6 6' }],
   close: [{ d: 'M6 6l12 12M18 6 6 18' }],

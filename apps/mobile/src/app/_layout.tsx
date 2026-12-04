@@ -39,6 +39,10 @@ export default function RootLayout() {
         {/* Adding a bag is a sheet over whatever opened it. */}
         <Stack.Screen name="bag/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="entry/[id]" />
+        <Stack.Screen name="grinder/[id]" />
+        {/* Editing a recipe and adding gear are sheets over Gear. */}
+        <Stack.Screen name="recipe/[method]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>
   );
