@@ -1,0 +1,194 @@
+// PROTO:grinder — Ruler: the grinder's whole range, each method a lane on it. Tap a lane for its story. Delete with src/proto.
+import { Card, HeroButton, PressableScale, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { recipe } from '@/data/format';
+import type { Grinder } from '@/data/gear';
+import { score } from '@/data/journal';
+
+import { Disc, brews, byBag, byMethod, span, type Use } from './shared';
+
+const DOT = 14;
+
+export function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
+  const router = useRouter();
+  const lanes = byMethod(g, uses);
+  const [picked, setPicked] = useState(lanes[0]?.method.id);
+  const [w, setW] = useState(0);
+  const lane = lanes.find((l) => l.method.id === picked) ?? lanes[0];
+  // Positions along the track, inset so the end dots aren't clipped.
+  const x = (v: number) => DOT / 2 + ((v - g.min) / (g.max - g.min || 1)) * (w - DOT);
+  const ticks = Array.from({ length: 5 }, (_, i) => Math.round(g.min + ((g.max - g.min) * i) / 4));
+
+  if (!lanes.length) {
+    return (
+      <Card>
+        <Text variant="body">No brewer uses this grinder yet. Pick it as a brewer’s grinder and its settings land here.</Text>
+      </Card>
+    );
+  }
+
+  const bags = lane ? byBag(uses.filter((u) => u.method.id === lane.method.id)) : [];
+  const m = lane?.method;
+  const goal = lane?.best?.grind ?? m?.grind;
+
+  return (
+    <>
+      <Card style={{ gap: space[4] }}>
+        <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ gap: space[4] }}>
+          {lanes.map((l) => {
+            const on = l.method.id === lane?.method.id;
+            return (
+              <PressableScale
+                key={l.method.id}
+                role="radio"
+                aria-checked={on}
+                aria-label={`${l.method.name}: ${l.uses.length ? `${span(l)}, best at ${l.best?.grind ?? l.method.grind}` : `usual ${l.method.grind}, no brews yet`}`}
+                onPress={() => setPicked(l.method.id)}
+                style={{ gap: space[2], opacity: on ? 1 : 0.45, minHeight: layout.hit }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+                  <Disc method={l.method} size={24} />
+                  <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
+                    {l.method.name}
+                  </Text>
+                  <Text variant="caption" tabular>
+                    {l.uses.length ? span(l) : `usual ${l.method.grind}`}
+                  </Text>
+                </View>
+                {w > 0 ? (
+                  <View style={{ height: DOT }}>
+                    <View style={{ position: 'absolute', left: 0, right: 0, top: DOT / 2 - 1, height: 2, borderRadius: radii.full, backgroundColor: color.divider }} />
+                    {l.uses.length ? (
+                      <View
+                        style={{
+                          position: 'absolute',
+                          left: x(l.lo) - DOT / 2,
+                          width: Math.max(DOT, x(l.hi) - x(l.lo) + DOT),
+                          top: 0,
+                          height: DOT,
+                          borderRadius: radii.full,
+                          backgroundColor: tones[l.method.tone].bg,
+                          opacity: 0.35,
+                        }}
+                      />
+                    ) : null}
+                    {/* Your usual: a ring. The best brew: a solid orange dot. */}
+                    <View
+                      style={{
+                        position: 'absolute',
+                        left: x(l.method.grind) - DOT / 2,
+                        width: DOT,
+                        height: DOT,
+                        borderRadius: radii.full,
+                        borderWidth: 2,
+                        borderColor: tones[l.method.tone].bg,
+                        backgroundColor: color.surfaceRaised,
+                      }}
+                    />
+                    {l.best ? (
+                      <View
+                        style={{
+                          position: 'absolute',
+                          left: x(l.best.grind) - DOT / 2 + 2,
+                          top: 2,
+                          width: DOT - 4,
+                          height: DOT - 4,
+                          borderRadius: radii.full,
+                          backgroundColor: color.accent,
+                        }}
+                      />
+                    ) : null}
+                  </View>
+                ) : null}
+              </PressableScale>
+            );
+          })}
+        </View>
+        {/* The scale itself, under the lanes. */}
+        <View style={{ height: 18 }} aria-hidden>
+          {w > 0
+            ? ticks.map((t) => (
+                <Text
+                  key={t}
+                  variant="caption"
+                  tabular
+                  style={{ position: 'absolute', left: x(t) - 20, width: 40, textAlign: 'center' }}>
+                  {t}
+                </Text>
+              ))
+            : null}
+        </View>
+        <View style={{ flexDirection: 'row', gap: space[4], flexWrap: 'wrap' }}>
+          <Legend kind="usual" label="Your usual" />
+          <Legend kind="best" label="Best cup" />
+          <Legend kind="range" label="Range tried" />
+        </View>
+      </Card>
+
+      {lane && m ? (
+        <View style={{ gap: space[3] }}>
+          <Text variant="bodyLarge">
+            {lane.uses.length
+              ? lane.best
+                ? `On the ${m.name} you’ve ground between ${lane.lo} and ${lane.hi}. The best cup, ★ ${score(lane.best.rating!)}, was at ${lane.best.grind}${lane.best.bag ? ` with ${lane.best.bag.short}` : ''}.`
+                : `On the ${m.name} you’ve ground between ${lane.lo} and ${lane.hi}, but none of it is rated yet.`
+              : `The ${m.name} hasn’t been brewed this month. Its usual is ${m.grind}.`}
+          </Text>
+          {bags.length ? (
+            <Card style={{ paddingVertical: space[1] }}>
+              {bags.map((b, i) => (
+                <PressableScale
+                  key={b.bag.id}
+                  role="link"
+                  onPress={() => router.push({ pathname: '/bag/[id]', params: { id: b.bag.id } })}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: space[3],
+                    paddingVertical: space[3],
+                    borderTopWidth: i ? 1 : 0,
+                    borderTopColor: color.divider,
+                  }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text variant="body" color="strong" numberOfLines={1}>
+                      {b.bag.short}
+                    </Text>
+                    <Text variant="caption" tabular>
+                      {brews(b.uses.length)} · tried {span(b)}
+                    </Text>
+                  </View>
+                  <Text variant="label" tabular>
+                    {b.best ? `best ${b.best.grind}` : 'unrated'}
+                  </Text>
+                </PressableScale>
+              ))}
+            </Card>
+          ) : null}
+          <HeroButton
+            title={`Start ${m.name}`}
+            detail={`grind ${goal} · ${recipe(m)}`}
+            icon={m.kind}
+            onPress={() => router.push({ pathname: '/brew/[method]', params: { method: m.id } })}
+          />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+function Legend({ kind, label }: { kind: 'usual' | 'best' | 'range'; label: string }) {
+  const mark =
+    kind === 'usual'
+      ? { borderWidth: 2, borderColor: tones.green.bg, backgroundColor: color.surfaceRaised }
+      : kind === 'best'
+        ? { backgroundColor: color.accent }
+        : { backgroundColor: tones.green.bg, opacity: 0.35, width: 20 };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1.5] }}>
+      <View style={{ width: 12, height: 12, borderRadius: radii.full, ...mark }} />
+      <Text variant="caption">{label}</Text>
+    </View>
+  );
+}

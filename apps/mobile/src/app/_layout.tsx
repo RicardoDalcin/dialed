@@ -43,6 +43,10 @@ export default function RootLayout() {
         {/* PROTO:finished-bag */}
         <Stack.Screen name="bag/past/[id]" />
         <Stack.Screen name="entry/[id]" />
+        <Stack.Screen name="grinder/[id]" />
+        {/* Editing a recipe and adding gear are sheets over Gear. */}
+        <Stack.Screen name="recipe/[method]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>
   );
