@@ -1,4 +1,4 @@
-import { Card, HeroButton, Icon, PressableScale, Surface, Text, TopFade, dockClearance, formatClock, layout, radii, tones } from '@dialed/native-ui';
+import { Card, HeroButton, Icon, PressableScale, Surface, Text, dockClearance, formatClock, layout, radii, tones } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -29,14 +29,6 @@ function Page({ title, lead, children }: { title: string; lead: string; children
         </View>
         {children}
       </ScrollView>
-      {/* PROTO:edge — dev-only top-edge picker. Revert to <TopFade> and delete src/proto/edge when one is picked. */}
-      {__DEV__ ? (
-        // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy, so release builds never load the prototype
-        (() => { const { ProtoTopEdge } = require('@/proto/edge/kit') as typeof import('@/proto/edge/kit'); return <ProtoTopEdge inset={insets.top} />; })()
-      ) : (
-        <TopFade inset={insets.top} />
-      )}
-      {/* /PROTO:edge */}
     </Surface>
   );
 }

@@ -141,17 +141,58 @@ Three versions ran behind a picker in the Journal tab, on the same sample month 
   settings. A striking single idea, but nowhere natural for the kettle and scale, and
   close settings needed two marker heights to stay tappable.
 
-## Scroll header on the list tabs — decided (2026-12-01)
+## Scroll header on the list tabs — decided (2026-12-02)
 
-Scrolled, Journal, Beans and Gear had nothing at the top: content ran into the status bar.
+Scrolled, Journal, Beans and Gear have nothing at the top: content runs under the status
+bar as on a plain scroll view. That's the decision, after every treatment lost to it.
 
-- **Picked, for now: a fade over the safe area** (`TopFade`). The screen's color, solid
-  behind the status bar, easing to clear over 28pt below it. Content dissolves as it
-  scrolls up instead of colliding with the clock. No bar, no title.
+- **Picked: no header style.** No bar, no title, nothing over the safe area. The big
+  `display` title scrolls away with the content.
 - **Rejected, tried in the app first:**
   - **Collapse** (a bar and small title fading in as the big title leaves): familiar, but
     told you nothing new.
   - **Context** (the bar names the section you're in: "Journal · Sat 28 Nov · 2 brews"):
     useful on long lists, but busier, and it repeats a heading sitting just below it.
-  - **Float** (the fade plus a floating title pill that scrolls to the top): the fade was
-    the part worth keeping; the pill can come back if the tabs need a title later.
+  - **Float** (a fade plus a floating title pill that scrolls to the top): the pill can
+    come back if the tabs need a title later.
+  - **Fade** (the screen's cream, solid over the status bar, easing to clear over 28pt):
+    shipped briefly as `TopFade`. Over Beans' colored, checkered cards it washed them
+    beige; too harsh.
+  - **Blur** (a progressive blur behind the status bar with a light cream veil): kept the
+    card colors in theory, but didn't look right on the phone. Needed `expo-blur` and
+    masked-view.
+  - **Cut** (solid cream over the status bar with an 8pt soft edge): a hard line, and
+    didn't look right on the phone either.
+
+## Add a bag — decided from the in-app prototype (2026-12-02)
+
+- **Picked: Form.** One sheet under a live preview of the bag's card: Roaster (with chips
+  of roasters you've bought from), Coffee, Origin, Roasted, Size, Usually brewed on,
+  Tasting notes, and one Add to shelf button. It fits in with the rest of the app.
+  - **Roast date:** chips for the last three weeks, plus Pick a date for anything older:
+    a calendar floating over the sheet on iOS (an inline one pushed the form down), the
+    system dialog on Android. An older date gets its own chip at the front of the row.
+  - **Scan the bag:** a camera inside the sheet takes up to four photos (front, back,
+    sides); Done reads them and fills the form, each filled field saying "From the
+    photos. Check it." Reading labels isn't built: `readLabels` in
+    `apps/mobile/src/data/new-bag.ts` returns a marked sample until it is.
+  - Text fields became `TextField` in `@dialed/native-ui` (`docs/forms.md`).
+- **Rejected: Interview.** One question per screen at display size, with a counter. Liked
+  as much as the Form, but the Form integrates better with the rest of the app.
+- **Rejected: Restock.** Pick a past bag to buy again, then a short form for anything new.
+  Not picked.
+
+## Brew detail — decided from the in-app prototype (2026-12-02)
+
+Opened from any row in the Log (`apps/mobile/src/screens/entry.tsx`).
+
+- **Picked: Record.** The brew as facts: date and time, the bag's name, the method, then
+  a grid of Dose, Water, Ratio, Grind (against your usual), Time (against the plan) and
+  Rating. Under it a Taste card with the tags and your note, the bag as a row you can
+  open, and Brew this again.
+  - A brew never linked to a bag asks "Which bag was that?" with chips of your open bags.
+  - An unrated brew offers Rate it in the Taste card.
+- **Rejected: Story.** The brew told in sentences, your note as "You wrote", and the
+  app's advice for next time. Not picked.
+- **Rejected: Hero.** The method's checker as a hero with the time and stars on a solid
+  block, then a chart of this brew among the others of the same bag. Not picked.

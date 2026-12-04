@@ -5,6 +5,7 @@ import {
   CheckerField,
   ChoiceGroup,
   Composer,
+  TextField,
   Chip,
   Dock,
   HeroButton,
@@ -607,6 +608,33 @@ function RatingDemo() {
   );
 }
 
+// ---------------------------------------------------------------- forms
+
+function TextFieldDemo() {
+  const [roaster, setRoaster] = useState('');
+  const [origin, setOrigin] = useState('');
+  const [tried, setTried] = useState(false);
+  return (
+    <figure className="demo demo-phone">
+      <Surface tone="cream" style={{ padding: layout.gutter, gap: layout.section }}>
+        <TextField
+          label="Roaster"
+          value={roaster}
+          onChangeText={setRoaster}
+          placeholder="Who roasted it"
+          autoCapitalize="words"
+          error={tried && !roaster.trim() ? 'Add who roasted it.' : undefined}
+        />
+        <TextField label="Origin (optional)" value={origin} onChangeText={setOrigin} placeholder="e.g. Huila, Colombia" hint="Region, then country." />
+        <Button variant="primary" onPress={() => setTried(true)} style={{ alignSelf: 'stretch' }}>
+          Add to shelf
+        </Button>
+      </Surface>
+      <figcaption>Tap Add with the roaster empty: the error shows, then clears as you type.</figcaption>
+    </figure>
+  );
+}
+
 // ---------------------------------------------------------------- registry
 
 const demos: Record<string, () => ReactNode> = {
@@ -631,6 +659,7 @@ const demos: Record<string, () => ReactNode> = {
   dock: DockDemo,
   timer: TimerDemo,
   rating: RatingDemo,
+  'text-field': TextFieldDemo,
 };
 
 export function Demo({ name }: { name: string }) {

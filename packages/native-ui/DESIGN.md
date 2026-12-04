@@ -20,6 +20,7 @@ touch that part of a screen.
 | [docs/timer.md](docs/timer.md) | touch the brew timer, its dial or the moving checker field |
 | [docs/rating-and-notes.md](docs/rating-and-notes.md) | ask how something was, or take a note |
 | [docs/choices-and-tags.md](docs/choices-and-tags.md) | ask a quick question or label an item |
+| [docs/forms.md](docs/forms.md) | ask for typed text: a name, a number, a date; or build a sheet with a header and a submit button |
 | [docs/icons.md](docs/icons.md) | draw an icon |
 | [docs/texture.md](docs/texture.md) | put a checker pattern behind something |
 

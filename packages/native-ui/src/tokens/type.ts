@@ -24,9 +24,9 @@ const figures: TextStyle['fontVariant'] = ['lining-nums', 'tabular-nums'];
  */
 export const typeScale = {
   /** Timer clock. One per screen. */
-  clock: { fontFamily: fonts.serifLight, fontSize: 84, lineHeight: 84, letterSpacing: -1.5, fontVariant: figures },
+  clock: { fontFamily: fonts.serifLight, fontSize: 84, lineHeight: 96, letterSpacing: -1.5, fontVariant: figures },
   /** Big standalone numbers: days off roast, a score. */
-  figure: { fontFamily: fonts.serifLight, fontSize: 60, lineHeight: 60, letterSpacing: -1, fontVariant: figures },
+  figure: { fontFamily: fonts.serifLight, fontSize: 60, lineHeight: 68, letterSpacing: -1, fontVariant: figures },
   /** The one sentence a screen is about: the current step, a large lead. */
   display: { fontFamily: fonts.serif, fontSize: 34, lineHeight: 41, letterSpacing: -0.34 },
   /** Page titles and the home lead sentence. */

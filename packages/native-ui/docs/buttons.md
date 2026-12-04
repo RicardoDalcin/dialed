@@ -97,7 +97,7 @@ A round button with only an icon: back, close, pause, the Brew button.
 - Sizes: `md` (44, default) for top bars and rows; `lg` (60) for the dock's
   Brew button and the timer's Pause.
 - `floating` adds `elevation.floating`. Only for buttons that sit over
-  scrolling content: the Brew button.
+  scrolling content: the Brew button, a form sheet's pinned close button.
 
 <!-- demo: icon-buttons -->
 

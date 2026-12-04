@@ -1,6 +1,9 @@
 // Sample history of finished bags until there's a real store. Deliberately
 // awkward: an 80-character name, a bag that ran out unbrewed, a roaster with one bag.
 import type { BoldTone, TextureId } from '@dialed/native-ui';
+import { useSyncExternalStore } from 'react';
+
+import { removeBag, restoreBag, type Bag } from './sample';
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
@@ -17,7 +20,13 @@ export type FinishedBag = {
   average?: number;
   tone: BoldTone;
   texture: TextureId;
+  /** Asked when it was finished, if it was. */
+  again?: Again;
+  /** Anything to remember about it. */
+  note?: string;
 };
+
+export type Again = 'yes' | 'maybe' | 'no';
 
 export const finishedBags: FinishedBag[] = [
   {
@@ -83,3 +92,57 @@ export const finishedBags: FinishedBag[] = [
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const shortDate = (d: Date) => `${d.getDate()} ${months[d.getMonth()]}`;
+
+// Bags finished in the app live in memory until there's a real store.
+let finishedSnapshot = [...finishedBags];
+const finishedListeners = new Set<() => void>();
+function emitFinished() {
+  finishedSnapshot = [...finishedBags];
+  finishedListeners.forEach((l) => l());
+}
+
+/** Finished bags, most recently finished first, re-rendering when one is added. */
+export const useFinishedBags = () =>
+  useSyncExternalStore(
+    (l) => {
+      finishedListeners.add(l);
+      return () => {
+        finishedListeners.delete(l);
+      };
+    },
+    () => finishedSnapshot,
+    () => finishedSnapshot,
+  );
+
+/** Average of a bag's brew ratings to one decimal, if it was ever brewed. */
+export const averageRating = (b: Bag) =>
+  b.brews.length ? Math.round((b.brews.reduce((s, x) => s + x.rating, 0) / b.brews.length) * 10) / 10 : undefined;
+
+/**
+ * Moves an open bag to Finished, with whatever was said about it. Returns
+ * undo, which puts it back on the shelf where it was.
+ */
+export function finishBag(bag: Bag, review: { again?: Again; note?: string } = {}) {
+  const removed = removeBag(bag.id);
+  const done: FinishedBag = {
+    id: bag.id,
+    roaster: bag.roaster,
+    name: bag.name,
+    origin: bag.origin,
+    roasted: bag.roasted,
+    finished: new Date(),
+    brews: bag.brews.length,
+    average: averageRating(bag),
+    tone: bag.tone,
+    texture: bag.texture,
+    ...review,
+  };
+  finishedBags.unshift(done);
+  emitFinished();
+  return () => {
+    const i = finishedBags.indexOf(done);
+    if (i >= 0) finishedBags.splice(i, 1);
+    emitFinished();
+    if (removed) restoreBag(removed.bag, removed.index);
+  };
+}

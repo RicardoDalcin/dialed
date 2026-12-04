@@ -72,7 +72,7 @@ Everything else                               → default
 | `color.border` | Outline ring on chips over a `soft` card. Use `elevation.ring`. |
 | `color.divider` | Hairlines between rows. |
 | `color.inactive` | Unrated star glyphs. Decorative only. |
-| `color.scrim` | Dims the screen under the Brew radial menu. Never put text on it directly: labels sit on solid pills. |
+| `color.scrim` | Dims the screen under something floating over it: the Brew radial menu, the roast-date calendar. Tapping it closes them. Never put text on it directly: labels sit on solid pills or cards. |
 
 ```tsx
 // Correct: the card sets the tone, the text follows

@@ -36,6 +36,9 @@ export default function RootLayout() {
         {/* Straight after Finish brew; closing it goes back to Home. */}
         <Stack.Screen name="taste/[method]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="bag/[id]" />
+        {/* Adding a bag is a sheet over whatever opened it. */}
+        <Stack.Screen name="bag/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="entry/[id]" />
       </Stack>
     </ThemeProvider>
   );

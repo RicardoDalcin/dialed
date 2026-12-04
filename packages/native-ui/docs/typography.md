@@ -14,8 +14,8 @@ Twelve styles. Nothing else exists: a size that isn't here is a bug.
 
 | Variant | Font | Size / line | Use | Default color |
 | --- | --- | --- | --- | --- |
-| `clock` | Literata Light | 84 / 84 | The timer clock. One per screen. | default |
-| `figure` | Literata Light | 60 / 60 | A big standalone number: days off roast, a score. | default |
+| `clock` | Literata Light | 84 / 96 | The timer clock. One per screen. | default |
+| `figure` | Literata Light | 60 / 68 | A big standalone number: days off roast, a score. | default |
 | `display` | Literata | 34 / 41 | The one sentence a screen is about: the current step. | default |
 | `title` | Literata | 28 / 35 | Page titles, the home lead sentence. | default |
 | `bodyLarge` | Literata | 19 / 27 | Questions, replies, card sentences, item names. | default |
@@ -57,6 +57,9 @@ Is it UI around the content?
 - **Truncate names, never sentences.** `numberOfLines={1}` on tile names,
   `2` on bag names. Sentences wrap.
 - **Sentence case everywhere.** No ALL CAPS strings, no Title Case buttons.
+- **Never set `lineHeight` below the scale's.** Literata rises 1.18 em above
+  its baseline, and iOS clips whatever doesn't fit in the line, so a line
+  height equal to the font size cuts the top off big digits.
 
 ```tsx
 // Correct

@@ -250,20 +250,22 @@ export function Dock<K extends string, M extends string = string>({
   const pill: ViewStyle = { flex: 1, flexDirection: 'row', padding: 5, borderRadius: 30 };
 
   return (
-    <View style={[StyleSheet.absoluteFill, { pointerEvents: 'box-none' }, style]} onLayout={onLayout}>
+    <View style={[StyleSheet.absoluteFill, passThrough.box, style]} onLayout={onLayout}>
       <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingHorizontal: layout.gutter,
-          paddingBottom: padBottom,
-          pointerEvents: 'box-none',
-        }}>
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingHorizontal: layout.gutter,
+            paddingBottom: padBottom,
+          },
+          passThrough.box,
+        ]}>
         {glass ? (
           <GlassView role="tablist" glassEffectStyle="regular" style={pill}>
             {tabItems}
@@ -513,7 +515,7 @@ function RadialMenu<M extends string>({ options, slots, center, hover, interacti
               { scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) },
             ];
         return (
-          <Animated.View key={o.key} style={[StyleSheet.absoluteFill, { opacity: p, pointerEvents: 'box-none' }]}>
+          <Animated.View key={o.key} style={[StyleSheet.absoluteFill, { opacity: p }, passThrough.box]}>
             <Animated.View
               style={{ position: 'absolute', left: x - ITEM / 2, top: y - ITEM / 2, transform: [...travel, { scale: on ? 1.15 : 1 }] }}>
               <Pressable
@@ -682,3 +684,7 @@ function GlassRadial<M extends string>({
     </>
   );
 }
+
+// Touches pass through to the screen except on children. It has to be a created style:
+// react-native-web only translates 'box-none' there; inline, the layer would swallow every tap on web.
+const passThrough = StyleSheet.create({ box: { pointerEvents: 'box-none' } });

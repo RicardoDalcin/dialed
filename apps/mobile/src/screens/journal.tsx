@@ -5,7 +5,6 @@ import {
   PressableScale,
   Surface,
   Text,
-  TopFade,
   color,
   dockClearance,
   formatClock,
@@ -88,14 +87,6 @@ export default function JournalScreen() {
           </Text>
         }
       />
-      {/* PROTO:edge — dev-only top-edge picker. Revert to <TopFade> and delete src/proto/edge when one is picked. */}
-      {__DEV__ ? (
-        // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy, so release builds never load the prototype
-        (() => { const { ProtoTopEdge } = require('@/proto/edge/kit') as typeof import('@/proto/edge/kit'); return <ProtoTopEdge inset={insets.top} />; })()
-      ) : (
-        <TopFade inset={insets.top} />
-      )}
-      {/* /PROTO:edge */}
     </Surface>
   );
 }
@@ -106,9 +97,8 @@ function Row({ entry: e }: { entry: Entry }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
       <PressableScale
-        onPress={e.bag ? () => open.bag(e) : undefined}
-        disabled={!e.bag}
-        role={e.bag ? 'button' : undefined}
+        onPress={() => open.entry(e)}
+        role="button"
         aria-label={`${e.bag?.short ?? 'No bag'}, ${e.method.name} at ${time(e.at)}, ${e.rating !== undefined ? `${score(e.rating)} stars` : 'not rated'}`}
         style={{ flex: 1, paddingVertical: 12, gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -164,7 +154,7 @@ function Score({ rating }: { rating: number }) {
 function useOpen() {
   const router = useRouter();
   return {
-    bag: (e: Entry) => e.bag && router.push({ pathname: '/bag/[id]', params: { id: e.bag.id } }),
+    entry: (e: Entry) => router.push({ pathname: '/entry/[id]', params: { id: e.id } }),
     rate: (e: Entry) =>
       router.push({ pathname: '/taste/[method]', params: { method: e.method.id, time: String(e.seconds) } }),
   };
