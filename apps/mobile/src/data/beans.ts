@@ -3,7 +3,7 @@
 import type { BoldTone, TextureId } from '@dialed/native-ui';
 import { useSyncExternalStore } from 'react';
 
-import { removeBag, restoreBag, type Bag } from './sample';
+import { bestBrew, removeBag, restoreBag, type Bag, type Brew } from './sample';
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
@@ -24,6 +24,18 @@ export type FinishedBag = {
   again?: Again;
   /** Anything to remember about it. */
   note?: string;
+  /** What you'd say out loud, as on the open bag. */
+  short?: string;
+  /** Grams it came with. */
+  weight?: number;
+  /** The method it usually went through. */
+  usual?: string;
+  /** Its highest-rated brew, to start the next bag of it from. */
+  best?: Brew;
+  /** The same-coffee link it had, if any (see `Bag.coffee`). */
+  coffee?: string;
+  /** Roaster's tasting notes, carried to a repurchase. */
+  notes?: string[];
 };
 
 export type Again = 'yes' | 'maybe' | 'no';
@@ -40,6 +52,12 @@ export const finishedBags: FinishedBag[] = [
     average: 4.4,
     tone: 'blue',
     texture: 'm-bag-1',
+    short: 'La Esmeralda Geisha',
+    weight: 100,
+    usual: 'v60',
+    best: { n: 6, method: 'v60', grind: 24, temp: 93, rating: 5, taste: 'jasmine, so clear' },
+    again: 'maybe',
+    note: 'Stunning, but not at that price for every day.',
   },
   {
     id: 'daterra',
@@ -52,6 +70,11 @@ export const finishedBags: FinishedBag[] = [
     average: 3.8,
     tone: 'green',
     texture: 'm-bag-0',
+    short: 'Daterra Sweet Collection',
+    weight: 250,
+    usual: 'aero',
+    best: { n: 9, method: 'aero', grind: 16, temp: 90, rating: 4.5, taste: 'nutty, chocolate' },
+    again: 'no',
   },
   {
     id: 'kiambu',
@@ -64,6 +87,11 @@ export const finishedBags: FinishedBag[] = [
     average: 4.1,
     tone: 'orange',
     texture: 'm-bag-2',
+    short: 'Kiambu AA',
+    weight: 250,
+    usual: 'v60',
+    best: { n: 7, method: 'v60', grind: 21, temp: 96, rating: 4.5, taste: 'blackcurrant, juicy' },
+    again: 'yes',
   },
   {
     id: 'decaf',
@@ -87,6 +115,13 @@ export const finishedBags: FinishedBag[] = [
     average: 4.6,
     tone: 'blue',
     texture: 'm-bag-1',
+    short: 'Gesha Village Oma',
+    weight: 250,
+    usual: 'v60',
+    best: { n: 5, method: 'v60', grind: 23, temp: 94, rating: 5, taste: 'bergamot and peach' },
+    notes: ['Bergamot', 'Peach', 'Jasmine'],
+    again: 'yes',
+    note: 'Best bag this year. Grind coarser than you think.',
   },
 ];
 
@@ -135,6 +170,12 @@ export function finishBag(bag: Bag, review: { again?: Again; note?: string } = {
     average: averageRating(bag),
     tone: bag.tone,
     texture: bag.texture,
+    short: bag.short,
+    weight: bag.weight,
+    usual: bag.usual,
+    best: bestBrew(bag),
+    coffee: bag.coffee,
+    notes: bag.notes,
     ...review,
   };
   finishedBags.unshift(done);

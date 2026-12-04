@@ -38,6 +38,10 @@ export default function RootLayout() {
         <Stack.Screen name="bag/[id]" />
         {/* Adding a bag is a sheet over whatever opened it. */}
         <Stack.Screen name="bag/new" options={{ presentation: 'modal' }} />
+        {/* PROTO:edit-bag — editing is a sheet like adding. */}
+        <Stack.Screen name="bag/edit/[id]" options={{ presentation: 'modal' }} />
+        {/* PROTO:finished-bag */}
+        <Stack.Screen name="bag/past/[id]" />
         <Stack.Screen name="entry/[id]" />
       </Stack>
     </ThemeProvider>
