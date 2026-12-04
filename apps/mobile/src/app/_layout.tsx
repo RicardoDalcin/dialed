@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { PortalHost } from '@/proto/portal';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -47,7 +48,11 @@ export default function RootLayout() {
         {/* Editing a recipe and adding gear are sheets over Gear. */}
         <Stack.Screen name="recipe/[method]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />
+        {/* PROTO:log-brew — logging after the fact is a sheet over the Journal. */}
+        <Stack.Screen name="log" options={{ presentation: 'modal' }} />
       </Stack>
+      {/* PROTO — sheets that prototypes float over the whole app. */}
+      <PortalHost />
     </ThemeProvider>
   );
 }

@@ -24,7 +24,7 @@ export default function HomeProto() {
 /** Six seconds is long enough to read two lines and reach Undo. */
 const SHOW_MS = 6000;
 
-function SavedToast() {
+export function SavedToast() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const reduce = useReducedMotion();

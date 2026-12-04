@@ -1,6 +1,6 @@
 // PROTO:journal-filters — the Journal tab while three ways to filter by method, bag and rating
 // (the PRD's three filters) are compared. Delete with src/proto. Also the way into Insights.
-import { Button, Surface, Text, color, dockClearance, layout } from '@dialed/native-ui';
+import { Button, IconButton, Surface, Text, color, dockClearance, layout } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { SectionList, View } from 'react-native';
@@ -45,9 +45,13 @@ export default function JournalFiltersProto() {
         }}
         ListHeaderComponent={
           <View style={{ gap: 4, marginBottom: 8 }}>
-            <Text variant="display" role="heading">
-              Journal
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text variant="display" role="heading">
+                Journal
+              </Text>
+              {/* PROTO:log-brew — the way into logging a brew by hand. */}
+              <IconButton icon="plus" label="Log a brew" variant="primary" onPress={() => router.push('/log')} />
+            </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <Text variant="meta" tabular aria-live="polite" style={{ flex: 1 }}>
                 {summary(list)} in the last month
