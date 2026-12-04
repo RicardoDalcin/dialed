@@ -20,6 +20,8 @@ import { GrindChart } from '@/components/grind-chart';
 import { bagState, bagStateLabel, bagStateTone, daysOffRoast, grams, recipe } from '@/data/format';
 import { bestBrew, methodById, type Bag } from '@/data/sample';
 
+import { useBagPageSlots } from '../bag-page-slots';
+
 const HERO = 330;
 /** How far the sheet overlaps the hero. */
 const OVERLAP = 40;
@@ -41,6 +43,7 @@ export type PageProps = {
 export function BagPage({ bag, onBack, lead, end, hideLeft, bottom }: PageProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const slots = useBagPageSlots();
   const state = bagState(bag);
   const best = bestBrew(bag);
   const usual = methodById(bag.usual);
@@ -77,7 +80,7 @@ export function BagPage({ bag, onBack, lead, end, hideLeft, bottom }: PageProps)
               justifyContent: 'space-between',
             }}>
             <IconButton icon="back" label="Back" variant="primary" onPress={onBack} />
-            <IconButton icon="share" label="Share bag" variant="primary" onPress={share} />
+            {slots.actions ? slots.actions(bag) : <IconButton icon="share" label="Share bag" variant="primary" onPress={share} />}
           </View>
         </Surface>
 
@@ -101,6 +104,7 @@ export function BagPage({ bag, onBack, lead, end, hideLeft, bottom }: PageProps)
             {hideLeft ? null : <Tag tone={state === 'low' ? 'attention' : 'neutral'}>{`${grams(bag.left)} left`}</Tag>}
           </View>
 
+          {slots.lead?.(bag)}
           {lead}
 
           {best && bestMethod ? (
@@ -176,6 +180,7 @@ export function BagPage({ bag, onBack, lead, end, hideLeft, bottom }: PageProps)
           ) : null}
 
           {end}
+          {slots.after?.(bag)}
         </Surface>
       </ScrollView>
     </Surface>
