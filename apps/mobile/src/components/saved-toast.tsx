@@ -1,4 +1,4 @@
-// PROTO:brew-loop — Home with the "Toast" landing: a saved brew confirms here, with Undo. Delete with src/proto.
+// The confirmation on Home after a brew is saved: what was saved, the grams left, and Undo.
 import { Button, Icon, Surface, Text, color, dockClearance, elevation, layout, motion, radii, space } from '@dialed/native-ui';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -6,30 +6,18 @@ import { Animated, Platform, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { takeFreshSave, type Saved } from '@/data/brew';
 import { grams } from '@/data/format';
-import HomeScreen from '@/screens/home';
-
-import { useVariant } from '../picker';
-import { takeFreshSave, type Saved } from './store';
-
-export default function HomeProto() {
-  return (
-    <View style={{ flex: 1 }}>
-      <HomeScreen />
-      <SavedToast />
-    </View>
-  );
-}
 
 /** Six seconds is long enough to read two lines and reach Undo. */
 const SHOW_MS = 6000;
+/** About the length of the full-screen modal closing over Home. */
+const ENTER_DELAY_MS = 450;
 
-function SavedToast() {
+export function SavedToast() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const reduce = useReducedMotion();
-  // Only the Toast landing confirms here; the others confirm on the taste screen.
-  const toast = useVariant('brew-after') === 0;
   const [saved, setSaved] = useState<Saved | null>(null);
   const [t] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -43,15 +31,22 @@ function SavedToast() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!toast) return;
       const s = takeFreshSave();
       if (!s) return;
       setSaved(s);
       t.setValue(0);
-      Animated.timing(t, { toValue: 1, duration: motion.duration.base, easing: motion.easeOut, useNativeDriver: Platform.OS !== 'web' }).start();
       clearTimeout(timer.current);
-      timer.current = setTimeout(hide, SHOW_MS);
-    }, [t, hide, toast]),
+      // Wait for the taste screen to finish closing, so the toast's entrance is seen, not hidden behind it.
+      timer.current = setTimeout(() => {
+        Animated.timing(t, {
+          toValue: 1,
+          duration: motion.duration.base,
+          easing: motion.easeOut,
+          useNativeDriver: Platform.OS !== 'web',
+        }).start();
+        timer.current = setTimeout(hide, SHOW_MS);
+      }, ENTER_DELAY_MS);
+    }, [t, hide]),
   );
   useEffect(() => () => clearTimeout(timer.current), []);
 

@@ -3,24 +3,43 @@ import {
   CheckerField,
   Icon,
   IconButton,
+  PressableScale,
   Surface,
   Text,
   TimerDial,
   formatClock,
   layout,
+  motion,
   radii,
+  space,
   tones,
+  type BoldTone,
 } from '@dialed/native-ui';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Platform, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { home } from '@/navigation';
 
-import { brewLength, methodById, type Method } from '@/data/sample';
+import { ChoiceSheet } from '@/components/choice-sheet';
+import {
+  beginBrew,
+  chooseBag,
+  chooseRecipe,
+  currentBrew,
+  recipeLine,
+  recipeOptions,
+  useBrewState,
+} from '@/data/brew';
+import { daysOffRoast, grams, sortBags } from '@/data/format';
+import { bagById, brewLength, methodById, openBags, type Method } from '@/data/sample';
 import { useBrewTimer } from '@/hooks/use-brew-timer';
+
+/** The two rows above Start: tall enough for both, so starting the timer moves nothing. */
+const TOP_H = 132;
 
 export default function TimerScreen() {
   const { method: id } = useLocalSearchParams<{ method: string }>();
@@ -47,6 +66,25 @@ function Timer({ method, onClose, onFinish: finish }: { method: Method; onClose:
   const { width, height } = useWindowDimensions();
   const timer = useBrewTimer();
   const { elapsed, phase } = timer;
+  useBrewState();
+  // A fresh brew each time the timer opens: the likely bag, from its plan or the usual.
+  const [started] = useState(() => beginBrew(method));
+  const brew = currentBrew() ?? started;
+  const bag = brew.bagId ? bagById(brew.bagId) : undefined;
+  const [picking, setPicking] = useState<'bag' | 'recipe' | null>(null);
+  // 0 while ready, 1 once started: the rows above Start cross-fade into "Up next".
+  const [running] = useState(() => new Animated.Value(0));
+  const isStarted = phase !== 'ready';
+  useEffect(() => {
+    Animated.timing(running, {
+      toValue: isStarted ? 1 : 0,
+      duration: motion.duration.base,
+      easing: motion.easeOut,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [isStarted, running]);
+  const options = recipeOptions(method, bag);
+  const picked = options.find((o) => o.source === brew.source);
 
   const onFinish = () => finish(elapsed);
   const total = brewLength(method);
@@ -88,7 +126,7 @@ function Timer({ method, onClose, onFinish: finish }: { method: Method; onClose:
             }}>
             <Icon name={method.kind} size={20} />
             <Text variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {method.name} · your usual
+              {method.name} · {bag ? bag.short : 'no bag'}
             </Text>
           </View>
           {/* Balances the close button so the pill stays centred. */}
@@ -118,13 +156,42 @@ function Timer({ method, onClose, onFinish: finish }: { method: Method; onClose:
           gap: 14,
           borderRadius: radii.sheet,
         }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, paddingHorizontal: 4 }}>
-          <Text variant="meta" tabular>
-            {next ? `Up next at ${formatClock(next.start)}` : done ? 'Up next' : `Up next at ${formatClock(total)}`}
-          </Text>
-          <Text variant="bodyLarge" color="strong" numberOfLines={1} style={{ flexShrink: 1 }}>
-            {next ? next.action : done ? 'Taste it' : 'Serve'}
-          </Text>
+        <View style={{ height: TOP_H }}>
+          {/* Before the start: which bag and recipe, each a tap from changing. */}
+          <Animated.View
+            pointerEvents={isStarted ? 'none' : 'auto'}
+            aria-hidden={isStarted}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, gap: space[1], opacity: Animated.subtract(1, running) }}>
+            <BrewRow
+              label="Bag"
+              value={bag ? bag.short : 'No bag'}
+              detail={bag ? `${grams(bag.left)} left · ${daysOffRoast(bag)} days off roast` : 'You can pick it after the brew'}
+              tone={bag?.tone}
+              onPress={() => setPicking('bag')}
+            />
+            <BrewRow
+              label="Recipe"
+              value={picked?.title ?? 'Your usual'}
+              detail={recipeLine(method, brew.recipe)}
+              onPress={() => setPicking('recipe')}
+            />
+          </Animated.View>
+          {/* Once it runs: what's next, and the recipe it's following. */}
+          <Animated.View
+            pointerEvents="none"
+            aria-hidden={!isStarted}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', gap: space[1], paddingHorizontal: 4, opacity: running }}>
+            <Text variant="meta" tabular>
+              {next ? `Up next at ${formatClock(next.start)}` : 'Up next'}
+            </Text>
+            <Text variant="bodyLarge" color="strong" numberOfLines={1}>
+              {next ? next.action : done ? 'Taste it' : 'Serve'}
+            </Text>
+            <Text variant="caption" tabular numberOfLines={1} style={{ marginTop: space[2] }}>
+              {bag ? `${bag.short} · ` : ''}
+              {recipeLine(method, brew.recipe)}
+            </Text>
+          </Animated.View>
         </View>
         {phase === 'ready' ? (
           <Button variant="primary" size="lg" icon="play" onPress={timer.start} style={{ alignSelf: 'stretch' }}>
@@ -144,7 +211,78 @@ function Timer({ method, onClose, onFinish: finish }: { method: Method; onClose:
           </View>
         )}
       </Surface>
+
+      <ChoiceSheet
+        open={picking === 'bag'}
+        title="Which bag?"
+        options={[
+          ...sortBags(openBags).map((b) => ({
+            key: b.id,
+            title: b.short,
+            detail: `${b.roaster} · ${grams(b.left)} left · ${daysOffRoast(b)} days`,
+            tone: b.tone,
+            selected: b.id === brew.bagId,
+          })),
+          { key: '', title: 'No bag', detail: 'Pick it after the brew', selected: !brew.bagId },
+        ]}
+        onPick={(k) => {
+          chooseBag(method, k || undefined);
+          setPicking(null);
+        }}
+        onClose={() => setPicking(null)}
+      />
+      <ChoiceSheet
+        open={picking === 'recipe'}
+        title="Start from"
+        options={options.map((o) => ({
+          key: o.source,
+          title: `${o.title} · grind ${o.recipe.grind}`,
+          detail: o.why,
+          selected: o.source === brew.source,
+        }))}
+        onPick={(k) => {
+          const o = options.find((x) => x.source === k);
+          if (o) chooseRecipe(o);
+          setPicking(null);
+        }}
+        onClose={() => setPicking(null)}
+      />
     </Surface>
+  );
+}
+
+/** One fact of the brew about to start, tappable to change it. */
+function BrewRow({
+  label,
+  value,
+  detail,
+  tone,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  tone?: BoldTone;
+  onPress: () => void;
+}) {
+  return (
+    <PressableScale
+      role="button"
+      aria-label={`${label}: ${value}. Change`}
+      onPress={onPress}
+      style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[1] }}>
+      <Surface tone={tone ?? 'soft'} style={{ width: 28, height: 28, borderRadius: radii.full }} />
+      <View style={{ flex: 1 }}>
+        <Text variant="meta">{label}</Text>
+        <Text variant="bodyLarge" color="strong" numberOfLines={1}>
+          {value}
+        </Text>
+        <Text variant="caption" tabular numberOfLines={1}>
+          {detail}
+        </Text>
+      </View>
+      <Icon name="chevron" size={20} />
+    </PressableScale>
   );
 }
 
