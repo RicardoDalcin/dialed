@@ -18,8 +18,9 @@ import {
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { home } from '@/navigation';
@@ -93,6 +94,24 @@ function Timer({ method, onClose, onFinish: finish }: { method: Method; onClose:
   const step = method.steps[index];
   const next = method.steps[index + 1];
 
+  // Each new step settles in, so the change catches the eye from across the counter.
+  const reduce = useReducedMotion();
+  const [stepIn] = useState(() => new Animated.Value(1));
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    stepIn.setValue(0);
+    Animated.timing(stepIn, {
+      toValue: 1,
+      duration: 200,
+      easing: motion.easeOut,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [index, stepIn]);
+
   // 280 on most phones; smaller on narrow or short screens so the sheet never covers the step.
   const dial = Math.round(Math.max(200, Math.min(280, width - 2 * layout.gutter, height * 0.34)));
 
@@ -138,12 +157,20 @@ function Timer({ method, onClose, onFinish: finish }: { method: Method; onClose:
           <Text variant="label" color="accent" tabular style={{ marginTop: 22, textAlign: 'center' }}>
             {label}
           </Text>
-          <Text variant="display" role="heading" aria-live="polite" style={{ textAlign: 'center' }}>
-            {step ? step.action : 'Time to serve'}
-          </Text>
-          <Text variant="body" color="muted" style={{ textAlign: 'center', maxWidth: 300 }}>
-            {step ? step.hint : 'Finish the brew to log how it went.'}
-          </Text>
+          <Animated.View
+            style={{
+              alignItems: 'center',
+              gap: 4,
+              opacity: stepIn,
+              transform: reduce ? [] : [{ translateY: stepIn.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }],
+            }}>
+            <Text variant="display" role="heading" aria-live="polite" style={{ textAlign: 'center' }}>
+              {step ? step.action : 'Time to serve'}
+            </Text>
+            <Text variant="body" color="muted" style={{ textAlign: 'center', maxWidth: 300 }}>
+              {step ? step.hint : 'Finish the brew to log how it went.'}
+            </Text>
+          </Animated.View>
         </View>
       </View>
 

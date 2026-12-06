@@ -11,13 +11,15 @@ import {
   Texture,
   formatClock,
   layout,
+  motion,
   radii,
   ratingWords,
   tones,
 } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { home } from '@/navigation';
@@ -220,6 +222,17 @@ function NextTime({
   const planned = planFor(bag?.id, method.id);
   const [undoUsual, setUndoUsual] = useState<(() => void) | null>(null);
   const isUsual = (['dose', 'water', 'grind'] as const).every((k) => usualOf(method)[k] === recipe[k]);
+  // It appears as the second question is answered: it rises a little instead of popping in.
+  const reduce = useReducedMotion();
+  const [enter] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(enter, {
+      toValue: 1,
+      duration: motion.duration.base,
+      easing: motion.easeOut,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [enter]);
 
   let action = null;
   if (change.what === 'keep') {
@@ -253,18 +266,25 @@ function NextTime({
   }
 
   return (
-    <Card style={{ marginTop: 28, gap: 12 }}>
-      <Text variant="label" color="accent">
-        {change.what === 'keep' ? 'Keep it' : 'Next time'}
-      </Text>
-      <Text variant="bodyLarge" color="strong" tabular>
-        {change.short}
-      </Text>
-      <Text variant="body" aria-live="polite">
-        {change.sentence}
-      </Text>
-      {action}
-    </Card>
+    <Animated.View
+      style={{
+        marginTop: 28,
+        opacity: enter,
+        transform: reduce ? [] : [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+      }}>
+      <Card style={{ gap: 12 }}>
+        <Text variant="label" color="accent">
+          {change.what === 'keep' ? 'Keep it' : 'Next time'}
+        </Text>
+        <Text variant="bodyLarge" color="strong" tabular>
+          {change.short}
+        </Text>
+        <Text variant="body" aria-live="polite">
+          {change.sentence}
+        </Text>
+        {action}
+      </Card>
+    </Animated.View>
   );
 }
 
