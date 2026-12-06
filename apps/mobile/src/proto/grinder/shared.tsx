@@ -1,4 +1,5 @@
 // PROTO:grinder — what the three grinder pages share: the brews ground on one grinder, grouped. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Icon, Surface, Text, radii, space, tones } from '@dialed/native-ui';
 import { View } from 'react-native';
 

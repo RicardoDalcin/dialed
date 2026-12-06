@@ -1,4 +1,5 @@
 // PROTO:add-gear — Form: one plain page. Name first, with common models as chips that fill the rest in. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Button, Chip, ChoiceGroup, Text, TextField, space } from '@dialed/native-ui';
 import { useRef, useState } from 'react';
 import { View, type TextInputInstance } from 'react-native';

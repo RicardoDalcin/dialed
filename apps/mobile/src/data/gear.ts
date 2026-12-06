@@ -20,9 +20,11 @@ export const kit: Record<string, { brewer: string; grinder: string }> = {
   espresso: { brewer: 'Gaggia Classic Pro with 9 bar spring and PID', grinder: 'niche' },
 };
 
-export const other: { name: string; kind: string; icon: IconName }[] = [
-  { name: 'Fellow Stagg EKG', kind: 'Kettle, set to 94 °C', icon: 'brew' },
-  { name: 'Acaia Pearl', kind: 'Scale, 0.1 g', icon: 'gear' },
+export type OtherGear = { id: string; name: string; kind: string; icon: IconName };
+
+export const other: OtherGear[] = [
+  { id: 'stagg', name: 'Fellow Stagg EKG', kind: 'Kettle, set to 94 °C', icon: 'brew' },
+  { id: 'pearl', name: 'Acaia Pearl', kind: 'Scale, 0.1 g', icon: 'gear' },
 ];
 
 /** The grinder a method's usual recipe uses. */
@@ -31,8 +33,10 @@ export const grinderOf = (m: Method) => grinders.find((g) => g.id === kit[m.id]?
 // Gear changes live in memory until there's a real store, like bags do.
 let gearVersion = 0;
 const gearListeners = new Set<() => void>();
+let gearSnapshot = { grinders: [...grinders], methods: [...methods], other: [...other] };
 function emitGear() {
   gearVersion++;
+  gearSnapshot = { grinders: [...grinders], methods: [...methods], other: [...other] };
   gearListeners.forEach((l) => l());
 }
 
@@ -85,7 +89,37 @@ export function typeOf(m: Method): MethodType {
 }
 
 /** Adds a kettle, scale or anything else that doesn't change a recipe. */
-export function addOther(o: (typeof other)[number]) {
-  other.push(o);
+export function addOther(o: Omit<OtherGear, 'id'>) {
+  other.push({ ...o, id: `${o.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}` });
   emitGear();
 }
+
+/** Takes a kettle or scale out of your gear. Returns undo. */
+export function removeOther(id: string) {
+  const i = other.findIndex((o) => o.id === id);
+  if (i < 0) return () => {};
+  const [o] = other.splice(i, 1);
+  emitGear();
+  return () => {
+    other.splice(i, 0, o!);
+    emitGear();
+  };
+}
+
+/**
+ * Grinders, brewers and the rest as one snapshot that changes when any of them
+ * does. Read lists through this in components: the React Compiler can't see
+ * changes to the module arrays themselves.
+ */
+export const useGear = () =>
+  useSyncExternalStore(
+    (l) => {
+      gearListeners.add(l);
+      return () => {
+        gearListeners.delete(l);
+      };
+    },
+    () => gearSnapshot,
+    () => gearSnapshot,
+  );
+

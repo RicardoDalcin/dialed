@@ -47,6 +47,8 @@ export default function RootLayout() {
         <Stack.Screen name="bag/past/[id]" />
         <Stack.Screen name="entry/[id]" />
         <Stack.Screen name="grinder/[id]" />
+        <Stack.Screen name="brewer/[id]" />
+        <Stack.Screen name="item/[id]" />
         {/* Editing a recipe and adding gear are sheets over Gear. */}
         <Stack.Screen name="recipe/[method]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />

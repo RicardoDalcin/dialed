@@ -1,8 +1,10 @@
 // PROTO:recipe — the recipe being edited, what its brewer type allows, and the pieces the three versions share. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Chip, IconButton, Text, color, space } from '@dialed/native-ui';
 import { View } from 'react-native';
 
-import { typeOf, updateMethod, type MethodType } from '@/data/gear';
+import { typeOf, type MethodType } from '@/data/gear';
+import { saveRecipe, type NamedRecipe } from '@/data/recipes';
 import { brewLength, type Method, type Step } from '@/data/sample';
 
 const nb = ' ';
@@ -40,6 +42,7 @@ const builtIn: Record<MethodType, Cap[]> = {
 export const filters = ['Paper', 'Metal', 'Cloth', 'Wave paper'] as const;
 
 export type Draft = {
+  name: string;
   dose: number;
   water: number;
   grind: number;
@@ -57,7 +60,7 @@ export type Draft = {
 };
 
 // Recipe parts the sample data has no field for yet, kept per brewer while the app runs.
-const extras = new Map<string, Omit<Draft, 'dose' | 'water' | 'grind' | 'steps'>>();
+const extras = new Map<string, Omit<Draft, 'name' | 'dose' | 'water' | 'grind' | 'steps'>>();
 
 let nextKey = 1;
 export const newKey = () => nextKey++;
@@ -79,14 +82,15 @@ export function toEdit(s: Step): EditStep {
   return { key: newKey(), name: s.kind, verb: verbOf(s), target: t ? Number(t[1]) : undefined, seconds: s.end - s.start, hint: s.hint };
 }
 
-export function draftOf(m: Method): Draft {
+export function draftOf(m: Method, r: NamedRecipe): Draft {
   const t = typeOf(m);
-  const saved = extras.get(m.id);
+  const saved = extras.get(r.id);
   return {
-    dose: m.dose,
-    water: m.water,
-    grind: m.grind,
-    steps: m.steps.map(toEdit),
+    name: r.name,
+    dose: r.dose,
+    water: r.water,
+    grind: r.grind,
+    steps: r.steps.map(toEdit),
     temp: saved?.temp ?? (t === 'cold brew' ? 20 : t === 'espresso' ? 93 : 94),
     filter: saved?.filter ?? 'Paper',
     steep: saved?.steep ?? (t === 'cold brew' ? 16 : 120),
@@ -111,7 +115,7 @@ function action(s: EditStep) {
   return 'Flip it over';
 }
 
-export function save(m: Method, d: Draft) {
+export function save(m: Method, r: NamedRecipe, d: Draft) {
   let at = 0;
   const steps: Step[] = d.steps.map((s) => {
     const start = at;
@@ -123,9 +127,9 @@ export function save(m: Method, d: Draft) {
     typeOf(m) === 'espresso' || capsOf(m, d).has('shot')
       ? [{ kind: 'Extract', action: `Pull to ${d.water}${nb}g`, hint: `Aim for ${d.shotLo}–${d.shotHi} seconds.`, start: 0, end: d.shotHi }]
       : [{ kind: 'Steep', action: 'Let it steep', hint: '', start: 0, end: d.steep }];
-  const { dose, water, grind, steps: _, ...rest } = d;
-  updateMethod(m.id, { dose, water, grind, steps: steps.length ? steps : fallback });
-  extras.set(m.id, rest);
+  const { name, dose, water, grind, steps: _, ...rest } = d;
+  saveRecipe({ ...r, name: name.trim() || 'Untitled', dose, water, grind, steps: steps.length ? steps : fallback });
+  extras.set(r.id, rest);
 }
 
 /** Water follows the dose at the same ratio; pours keep their share of the water. */

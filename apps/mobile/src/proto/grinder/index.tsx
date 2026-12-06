@@ -1,4 +1,5 @@
 // PROTO:grinder — one grinder's page, three ways to read which settings worked. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Button, IconButton, Surface, Text, layout, space } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';

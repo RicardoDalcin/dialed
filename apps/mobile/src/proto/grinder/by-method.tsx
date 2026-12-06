@@ -1,4 +1,5 @@
 // PROTO:grinder — By method: per brewer, the range you've used, the best result, and the usual to change. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Button, Card, Text, color, layout, space } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';

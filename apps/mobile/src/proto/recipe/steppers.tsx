@@ -1,4 +1,5 @@
 // PROTO:recipe — Steppers: the recipe as numbers you nudge, dose, water and ratio linked. Steps follow along. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Card, Text, space } from '@dialed/native-ui';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';

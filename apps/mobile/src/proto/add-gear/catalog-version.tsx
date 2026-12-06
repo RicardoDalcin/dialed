@@ -1,4 +1,5 @@
 // PROTO:add-gear — Catalog: pick a common model and its range or starter recipe comes with it. Anything else by name. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Button, Card, Chip, ChoiceGroup, Text, TextField, space } from '@dialed/native-ui';
 import { useState } from 'react';
 import { View } from 'react-native';

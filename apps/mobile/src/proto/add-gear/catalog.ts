@@ -1,4 +1,5 @@
 // PROTO:add-gear — a small catalog of common grinders and brewers, and how adding one turns into gear. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import type { BoldTone, MethodIconName, TextureId } from '@dialed/native-ui';
 
 import { addBrewer, addGrinder, addOther, grinders, kit, methodTypes, other, type Grinder, type MethodType } from '@/data/gear';

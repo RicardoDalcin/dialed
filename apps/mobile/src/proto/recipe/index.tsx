@@ -1,16 +1,20 @@
-// PROTO:recipe — editing a brewer's usual recipe, three ways. Saving changes the recipe on Gear and the timer. Delete with src/proto.
-import { Button, EdgeFade, IconButton, Surface, Text, layout, space } from '@dialed/native-ui';
+// PROTO:recipe — editing one named recipe of a brewer, three ways. `?recipe=` picks it; without one it's a new
+// recipe starting from the standard. Saving updates the brewer page, and the timer when it's the standard. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+import { Button, Chip, EdgeFade, SheetHeader, Surface, Text, TextField, layout, space, useSheetHeader } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { kit, typeOf } from '@/data/gear';
+import { kit } from '@/data/gear';
+import { blankRecipe, isStandard, makeStandard, recipeById, removeRecipe, type NamedRecipe } from '@/data/recipes';
 import { methodById, type Method } from '@/data/sample';
 
 import { Picker, useVariant } from '../picker';
 import { Record } from './record';
-import { draftOf, save, typeName, type Draft } from './shared';
+import { draftOf, save, type Draft } from './shared';
 import { StepList } from './step-list';
 import { Steppers } from './steppers';
 
@@ -19,10 +23,12 @@ const names = ['Steppers', 'Step list', 'Record'] as const;
 export type VersionProps = { m: Method; d: Draft; setD: Dispatch<SetStateAction<Draft>> };
 
 export default function RecipeProto() {
-  const { method } = useLocalSearchParams<{ method: string }>();
+  const { method, recipe } = useLocalSearchParams<{ method: string; recipe?: string }>();
   const m = methodById(method ?? '');
   const router = useRouter();
-  if (!m) {
+  const [fresh] = useState(() => (m ? blankRecipe(m) : undefined));
+  const existing = recipe ? recipeById(recipe) : undefined;
+  if (!m || !fresh) {
     return (
       <Surface tone="cream" style={{ flex: 1, padding: layout.gutter, paddingTop: 120, gap: space[4] }}>
         <Text variant="title" role="heading">
@@ -34,52 +40,79 @@ export default function RecipeProto() {
       </Surface>
     );
   }
-  return <Editor key={m.id} m={m} />;
+  const r = existing && existing.methodId === m.id ? existing : fresh;
+  return <Editor key={r.id} m={m} r={r} isNew={r === fresh} />;
 }
 
-function Editor({ m }: { m: Method }) {
+function Editor({ m, r, isNew }: { m: Method; r: NamedRecipe; isNew: boolean }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const v = useVariant('recipe');
-  const [d, setD] = useState(() => draftOf(m));
-  const headerTop = Platform.OS === 'ios' ? space[2] : insets.top;
+  const [d, setD] = useState(() => draftOf(m, r));
+  const [standard, setStandard] = useState(() => !isNew && isStandard(r));
+  const [tried, setTried] = useState(false);
+  const { scrollY, top, contentTop, scrollProps } = useSheetHeader();
   const [footerH, setFooterH] = useState(60 + space[2] + Math.max(insets.bottom, space[3]));
   // The picker sits just above the Save button.
   const pickerBottom = footerH + space[1];
   const close = () => (router.canGoBack() ? router.back() : router.replace('/gear'));
+  const wasStandard = !isNew && isStandard(r);
+
+  const submit = () => {
+    if (!d.name.trim()) return setTried(true);
+    save(m, r, d);
+    if (standard && !wasStandard) makeStandard(recipeById(r.id)!);
+    close();
+  };
 
   const props = { m, d, setD };
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
+      <Animated.ScrollView
+        {...scrollProps}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingTop: headerTop,
+          paddingTop: contentTop + space[2],
           paddingHorizontal: layout.gutter,
           paddingBottom: footerH + 28 + space[2] + layout.section,
           gap: layout.section,
         }}>
-        <View style={{ height: 56, alignItems: 'center', justifyContent: 'center', marginBottom: -layout.section }}>
-          <Text variant="label" role="heading">
-            Usual recipe
-          </Text>
-        </View>
-        <View style={{ gap: space[1] }}>
+        <View style={{ gap: space[3] }}>
           <Text variant="meta">
-            {kit[m.id]?.brewer ?? m.name} · {typeName[typeOf(m)]}
+            {kit[m.id]?.brewer ?? m.name}
+            {r.credit ? ` · ${r.credit}` : ''}
           </Text>
-          <Text variant="title">{m.name}</Text>
+          <TextField
+            label="Recipe name"
+            value={d.name}
+            onChangeText={(name) => setD((x) => ({ ...x, name }))}
+            placeholder="e.g. 4:6 method, Light roast"
+            autoCapitalize="sentences"
+            returnKeyType="done"
+            error={tried && !d.name.trim() ? 'Give it a name, so you can tell your recipes apart.' : undefined}
+          />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2], alignItems: 'center' }}>
+            <Chip selected={standard} onPress={() => !wasStandard && setStandard(!standard)}>
+              {standard ? `${m.name}’s standard` : `Make it ${m.name}’s standard`}
+            </Chip>
+            {wasStandard ? <Text variant="meta">One tap on {m.name} starts it.</Text> : null}
+          </View>
         </View>
         {v === 0 ? <Steppers {...props} /> : v === 1 ? <StepList {...props} /> : <Record {...props} />}
-      </ScrollView>
+        {!isNew && !wasStandard ? (
+          <Button
+            variant="plain"
+            onPress={() => {
+              removeRecipe(r);
+              close();
+            }}
+            style={{ alignSelf: 'flex-start' }}>
+            Remove this recipe
+          </Button>
+        ) : null}
+      </Animated.ScrollView>
 
-      <IconButton
-        icon="close"
-        label="Close without saving"
-        floating
-        onPress={close}
-        style={{ position: 'absolute', top: headerTop + 6, left: layout.gutter }}
-      />
+      <SheetHeader title={isNew ? 'New recipe' : 'Edit recipe'} scrollY={scrollY} top={top} close={{ label: 'Close without saving', onPress: close }} />
       <EdgeFade edge="bottom" solid={footerH} />
       <View
         onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}
@@ -92,16 +125,8 @@ function Editor({ m }: { m: Method }) {
           paddingTop: space[2],
           paddingBottom: Math.max(insets.bottom, space[3]),
         }}>
-        <Button
-          variant="primary"
-          size="lg"
-          icon="check"
-          onPress={() => {
-            save(m, d);
-            close();
-          }}
-          style={{ alignSelf: 'stretch' }}>
-          Save recipe
+        <Button variant="primary" size="lg" icon="check" onPress={submit} style={{ alignSelf: 'stretch' }}>
+          {isNew ? 'Add recipe' : 'Save recipe'}
         </Button>
       </View>
       <Picker id="recipe" names={names} bottom={pickerBottom} />

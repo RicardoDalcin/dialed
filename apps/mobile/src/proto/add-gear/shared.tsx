@@ -1,8 +1,10 @@
 // PROTO:add-gear — the sheet the three versions sit in: pinned close, scrolling title, a floating footer, the picker. Delete with src/proto.
-import { EdgeFade, Icon, IconButton, PressableScale, Surface, Text, color, layout, radii, space, tones, type IconName } from '@dialed/native-ui';
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+import { EdgeFade, Icon, PressableScale, SheetHeader, Surface, Text, color, layout, radii, space, tones, useSheetHeader, type IconName } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardLift } from '@/hooks/use-keyboard-lift';
@@ -16,10 +18,14 @@ export function useClose() {
   return () => (router.canGoBack() ? router.back() : router.replace('/gear'));
 }
 
-export function Sheet({ title = 'Add gear', footer, children }: { title?: string; footer?: ReactNode; children: ReactNode }) {
+/**
+ * The add-gear sheet. With `bar`, that row is pinned at the top instead of the
+ * blurred title header: Ask uses it for back, progress and close.
+ */
+export function Sheet({ title = 'Add gear', footer, bar, children }: { title?: string; footer?: ReactNode; bar?: ReactNode; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const close = useClose();
-  const headerTop = Platform.OS === 'ios' ? space[2] : insets.top;
+  const { scrollY, top, contentTop, scrollProps } = useSheetHeader();
   const [footerH, setFooterH] = useState(footer ? 60 + space[2] + Math.max(insets.bottom, space[3]) : 0);
   const [keyboardRef, lift] = useKeyboardLift();
   const h = footer ? footerH : 0;
@@ -29,28 +35,19 @@ export function Sheet({ title = 'Add gear', footer, children }: { title?: string
     <Surface tone="cream" style={{ flex: 1 }}>
       <View ref={keyboardRef} style={{ flex: 1, paddingBottom: lift }}>
         <View style={{ flex: 1 }}>
-          <ScrollView
+          {bar ? <View style={{ paddingTop: top, paddingHorizontal: layout.gutter }}>{bar}</View> : null}
+          <Animated.ScrollView
+            {...(bar ? {} : scrollProps)}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
-              paddingTop: headerTop,
+              paddingTop: bar ? space[4] : contentTop + space[2],
               paddingHorizontal: layout.gutter,
               paddingBottom: pickerBottom + 28 + layout.section,
               gap: layout.section,
             }}>
-            <View style={{ height: 56, alignItems: 'center', justifyContent: 'center', marginBottom: -layout.section }}>
-              <Text variant="label" role="heading">
-                {title}
-              </Text>
-            </View>
             {children}
-          </ScrollView>
-          <IconButton
-            icon="close"
-            label="Close without adding"
-            floating
-            onPress={close}
-            style={{ position: 'absolute', top: headerTop + 6, left: layout.gutter }}
-          />
+          </Animated.ScrollView>
+          {bar ? null : <SheetHeader title={title} scrollY={scrollY} top={top} close={{ label: 'Close without adding', onPress: close }} />}
           {footer ? (
             <>
               <EdgeFade edge="bottom" solid={h} />

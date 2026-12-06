@@ -1,5 +1,6 @@
 // PROTO:recipe — Record it: brew once with a stopwatch and tap what you do as you do it. The taps become the steps.
 // An espresso records its shot time instead. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Button, Card, Chip, Text, layout, space } from '@dialed/native-ui';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';

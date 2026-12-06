@@ -1,4 +1,5 @@
 // PROTO:grinder — Ruler: the grinder's whole range, each method a lane on it. Tap a lane for its story. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Card, HeroButton, PressableScale, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';

@@ -1,11 +1,14 @@
 // PROTO:add-gear — Ask: one question at a time, each answer a big row you tap. Only the questions the answer needs. Delete with src/proto.
-import { Button, Card, Text, TextField, space } from '@dialed/native-ui';
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+import { Button, Card, IconButton, Text, TextField, color, motion, radii, space } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Platform, View } from 'react-native';
-import Animated, { Easing, FadeIn, ReduceMotion } from 'react-native-reanimated';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
-import { grinders, type MethodType } from '@/data/gear';
+import { grinders, typeOf, type MethodType } from '@/data/gear';
+import { copyRecipe, makeStandard, recipesOf } from '@/data/recipes';
+import { methods } from '@/data/sample';
 
 import {
   brewerCatalog,
@@ -24,11 +27,9 @@ import {
 } from './catalog';
 import { Row, Sheet, useClose } from './shared';
 
-// On web, reanimated's `entering` leaves the element hidden; skip it there.
-const enter = Platform.OS !== 'web' ? FadeIn.duration(200).easing(Easing.bezier(0.23, 1, 0.32, 1)).reduceMotion(ReduceMotion.System) : undefined;
 const nb = ' ';
 
-type Q = 'kind' | 'which' | 'name' | 'scale' | 'range' | 'type' | 'grinder' | 'done';
+type Q = 'kind' | 'which' | 'name' | 'scale' | 'range' | 'type' | 'grinder' | 'copy' | 'done';
 
 export function AskVersion() {
   const close = useClose();
@@ -42,13 +43,22 @@ export function AskVersion() {
   const [type, setType] = useState<MethodType>();
   const [catalogName, setCatalogName] = useState<string>();
   const [tried, setTried] = useState(false);
-  const [added, setAdded] = useState<{ name: string; grinderId?: string }>();
+  const [added, setAdded] = useState<{ name: string; grinderId?: string; copied?: number }>();
+  const [grinderPick, setGrinderPick] = useState<string>();
+  const [dir, setDir] = useState<1 | -1>(1);
   const q = path.at(-1)!;
   const go = (next: Q) => {
     setTried(false);
+    setDir(1);
     setPath((p) => [...p, next]);
   };
-  const back = () => setPath((p) => (p.length > 1 ? p.slice(0, -1) : p));
+  const back = () => {
+    setDir(-1);
+    setPath((p) => (p.length > 1 ? p.slice(0, -1) : p));
+  };
+  // A brewer of a type you already own can bring that one's recipes along.
+  const brewerType = catalogName ? brewerCatalog.find((b) => b.name === catalogName)?.type : type;
+  const sibling = kind === 'brewer' && brewerType ? methods.find((m) => typeOf(m) === brewerType) : undefined;
 
   // The questions still to come, for the counter. Custom answers add a few.
   const custom = !catalogName;
@@ -59,14 +69,14 @@ export function AskVersion() {
         : ['kind', 'which']
       : kind === 'brewer'
         ? custom
-          ? ['kind', 'which', 'name', 'type', 'grinder']
-          : ['kind', 'which', 'grinder']
+          ? ['kind', 'which', 'name', 'type', 'grinder', ...(sibling ? (['copy'] as Q[]) : [])]
+          : ['kind', 'which', 'grinder', ...(sibling ? (['copy'] as Q[]) : [])]
         : kind === 'other' && custom
           ? ['kind', 'which', 'name']
           : ['kind', 'which'];
   const step = Math.min(path.length, plan.length);
 
-  const finish = (opts: { grinder?: string; catalog?: string } = {}) => {
+  const finish = (opts: { grinder?: string; catalog?: string; copyFrom?: (typeof methods)[number] } = {}) => {
     const cat = opts.catalog ?? catalogName;
     if (kind === 'grinder') {
       const c = grinderCatalog.find((g) => g.name === cat);
@@ -77,7 +87,15 @@ export function AskVersion() {
       const m = c
         ? makeBrewer({ name: c.name, short: c.short, type: c.type, grinder: opts.grinder, dose: c.dose, water: c.water })
         : makeBrewer({ name, type: type!, grinder: opts.grinder });
-      setAdded({ name: c?.name ?? m.name });
+      let copied = 0;
+      if (opts.copyFrom) {
+        const from = recipesOf(opts.copyFrom);
+        const copies = from.map((r) => copyRecipe(r, m));
+        copied = copies.length;
+        // The other brewer's standard becomes this one's too.
+        if (copies[0]) makeStandard(copies[0]);
+      }
+      setAdded({ name: c?.name ?? m.name, copied });
     } else {
       const c = otherCatalog.find((o) => o.name === cat);
       makeOther(c ?? { name, kind: 'Accessory', icon: 'gear' });
@@ -95,26 +113,36 @@ export function AskVersion() {
       range: 'What are its finest and coarsest settings?',
       type: `What kind of brewer is the ${name.trim() || 'new one'}?`,
       grinder: 'Which grinder do you use with it?',
+      copy: `Start it with your ${sibling?.name ?? ''} recipes?`,
       done: added ? `The ${added.name} is in your gear.` : 'Added.',
     } as const
   )[q];
 
-  return (
-    <Sheet>
-      {q !== 'done' ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-          <Text variant="meta" tabular>
-            {kind ? `${step} of ${Math.max(step, plan.length)}` : 'A few quick questions'}
-          </Text>
-          {path.length > 1 ? (
-            <Button variant="plain" size="sm" onPress={back}>
-              Back
-            </Button>
-          ) : null}
-        </View>
-      ) : null}
+  const progress = q === 'done' ? 1 : step / Math.max(step, plan.length);
+  const bar = (
+    <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+      {path.length > 1 && q !== 'done' ? (
+        <IconButton icon="back" label="Previous question" onPress={back} />
+      ) : (
+        <IconButton icon="close" label="Close without adding" onPress={close} />
+      )}
+      <View
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+        style={{ flex: 1, height: 6, borderRadius: radii.full, backgroundColor: color.surfaceStrong, overflow: 'hidden' }}>
+        <Fill progress={kind ? progress : 0.08} />
+      </View>
+      <Text variant="meta" tabular style={{ minWidth: 40, textAlign: 'right' }}>
+        {q === 'done' ? 'Done' : kind ? `${step} / ${Math.max(step, plan.length)}` : ''}
+      </Text>
+    </View>
+  );
 
-      <Animated.View key={`${q}${path.length}`} entering={enter} style={{ gap: space[6] }}>
+  return (
+    <Sheet bar={bar}>
+      <Step key={`${q}${path.length}`} dir={dir}>
         <Text variant="display" role="heading">
           {question}
         </Text>
@@ -240,8 +268,35 @@ export function AskVersion() {
         {q === 'grinder' ? (
           <Card style={{ paddingVertical: space[1] }}>
             {grinders.map((g, i) => (
-              <Row key={g.id} first={i === 0} icon="gear" title={g.name} detail={`${g.min}–${g.max} ${g.unit}`} onPress={() => finish({ grinder: g.id })} />
+              <Row
+                key={g.id}
+                first={i === 0}
+                icon="gear"
+                title={g.name}
+                detail={`${g.min}–${g.max} ${g.unit}`}
+                onPress={() => {
+                  setGrinderPick(g.id);
+                  if (sibling) go('copy');
+                  else finish({ grinder: g.id });
+                }}
+              />
             ))}
+          </Card>
+        ) : null}
+
+        {q === 'copy' && sibling ? (
+          <Card style={{ paddingVertical: space[1] }}>
+            <Row
+              first
+              icon={sibling.kind}
+              tone={sibling.tone}
+              title={`Copy ${recipesOf(sibling).length === 1 ? 'its recipe' : `its ${recipesOf(sibling).length} recipes`}`}
+              detail={recipesOf(sibling)
+                .map((r) => r.name)
+                .join(', ')}
+              onPress={() => finish({ grinder: grinderPick, copyFrom: sibling })}
+            />
+            <Row icon="plus" title="Start fresh" detail="A starter recipe for its kind." onPress={() => finish({ grinder: grinderPick })} />
           </Card>
         ) : null}
 
@@ -249,7 +304,9 @@ export function AskVersion() {
           <View style={{ gap: space[3] }}>
             <Text variant="bodyLarge" color="muted">
               {kind === 'brewer'
-                ? 'It has a starter recipe. Open it on Gear to make it yours.'
+                ? added?.copied
+                  ? `It has your ${added.copied} ${sibling?.name ?? ''} recipe${added.copied === 1 ? '' : 's'}, as copies: changing one leaves the other.`
+                  : 'It has a starter recipe. Open it on Gear to make it yours.'
                 : kind === 'grinder'
                   ? 'Pick it as a brewer’s grinder and its settings start to collect.'
                   : 'It’s listed under Kettle and scale.'}
@@ -274,7 +331,7 @@ export function AskVersion() {
             </Button>
           </View>
         ) : null}
-      </Animated.View>
+      </Step>
     </Sheet>
   );
 
@@ -285,3 +342,47 @@ export function AskVersion() {
     else finish();
   }
 }
+
+/** One question. It slides in from the side it came from, solid the whole way, so nothing flashes. */
+function Step({ dir, children }: { dir: 1 | -1; children: ReactNode }) {
+  const reduce = useReducedMotion();
+  const [x] = useState(() => new Animated.Value(reduce ? 0 : dir * 48));
+  useEffect(() => {
+    Animated.timing(x, { toValue: 0, duration: motion.duration.base, easing: Easing.bezier(0.23, 1, 0.32, 1), useNativeDriver: true }).start();
+  }, [x]);
+  return <Animated.View style={{ gap: space[6], transform: [{ translateX: x }] }}>{children}</Animated.View>;
+}
+
+/** The progress bar's fill, easing to its new length. */
+function Fill({ progress }: { progress: number }) {
+  const [w, setW] = useState(0);
+  const [x] = useState(() => new Animated.Value(progress));
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    Animated.timing(x, { toValue: progress, duration: motion.duration.base, easing: Easing.bezier(0.23, 1, 0.32, 1), useNativeDriver: true }).start();
+  }, [progress, x]);
+  return (
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ ...absolute }}>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          width: w,
+          borderRadius: radii.full,
+          backgroundColor: color.primary,
+          // Scaled from the left edge: translate by half the missing width, then scale.
+          transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-w / 2, 0] }) }, { scaleX: x }],
+        }}
+      />
+    </View>
+  );
+}
+
+const absolute = { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 } as const;
+

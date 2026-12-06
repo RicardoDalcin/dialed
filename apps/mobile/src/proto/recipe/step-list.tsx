@@ -1,5 +1,6 @@
 // PROTO:recipe — Step list: the pours are the recipe. Each step is a row you open, time, reorder or drop;
 // the water is wherever the last pour ends. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Button, Card, Chip, Icon, PressableScale, Surface, Text, color, radii, space, tones } from '@dialed/native-ui';
 import { useState } from 'react';
 import { View } from 'react-native';

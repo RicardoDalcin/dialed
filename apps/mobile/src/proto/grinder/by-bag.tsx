@@ -1,4 +1,5 @@
 // PROTO:grinder — By bag: each coffee you've ground on it, with the setting that worked for it. Delete with src/proto.
+'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Card, Icon, PressableScale, Surface, Tag, Text, Texture, color, layout, radii, space } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';

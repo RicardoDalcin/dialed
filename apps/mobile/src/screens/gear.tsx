@@ -1,15 +1,16 @@
-import { Button, Card, HeroButton, Icon, PressableScale, Surface, Text, dockClearance, formatClock, layout, radii, tones } from '@dialed/native-ui';
+import { Card, Icon, IconButton, PressableScale, Surface, Text, dockClearance, formatClock, layout, radii, tones } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { recipe } from '@/data/format';
-import { grinderOf, grinders, kit, other, useGearVersion } from '@/data/gear';
-import { brewLength, methods, type Method } from '@/data/sample';
+import { kit, useGear } from '@/data/gear';
+import { brewLength, type Method } from '@/data/sample';
 
 function Page({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <ScrollView
@@ -20,9 +21,12 @@ function Page({ title, lead, children }: { title: string; lead: string; children
           gap: layout.section,
         }}>
         <View style={{ gap: 4 }}>
-          <Text variant="display" role="heading">
-            {title}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <Text variant="display" role="heading">
+              {title}
+            </Text>
+            <IconButton icon="plus" label="Add gear" variant="primary" onPress={() => router.push('/add-gear')} />
+          </View>
           <Text variant="bodyLarge" color="muted">
             {lead}
           </Text>
@@ -31,11 +35,6 @@ function Page({ title, lead, children }: { title: string; lead: string; children
       </ScrollView>
     </Surface>
   );
-}
-
-function useStart() {
-  const router = useRouter();
-  return (m: Method) => router.push({ pathname: '/brew/[method]', params: { method: m.id } });
 }
 
 function Disc({ method: m, size = 36 }: { method: Method; size?: number }) {
@@ -49,15 +48,13 @@ function Disc({ method: m, size = 36 }: { method: Method; size?: number }) {
 
 /**
  * What you brew with, settings-style: grinders, brewers, kettle and scale.
- * Each brewer opens in place to its recipe and a Start button. Chosen over
- * recipe cards and a grind-scale view; see docs/design-direction.md.
+ * Every item opens its own page. Chosen over recipe cards and a grind-scale
+ * view; see docs/design-direction.md.
  */
 export default function GearScreen() {
-  const start = useStart();
   const router = useRouter();
-  const [open, setOpen] = useState<string | null>(null);
   // Adding gear or editing a recipe changes the lists below.
-  useGearVersion();
+  const { grinders, methods, other } = useGear();
   return (
     <Page title="Gear" lead={`${grinders.length} grinders, ${methods.length} brewers, and the rest.`}>
       <Group title="Grinders">
@@ -72,58 +69,27 @@ export default function GearScreen() {
         ))}
       </Group>
       <Group title="Brewers">
-        {methods.map((m) => {
-          const isOpen = open === m.id;
-          const g = grinderOf(m);
-          return (
-            <View key={m.id}>
-              <Row
-                icon={<Disc method={m} />}
-                title={kit[m.id]!.brewer}
-                detail={`${m.name} · ${recipe(m)} · ${formatClock(brewLength(m))}`}
-                expanded={isOpen}
-                onPress={() => setOpen(isOpen ? null : m.id)}
-              />
-              {isOpen ? (
-                <View style={{ marginLeft: 48, paddingBottom: 14, gap: 12 }}>
-                  <Text variant="body">
-                    {recipe(m)}, grind {m.grind} on the {g.name}.
-                  </Text>
-                  <View style={{ gap: 6 }}>
-                    {m.steps.map((s) => (
-                      <View key={s.kind} style={{ flexDirection: 'row', gap: 10 }}>
-                        <Text variant="caption" tabular style={{ width: 36 }}>
-                          {formatClock(s.start)}
-                        </Text>
-                        <Text variant="body" color="strong" style={{ flex: 1 }}>
-                          {s.action}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-                  <HeroButton title={`Start ${m.name}`} detail={`${recipe(m)} · grind ${m.grind}`} icon={m.kind} onPress={() => start(m)} />
-                  <Button onPress={() => router.push({ pathname: '/recipe/[method]', params: { method: m.id } })} style={{ alignSelf: 'stretch' }}>
-                    Edit recipe
-                  </Button>
-                </View>
-              ) : null}
-            </View>
-          );
-        })}
+        {methods.map((m) => (
+          <Row
+            key={m.id}
+            icon={<Disc method={m} />}
+            title={kit[m.id]?.brewer ?? m.name}
+            detail={`${m.name} · ${recipe(m)} · ${formatClock(brewLength(m))}`}
+            onPress={() => router.push({ pathname: '/brewer/[id]', params: { id: m.id } })}
+          />
+        ))}
       </Group>
       <Group title="Kettle and scale">
         {other.map((o) => (
           <Row
-            key={o.name}
+            key={o.id}
             icon={<Surface tone="soft" style={{ width: 36, height: 36, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' }}><Icon name={o.icon} size={20} /></Surface>}
             title={o.name}
             detail={o.kind}
+            onPress={() => router.push({ pathname: '/item/[id]', params: { id: o.id } })}
           />
         ))}
       </Group>
-      <Button icon="plus" onPress={() => router.push('/add-gear')} style={{ alignSelf: 'stretch' }}>
-        Add gear
-      </Button>
     </Page>
   );
 }
