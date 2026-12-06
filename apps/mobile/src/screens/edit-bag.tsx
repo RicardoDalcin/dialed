@@ -5,17 +5,18 @@ import {
   Button,
   Chip,
   ChoiceGroup,
-  EdgeFade,
-  IconButton,
+  SheetHeader,
   Surface,
   Text,
   TextField,
   layout,
   space,
+  useSheetHeader,
 } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Platform, ScrollView, View, type TextInputInstance } from 'react-native';
+import { View, type TextInputInstance } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MethodChoice, RoastedChoice, SizeChoice } from '@/components/bag-choices';
@@ -56,8 +57,8 @@ function EditForm({ bag }: { bag: Bag }) {
   const originRef = useRef<TextInputInstance>(null);
   const errors = tried ? editMissing(e) : { roaster: undefined, name: undefined };
   const [roasters] = useState(knownRoasters);
-  const headerTop = Platform.OS === 'ios' ? space[2] : insets.top;
-  const [footerH, setFooterH] = useState(60 + space[2] + Math.max(insets.bottom, space[3]));
+  // The title and both buttons stay pinned; the form scrolls under them.
+  const { scrollY, top, contentTop, scrollProps } = useSheetHeader();
   const [keyboardRef, lift] = useKeyboardLift();
   const resting = e.roastedDaysAgo < 10;
 
@@ -76,20 +77,16 @@ function EditForm({ bag }: { bag: Bag }) {
     <Surface tone="cream" style={{ flex: 1 }}>
       <View ref={keyboardRef} style={{ flex: 1, paddingBottom: lift }}>
         <View style={{ flex: 1 }}>
-          <ScrollView
+          <Animated.ScrollView
+            {...scrollProps}
             keyboardShouldPersistTaps="handled"
-            scrollIndicatorInsets={{ top: headerTop, bottom: footerH }}
+            scrollIndicatorInsets={{ top: contentTop }}
             contentContainerStyle={{
-              paddingTop: headerTop,
+              paddingTop: contentTop,
               paddingHorizontal: layout.gutter,
-              paddingBottom: footerH + layout.section,
+              paddingBottom: (lift ? 0 : insets.bottom) + layout.section,
               gap: layout.section,
             }}>
-            <View style={{ height: 56, alignItems: 'center', justifyContent: 'center', marginBottom: -layout.section }}>
-              <Text variant="label" role="heading">
-                Edit bag
-              </Text>
-            </View>
             {/* The card as the shelf will show it, changing as you type. */}
             <View style={{ alignItems: 'center', paddingTop: space[2] }} aria-hidden>
               <BagCard
@@ -187,32 +184,15 @@ function EditForm({ bag }: { bag: Bag }) {
                 {e.frozen ? 'Its days off roast stop counting until you take it out.' : 'Freeze a whole bag to keep it at its age.'}
               </Text>
             </View>
-          </ScrollView>
+          </Animated.ScrollView>
 
-          <IconButton
-            icon="close"
-            label="Close without saving"
-            floating
-            onPress={() => router.back()}
-            style={{ position: 'absolute', top: headerTop + 6, left: layout.gutter }}
+          <SheetHeader
+            title="Edit bag"
+            scrollY={scrollY}
+            top={top}
+            close={{ label: 'Close without saving', onPress: () => router.back() }}
+            confirm={{ label: 'Save changes', onPress: submit }}
           />
-
-          <EdgeFade edge="bottom" solid={footerH} />
-          <View
-            onLayout={(ev) => setFooterH(ev.nativeEvent.layout.height)}
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: 0,
-              paddingHorizontal: layout.gutter,
-              paddingTop: space[2],
-              paddingBottom: lift ? space[3] : Math.max(insets.bottom, space[3]),
-            }}>
-            <Button variant="primary" size="lg" icon="check" onPress={submit} style={{ alignSelf: 'stretch' }}>
-              Save changes
-            </Button>
-          </View>
         </View>
       </View>
     </Surface>

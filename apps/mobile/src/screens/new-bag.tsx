@@ -8,8 +8,8 @@ import {
   Chip,
   EdgeFade,
   Icon,
-  IconButton,
   PressableScale,
+  SheetHeader,
   Surface,
   Text,
   TextField,
@@ -19,10 +19,12 @@ import {
   radii,
   space,
   tones,
+  useSheetHeader,
 } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Image, Platform, ScrollView, View, type TextInputInstance } from 'react-native';
+import { Image, View, type TextInputInstance } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MethodChoice, RoastedChoice, SizeChoice } from '@/components/bag-choices';
@@ -72,8 +74,8 @@ export default function NewBagScreen() {
   const errors = tried ? missing(d) : { roaster: undefined, name: undefined };
   const [look] = useState(nextLook);
   const [roasters] = useState(knownRoasters);
-  // Everything scrolls, title included, under the pinned close button; the footer floats over it.
-  const headerTop = Platform.OS === 'ios' ? space[2] : insets.top;
+  // The form scrolls under the pinned title and close button; the footer floats over it.
+  const { scrollY, top, contentTop, scrollProps } = useSheetHeader();
   const [footerH, setFooterH] = useState(60 + space[2] + Math.max(insets.bottom, space[3]));
   const [keyboardRef, lift] = useKeyboardLift();
 
@@ -127,21 +129,16 @@ export default function NewBagScreen() {
       {/* Padded by what the keyboard covers; the inner view shrinks, so the footer rides on it. */}
       <View ref={keyboardRef} style={{ flex: 1, paddingBottom: lift }}>
         <View style={{ flex: 1 }}>
-          <ScrollView
+          <Animated.ScrollView
+            {...scrollProps}
             keyboardShouldPersistTaps="handled"
-            scrollIndicatorInsets={{ top: headerTop, bottom: footerH }}
+            scrollIndicatorInsets={{ top: contentTop, bottom: footerH }}
             contentContainerStyle={{
-              paddingTop: headerTop,
+              paddingTop: contentTop,
               paddingHorizontal: layout.gutter,
               paddingBottom: footerH + layout.section,
               gap: layout.section,
             }}>
-            {/* The title sits beside the close button, then scrolls away with the form. */}
-            <View style={{ height: 56, alignItems: 'center', justifyContent: 'center', marginBottom: -layout.section }}>
-              <Text variant="label" role="heading">
-                New bag
-              </Text>
-            </View>
             {/* The card it'll be on the shelf, filling in as you type. */}
             <View style={{ alignItems: 'center', paddingTop: space[2] }} aria-hidden>
               <BagCard
@@ -265,15 +262,13 @@ export default function NewBagScreen() {
               hint={fromPhotos('notes') ?? fromLast('notes') ?? 'Separate them with commas.'}
               returnKeyType="done"
             />
-          </ScrollView>
+          </Animated.ScrollView>
 
-          {/* Pinned, and floating like the App Store's close button: content runs under it. */}
-          <IconButton
-            icon="close"
-            label="Close without adding"
-            floating
-            onPress={() => router.back()}
-            style={{ position: 'absolute', top: headerTop + 6, left: layout.gutter }}
+          <SheetHeader
+            title="New bag"
+            scrollY={scrollY}
+            top={top}
+            close={{ label: 'Close without adding', onPress: () => router.back() }}
           />
 
           <EdgeFade edge="bottom" solid={footerH} />
