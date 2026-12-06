@@ -1,7 +1,7 @@
 // A grinder's own page. Its whole range is a ruler, with a lane for each brewer ground on it. Every lane shows at
 // first, with every bag below; tap a lane to narrow to it, and again to clear.
 'use no memo'; // Reads gear straight from the in-memory store; useGearVersion re-renders it, so no compiler memo.
-import { Button, Card, HeroButton, Icon, IconButton, PressableScale, Surface, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
+import { Button, Card, HeroButton, Icon, PressableScale, Surface, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { recipe } from '@/data/format';
 import { ActionMenu } from '@/components/action-menu';
+import { GlassIconButton } from '@/components/glass-button';
 import { brewersOn, grinders, noteRemoved, removeGrinder, useGearVersion, type Grinder } from '@/data/gear';
 import { brews, byBag, byMethod, span, summarize, usesOf, type Use } from '@/data/grind-uses';
 import { score } from '@/data/journal';
@@ -27,7 +28,7 @@ export default function GrinderScreen() {
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
         <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton icon="back" label="Back" onPress={back} />
+          <GlassIconButton symbol="chevron.left" label="Back" onPress={back} />
           {g ? <Menu g={g} /> : null}
         </View>
         {g ? (

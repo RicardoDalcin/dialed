@@ -1,11 +1,12 @@
 // A kettle's or scale's own page: what it is, what it's used with, and taking it out of your gear.
 'use no memo'; // Reads gear straight from the in-memory store; useGearVersion re-renders it, so no compiler memo.
-import { Button, Card, Icon, IconButton, Surface, Text, color, layout, radii, space } from '@dialed/native-ui';
+import { Button, Card, Icon, Surface, Text, color, layout, radii, space } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionMenu } from '@/components/action-menu';
+import { GlassIconButton } from '@/components/glass-button';
 import { kit, noteRemoved, other, removeOther, useGearVersion, type OtherGear } from '@/data/gear';
 import { methods } from '@/data/sample';
 
@@ -21,7 +22,7 @@ export default function ItemScreen() {
     <Surface tone="cream" style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
         <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton icon="back" label="Back" onPress={back} />
+          <GlassIconButton symbol="chevron.left" label="Back" onPress={back} />
           {o ? (
             <ActionMenu
               label={`More for ${o.name}`}

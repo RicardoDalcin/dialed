@@ -1,11 +1,13 @@
 // The "…" menu on iOS: the system's own menu, in Liquid Glass on iOS 26, with Remove drawn as destructive.
+// Its button is the same glass circle as Back (glass-button.ios.tsx).
 // Same props as the cross-platform one in action-menu.tsx.
 import { Button, Host, Menu, Section } from '@expo/ui/swift-ui';
-import { buttonBorderShape, buttonStyle, controlSize, disabled, labelStyle } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, disabled, menuIndicator, menuStyle } from '@expo/ui/swift-ui/modifiers';
 import type { IconName } from '@dialed/native-ui';
 import type { ComponentProps } from 'react';
 
 import type { MenuAction } from './action-menu';
+import { GlassFace } from './glass-button.ios';
 
 export type { MenuAction } from './action-menu';
 
@@ -17,10 +19,10 @@ const symbol: Partial<Record<IconName, SFSymbol>> = { edit: 'pencil', trash: 'tr
 export function ActionMenu({ label, actions }: { label: string; actions: MenuAction[] }) {
   return (
     <Host matchContents alignment="trailing">
+      {/* The menu's own label is the whole trigger: the same glass circle as Back. */}
       <Menu
-        label={label}
-        systemImage="ellipsis"
-        modifiers={[labelStyle('iconOnly'), buttonStyle('glass'), buttonBorderShape('circle'), controlSize('large')]}>
+        label={<GlassFace symbol="ellipsis" label={label} />}
+        modifiers={[menuStyle('button'), buttonStyle('plain'), menuIndicator('hidden')]}>
         {actions.map((a) => {
           const item = (
             <Button

@@ -1,13 +1,14 @@
 // A brewer's own page: start it, its named recipes (one is the standard), copying recipes from brewers of the same
 // type, and the grinder it's ground on.
 'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
-import { Button, Card, Chip, HeroButton, Icon, IconButton, PressableScale, Surface, Tag, Text, color, formatClock, layout, radii, space, tones } from '@dialed/native-ui';
+import { Button, Card, Chip, HeroButton, Icon, PressableScale, Surface, Tag, Text, color, formatClock, layout, radii, space, tones } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { grams } from '@/data/format';
 import { ActionMenu } from '@/components/action-menu';
+import { GlassIconButton } from '@/components/glass-button';
 import { grinderOf, kit, noteRemoved, removeBrewer, typeOf, useGearVersion } from '@/data/gear';
 import { entries, score } from '@/data/journal';
 import { copyable, copyRecipe, isStandard, recipesOf, useRecipesVersion, type NamedRecipe } from '@/data/recipes';
@@ -31,7 +32,7 @@ export default function BrewerScreen() {
     <Surface tone="cream" style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
         <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton icon="back" label="Back" onPress={back} />
+          <GlassIconButton symbol="chevron.left" label="Back" onPress={back} />
           {m ? (
             <ActionMenu
               label={`More for ${kit[m.id]?.brewer ?? m.name}`}
