@@ -131,6 +131,7 @@ export function useSheetHeader() {
  * the wash alone, a little thicker, with no blur.
  */
 export function SheetHeader({ title, center, scrollY, top, close, confirm }: SheetHeaderProps) {
+  const bg = tones[useTone()].bg;
   const glass = useGlass();
   const height = top + BAR + FADE;
 
@@ -145,7 +146,7 @@ export function SheetHeader({ title, center, scrollY, top, close, confirm }: She
             {center}
           </View>
         ) : (
-          <Text variant="label" role="heading" numberOfLines={1} style={styles.title}>
+          <Text variant="label" role="heading" color="strong" numberOfLines={1} style={[styles.title, halo(bg)]}>
             {title}
           </Text>
         )}
@@ -207,6 +208,7 @@ export type PageHeaderProps = {
  * `SheetHeader` fade in, and once the large title has gone under, a small centered title fades in.
  */
 export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions, leading, actionsAt = BESIDE_TITLE, blurAt = 0 }: PageHeaderProps) {
+  const bg = tones[useTone()].bg;
   const height = top + BAR + FADE;
   const small = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [titleAt, titleAt + 20], [0, 1], Extrapolation.CLAMP),
@@ -221,7 +223,7 @@ export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions,
       <HeaderBackdrop height={height} scrollY={scrollY} from={blurAt} />
       {title ? (
         <Animated.View {...decorative} style={[styles.smallTitle, { top }, small]}>
-          <Text variant="label" numberOfLines={1} style={styles.title}>
+          <Text variant="label" color="strong" numberOfLines={1} style={[styles.title, halo(bg)]}>
             {title}
           </Text>
         </Animated.View>
@@ -248,10 +250,10 @@ function HeaderBackdrop({ height, scrollY, from = 0 }: { height: number; scrollY
     opacity: interpolate(scrollY.get(), [from, from + REVEAL], [0, 1], Extrapolation.CLAMP),
   }));
 
-  // Thin where there's blur, so colored content keeps its color instead of
-  // turning pale; thick where there isn't, so the title stays legible.
+  // Thinner where there's blur, so colored content keeps some color; thick where there isn't.
   const washSteps = [0, 0.3, 0.55, 0.75, 0.9, 1];
-  const washCurve = blur ? [0.55, 0.42, 0.24, 0.1, 0.03, 0] : [0.97, 0.9, 0.62, 0.3, 0.08, 0];
+  // Opaque enough through the title row that a small title stays readable over a saturated card.
+  const washCurve = blur ? [0.82, 0.78, 0.66, 0.38, 0.08, 0] : [0.97, 0.92, 0.74, 0.36, 0.08, 0];
   const wash = washCurve.map((a) => alpha(bg, a)) as unknown as readonly [string, string, ...string[]];
   const blurBox = { position: 'absolute', top: 0, left: 0, right: 0, height: height + BLEED } as const;
 
@@ -339,6 +341,9 @@ function useReduceTransparency() {
   }, []);
   return reduce;
 }
+
+/** A soft glow of the surface's color around a header title, so it stays readable over whatever scrolls under. */
+const halo = (bg: string) => ({ textShadowColor: bg, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } });
 
 // react-native-web only honours pointerEvents from a created style.
 const styles = StyleSheet.create({
