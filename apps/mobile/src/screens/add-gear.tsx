@@ -1,11 +1,11 @@
 // Adding a grinder, brewer, kettle or scale, one question at a time. The name is a combo box: type, and common
 // models show under "Create", which is the default. Only the questions the answer needs.
 'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
-import { Button, Card, Icon, IconButton, PressableScale, Surface, Text, TextField, color, layout, motion, radii, space, tones, useSheetHeader, type IconName } from '@dialed/native-ui';
+import { Button, Card, Icon, PressableScale, SheetHeader, Surface, Text, TextField, color, layout, motion, radii, space, tones, useSheetHeader, type IconName, type SheetHeaderAction } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, ScrollView, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { Animated, Easing, View } from 'react-native';
+import Reanimated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { grinders, typeOf, type MethodType } from '@/data/gear';
@@ -122,13 +122,10 @@ export default function AddGearScreen() {
   )[q];
 
   const progress = q === 'done' ? 1 : step / Math.max(step, plan.length);
-  const bar = (
-    <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-      {path.length > 1 && q !== 'done' ? (
-        <IconButton icon="back" label="Previous question" onPress={back} glass />
-      ) : (
-        <IconButton icon="close" label="Close without adding" onPress={close} glass />
-      )}
+  // Back after the first question, close on it and once it's added.
+  const closeAction = path.length > 1 && q !== 'done' ? { label: 'Previous question', icon: 'back' as const, onPress: back } : { label: 'Close without adding', onPress: close };
+  const progressBar = (
+    <>
       <View
         role="progressbar"
         aria-valuemin={0}
@@ -140,11 +137,11 @@ export default function AddGearScreen() {
       <Text variant="meta" tabular style={{ minWidth: 40, textAlign: 'right' }}>
         {q === 'done' ? 'Done' : kind ? `${step} / ${Math.max(step, plan.length)}` : ''}
       </Text>
-    </View>
+    </>
   );
 
   return (
-    <Sheet bar={bar}>
+    <Sheet close={closeAction} center={progressBar}>
       <Step key={`${q}${path.length}`} dir={dir}>
         <Text variant="display" role="heading">
           {question}
@@ -402,25 +399,29 @@ function useClose() {
 }
 
 /** The add-gear sheet: back, progress and close pinned at the top, the question scrolling under it. */
-function Sheet({ bar, children }: { bar: ReactNode; children: ReactNode }) {
+/**
+ * The add-gear sheet: back or close and the progress pinned in the shared sheet header, with the question
+ * scrolling under its blur.
+ */
+function Sheet({ close, center, children }: { close: SheetHeaderAction; center: ReactNode; children: ReactNode }) {
   const insets = useSafeAreaInsets();
-  // Where the sheet's top row sits, as on the other sheets.
-  const { top } = useSheetHeader();
+  const { scrollY, top, contentTop, scrollProps } = useSheetHeader();
   const [keyboardRef, lift] = useKeyboardLift();
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <View ref={keyboardRef} style={{ flex: 1, paddingBottom: lift }}>
-        <View style={{ paddingTop: top, paddingHorizontal: layout.gutter }}>{bar}</View>
-        <ScrollView
+        <Reanimated.ScrollView
+          {...scrollProps}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
-            paddingTop: space[4],
+            paddingTop: contentTop + space[4],
             paddingHorizontal: layout.gutter,
             paddingBottom: Math.max(insets.bottom, space[3]) + layout.section,
             gap: layout.section,
           }}>
           {children}
-        </ScrollView>
+        </Reanimated.ScrollView>
+        <SheetHeader title="Add gear" center={center} scrollY={scrollY} top={top} close={close} />
       </View>
     </Surface>
   );

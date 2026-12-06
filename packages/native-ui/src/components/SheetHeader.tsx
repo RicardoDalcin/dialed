@@ -1,7 +1,7 @@
 import RNMaskedView from '@react-native-masked-view/masked-view';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
+import { useEffect, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, {
   Extrapolation,
@@ -78,6 +78,11 @@ export type SheetHeaderAction = {
 
 export type SheetHeaderProps = {
   title: string;
+  /**
+   * Drawn in the title's place, for a sheet that shows where it is rather than what it is: a step-by-step
+   * flow's progress bar. The title is still read to screen readers.
+   */
+  center?: ReactNode;
   /** From `useSheetHeader()`: how far the sheet has scrolled. */
   scrollY: SharedValue<number>;
   /** From `useSheetHeader()`. */
@@ -119,7 +124,7 @@ export function useSheetHeader() {
  * On iOS 26 the buttons are Liquid Glass. Android and Reduce Transparency get
  * the wash alone, a little thicker, with no blur.
  */
-export function SheetHeader({ title, scrollY, top, close, confirm }: SheetHeaderProps) {
+export function SheetHeader({ title, center, scrollY, top, close, confirm }: SheetHeaderProps) {
   const bg = tones[useTone()].bg;
   const glass = useGlass();
   const reduceTransparency = useReduceTransparency();
@@ -165,9 +170,15 @@ export function SheetHeader({ title, scrollY, top, close, confirm }: SheetHeader
 
       <View style={[styles.bar, { top }]}>
         <HeaderButton action={close} icon={close.icon ?? 'close'} kind="quiet" glass={glass} />
-        <Text variant="label" role="heading" numberOfLines={1} style={styles.title}>
-          {title}
-        </Text>
+        {center ? (
+          <View role="heading" aria-label={title} style={styles.center}>
+            {center}
+          </View>
+        ) : (
+          <Text variant="label" role="heading" numberOfLines={1} style={styles.title}>
+            {title}
+          </Text>
+        )}
         {confirm ? (
           <HeaderButton action={confirm} icon={confirm.icon ?? 'check'} kind="filled" glass={glass} />
         ) : (
@@ -253,6 +264,7 @@ const styles = StyleSheet.create({
     pointerEvents: 'box-none',
   },
   title: { flex: 1, textAlign: 'center' },
+  center: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   spacer: { width: 44 },
   glass: { width: 44, height: 44, borderRadius: radii.full, overflow: 'hidden' },
   press: { flex: 1, alignItems: 'center', justifyContent: 'center' },
