@@ -27,4 +27,5 @@ export { StarRating, ratingWords, type StarRatingProps } from './components/Star
 export { Composer, type ComposerProps } from './components/Composer';
 export { TextField, type TextFieldProps } from './components/TextField';
 export { EdgeFade, type EdgeFadeProps } from './components/EdgeFade';
+export { useGlass } from './components/glass';
 export { SheetHeader, useSheetHeader, type SheetHeaderProps, type SheetHeaderAction } from './components/SheetHeader';

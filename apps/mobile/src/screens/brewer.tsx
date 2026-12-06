@@ -1,14 +1,14 @@
 // A brewer's own page: start it, its named recipes (one is the standard), copying recipes from brewers of the same
 // type, and the grinder it's ground on.
 'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
-import { Button, Card, Chip, HeroButton, Icon, PressableScale, Surface, Tag, Text, color, formatClock, layout, radii, space, tones } from '@dialed/native-ui';
+import { Button, Card, Chip, HeroButton, Icon, IconButton, PressableScale, Surface, Tag, Text, color, formatClock, layout, radii, space, tones } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { grams } from '@/data/format';
 import { ActionMenu } from '@/components/action-menu';
-import { GlassIconButton } from '@/components/glass-button';
+import { TOP_BAR, TopBar } from '@/components/top-bar';
 import { grinderOf, kit, noteRemoved, removeBrewer, typeOf, useGearVersion } from '@/data/gear';
 import { entries, score } from '@/data/journal';
 import { copyable, copyRecipe, isStandard, recipesOf, useRecipesVersion, type NamedRecipe } from '@/data/recipes';
@@ -31,26 +31,7 @@ export default function BrewerScreen() {
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <GlassIconButton symbol="chevron.left" label="Back" onPress={back} />
-          {m ? (
-            <ActionMenu
-              label={`More for ${kit[m.id]?.brewer ?? m.name}`}
-              actions={[
-                { label: 'Edit', icon: 'edit', onPress: () => router.push({ pathname: '/edit-gear/[id]', params: { id: m.id } }) },
-                {
-                  label: 'Remove from gear',
-                  icon: 'trash',
-                  destructive: true,
-                  onPress: () => {
-                    noteRemoved(kit[m.id]?.brewer ?? m.name, removeBrewer(m.id));
-                    router.dismissTo('/gear');
-                  },
-                },
-              ]}
-            />
-          ) : null}
-        </View>
+        <View style={{ height: TOP_BAR }} />
         {m ? (
           <Body m={m} />
         ) : (
@@ -64,6 +45,26 @@ export default function BrewerScreen() {
           </View>
         )}
       </ScrollView>
+      <TopBar>
+        <IconButton icon="back" label="Back" onPress={back} glass />
+        {m ? (
+          <ActionMenu
+            label={`More for ${kit[m.id]?.brewer ?? m.name}`}
+            actions={[
+              { label: 'Edit', icon: 'edit', onPress: () => router.push({ pathname: '/edit-gear/[id]', params: { id: m.id } }) },
+              {
+                label: 'Remove from gear',
+                icon: 'trash',
+                destructive: true,
+                onPress: () => {
+                  noteRemoved(kit[m.id]?.brewer ?? m.name, removeBrewer(m.id));
+                  router.dismissTo('/gear');
+                },
+              },
+            ]}
+          />
+        ) : null}
+      </TopBar>
     </Surface>
   );
 }

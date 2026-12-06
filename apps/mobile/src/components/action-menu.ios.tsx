@@ -1,15 +1,14 @@
-// The "…" menu on iOS: the system's own menu, in Liquid Glass on iOS 26, with Remove drawn as destructive.
-// Its button is the same glass circle as Back (glass-button.ios.tsx).
-// Same props as the cross-platform one in action-menu.tsx.
-import { Button, Host, Menu, Section } from '@expo/ui/swift-ui';
-import { buttonStyle, disabled, menuIndicator, menuStyle } from '@expo/ui/swift-ui/modifiers';
-import type { IconName } from '@dialed/native-ui';
+// The "…" menu on iOS 26: the system's own menu, in Liquid Glass, with Remove drawn as destructive. Its button is
+// the same glass circle as IconButton's `glass`: 44 pt, tinted with the quiet fill, the glyph in green. Older iOS
+// and Reduce Transparency get the dropdown, like Android.
+import { color, palette, useGlass, type IconName } from '@dialed/native-ui';
+import { Button, Host, Image, Menu, Section } from '@expo/ui/swift-ui';
+import { accessibilityLabel, buttonStyle, disabled, frame, glassEffect, menuIndicator, menuStyle } from '@expo/ui/swift-ui/modifiers';
 import type { ComponentProps } from 'react';
 
-import type { MenuAction } from './action-menu';
-import { GlassFace } from './glass-button.ios';
+import { ActionMenu as Dropdown, type MenuAction } from './action-menu-dropdown';
 
-export type { MenuAction } from './action-menu';
+export type { MenuAction } from './action-menu-dropdown';
 
 type SFSymbol = NonNullable<ComponentProps<typeof Button>['systemImage']>;
 
@@ -17,11 +16,24 @@ type SFSymbol = NonNullable<ComponentProps<typeof Button>['systemImage']>;
 const symbol: Partial<Record<IconName, SFSymbol>> = { edit: 'pencil', trash: 'trash', share: 'square.and.arrow.up', plus: 'plus' };
 
 export function ActionMenu({ label, actions }: { label: string; actions: MenuAction[] }) {
+  const glass = useGlass();
+  if (!glass) return <Dropdown label={label} actions={actions} />;
   return (
     <Host matchContents alignment="trailing">
-      {/* The menu's own label is the whole trigger: the same glass circle as Back. */}
+      {/* The menu's own label is the whole trigger. */}
       <Menu
-        label={<GlassFace symbol="ellipsis" label={label} />}
+        label={
+          <Image
+            systemName="ellipsis"
+            size={20}
+            color={palette.green}
+            modifiers={[
+              frame({ width: 44, height: 44 }),
+              glassEffect({ glass: { variant: 'regular', interactive: true, tint: color.surface }, shape: 'circle' }),
+              accessibilityLabel(label),
+            ]}
+          />
+        }
         modifiers={[menuStyle('button'), buttonStyle('plain'), menuIndicator('hidden')]}>
         {actions.map((a) => {
           const item = (

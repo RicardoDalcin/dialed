@@ -63,9 +63,9 @@ export default function HomeScreen() {
           <Texture id="c-home-bg" fade />
         </Animated.View>
 
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton icon="person" label="Profile and settings" onPress={() => router.navigate('/gear')} />
-          <IconButton icon="scan" label="Scan a bag" onPress={() => router.push({ pathname: '/bag/new', params: { scan: '1' } })} />
+        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 1 }}>
+          <IconButton icon="person" label="Profile and settings" onPress={() => router.navigate('/gear')} glass />
+          <IconButton icon="scan" label="Scan a bag" onPress={() => router.push({ pathname: '/bag/new', params: { scan: '1' } })} glass />
         </View>
 
         <Text variant="meta" style={{ marginTop: 18 }}>

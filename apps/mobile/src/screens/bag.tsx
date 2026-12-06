@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { home } from '@/navigation';
 
 import { FinishNudge, reflow, type FinishStep } from '@/components/finish-nudge';
+import { TopBar } from '@/components/top-bar';
 import { GrindChart } from '@/components/grind-chart';
 import { SameCoffeeHistory } from '@/components/same-coffee-history';
 import { doseOf } from '@/data/beans';
@@ -102,24 +103,6 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
         <Surface tone="orange" style={{ height: HERO + insets.top }}>
           <View style={{ position: 'absolute', top: -400, left: 0, right: 0, bottom: 0 }}>
             <Texture id="p-bag-hero" />
-          </View>
-          <View
-            style={{
-              marginTop: insets.top + 6,
-              paddingHorizontal: layout.gutter,
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
-            <IconButton icon="back" label="Back" variant="primary" onPress={onBack} />
-            <View style={{ flexDirection: 'row', gap: space[2] }}>
-              <IconButton icon="share" label="Share bag" variant="primary" onPress={share} />
-              <IconButton
-                icon="edit"
-                label="Edit bag"
-                variant="primary"
-                onPress={() => router.push({ pathname: '/bag/edit/[id]', params: { id: bag.id } })}
-              />
-            </View>
           </View>
         </Surface>
 
@@ -249,6 +232,20 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
           </Animated.View>
         </Surface>
       </ScrollView>
+      {/* Pinned over the page: the hero, then the sheet, scroll under them. Cream on the cream sheet, so they float. */}
+      <TopBar tone="orange">
+        <IconButton icon="back" label="Back" variant="primary" onPress={onBack} glass floating />
+        <View style={{ flexDirection: 'row', gap: space[2] }}>
+          <IconButton icon="share" label="Share bag" variant="primary" onPress={share} glass floating />
+          <IconButton
+            icon="edit"
+            label="Edit bag"
+            variant="primary"
+            onPress={() => router.push({ pathname: '/bag/edit/[id]', params: { id: bag.id } })}
+            glass
+          />
+        </View>
+      </TopBar>
     </Surface>
   );
 }

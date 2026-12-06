@@ -101,8 +101,8 @@ function Taste({ method, seconds }: { method: Method; seconds?: number }) {
             <Texture id="c-taste-bg" fade />
           </View>
 
-          <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <IconButton icon="close" label="Close without saving" onPress={close} />
+          <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, zIndex: 1 }}>
+            <IconButton icon="close" label="Close without saving" onPress={close} glass />
             <View style={{ flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name={method.kind} size={20} />
               <Text variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>

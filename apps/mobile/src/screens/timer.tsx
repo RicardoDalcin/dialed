@@ -128,8 +128,8 @@ function Timer({ method, onClose, onFinish: finish }: { method: Method; onClose:
       <CheckerField id="m-timer-bg" running={phase === 'running'} />
 
       <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: layout.gutter }}>
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton icon="close" label="Close timer" onPress={onClose} />
+        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 1 }}>
+          <IconButton icon="close" label="Close timer" onPress={onClose} glass />
           <View
             style={{
               flexShrink: 1,

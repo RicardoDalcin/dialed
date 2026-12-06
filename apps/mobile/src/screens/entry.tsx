@@ -23,6 +23,7 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TOP_BAR, TopBar } from '@/components/top-bar';
 import { grams, recipe } from '@/data/format';
 import { entryById, linkBag, score, time, type Entry } from '@/data/journal';
 import { brewLength, useOpenBags, type Bag, type Method } from '@/data/sample';
@@ -70,9 +71,7 @@ function Brew({ entry: e, onBack }: { entry: Entry; onBack: () => void }) {
           paddingBottom: insets.bottom + layout.section,
           gap: layout.section,
         }}>
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center' }}>
-          <IconButton icon="back" label="Back" onPress={onBack} />
-        </View>
+        <View style={{ height: TOP_BAR }} />
 
         <View style={{ gap: space[1.5] }}>
           <Text variant="meta" tabular>
@@ -174,6 +173,9 @@ function Brew({ entry: e, onBack }: { entry: Entry; onBack: () => void }) {
 
         <HeroButton title="Brew this again" detail={`${recipe(m)} · grind ${e.grind}`} icon="play" onPress={again} />
       </ScrollView>
+      <TopBar>
+        <IconButton icon="back" label="Back" onPress={onBack} glass />
+      </TopBar>
     </Surface>
   );
 }

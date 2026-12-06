@@ -125,9 +125,9 @@ export default function AddGearScreen() {
   const bar = (
     <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
       {path.length > 1 && q !== 'done' ? (
-        <IconButton icon="back" label="Previous question" onPress={back} />
+        <IconButton icon="back" label="Previous question" onPress={back} glass />
       ) : (
-        <IconButton icon="close" label="Close without adding" onPress={close} />
+        <IconButton icon="close" label="Close without adding" onPress={close} glass />
       )}
       <View
         role="progressbar"
