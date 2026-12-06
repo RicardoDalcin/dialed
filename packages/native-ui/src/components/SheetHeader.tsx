@@ -206,9 +206,10 @@ export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions,
   const small = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [titleAt, titleAt + 20], [0, 1], Extrapolation.CLAMP),
   }));
-  // Sticky: beside the big title at rest, carried up with it, then held in the bar.
+  // Sticky: beside the big title at rest, carried up with it, then held in the bar. Pulled down past the top
+  // (the iOS bounce), it follows the title down too. Buttons that start in the bar stay put.
   const sticky = useAnimatedStyle(() => ({
-    transform: [{ translateY: Math.max(0, actionsAt - Math.max(0, scrollY.get())) }],
+    transform: [{ translateY: actionsAt > 0 ? Math.max(0, actionsAt - scrollY.get()) : 0 }],
   }));
   return (
     <View style={[styles.root, { height }]}>
