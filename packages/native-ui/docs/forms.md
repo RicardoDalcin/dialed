@@ -74,8 +74,8 @@ an App Store sheet:
   height plus `layout.section`.
 - **Inside a `KeyboardAvoidingView`,** wrap all of it in one `flex: 1` view, so
   the footer's `bottom: 0` lands above the keyboard, not under it.
-- **No fade at the top.** Tab screens keep a plain top edge too (see
-  navigation.md).
+- **No fade at the top,** unless the sheet uses `SheetHeader` (below). Tab
+  screens keep a plain top edge too (see navigation.md).
 
 ```tsx
 // Correct (apps/mobile/src/screens/new-bag.tsx)
@@ -94,6 +94,35 @@ an App Store sheet:
 // Incorrect: a fixed bar above the scroll view cuts the content off flat
 <Header title="New bag" />
 <ScrollView />
+```
+
+### Sheets that confirm from the top: `SheetHeader`
+
+For a sheet whose action is a quick confirm rather than a big submit (view
+options, editing a few fields), the title stays pinned between a round close
+button and a round confirm button. At rest those three sit on the sheet. As
+content scrolls under them, a blur that thins out downwards and a wash of the
+sheet's color fade in, so the content dissolves instead of being cut.
+
+- Use a Reanimated `Animated.ScrollView`, spread `scrollProps` on it, and pad
+  its content by `contentTop`. Render `SheetHeader` after the scroll view.
+- The blur fades in over the first 24pt of scroll by crossfading static
+  layers; it never animates blur intensity.
+- iOS 26 draws the buttons in Liquid Glass. Android and Reduce Transparency
+  get the wash alone, a little thicker.
+- No floating footer with it: the confirm button is the submit.
+
+```tsx
+// Correct (apps/mobile/src/screens/sheet-header-demo.tsx)
+const { scrollY, top, contentTop, scrollProps } = useSheetHeader();
+<Animated.ScrollView {...scrollProps} contentContainerStyle={{ paddingTop: contentTop }}>…</Animated.ScrollView>
+<SheetHeader
+  title="Shelf view"
+  scrollY={scrollY}
+  top={top}
+  close={{ label: 'Close', onPress: close }}
+  confirm={{ label: 'Apply', onPress: apply }}
+/>
 ```
 
 **Nothing opens inline and pushes the form down.** A calendar or any other
