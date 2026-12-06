@@ -243,6 +243,7 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
             variant="primary"
             onPress={() => router.push({ pathname: '/bag/edit/[id]', params: { id: bag.id } })}
             glass
+            floating
           />
         </View>
       </TopBar>
