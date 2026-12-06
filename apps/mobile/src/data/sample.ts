@@ -142,6 +142,15 @@ export type Bag = {
   facts: { producer?: string; variety?: string; process?: string; altitude?: string };
   /** Oldest first. */
   brews: Brew[];
+  /** When the whole bag went into the freezer. The days-off-roast clock stops while it's there. */
+  frozen?: Date;
+  /** Days spent in the freezer before the last thaw, taken off its days off roast. */
+  frozenDays?: number;
+  /**
+   * The same-coffee link: bags of one coffee bought again share this key. It
+   * groups their history only; no attribute is shared.
+   */
+  coffee?: string;
 };
 
 export const openBags: Bag[] = [
@@ -238,6 +247,31 @@ export function setLeft(id: string, left: number) {
   const b = openBags[i]!;
   openBags[i] = { ...b, left: Math.max(0, Math.min(Math.round(left), b.weight)) };
   emit();
+}
+
+/** Changes some of a bag's facts, as a new bag object so screens holding the old one re-render. */
+export function updateBag(id: string, patch: Partial<Omit<Bag, 'id' | 'brews'>>) {
+  const i = openBags.findIndex((b) => b.id === id);
+  if (i < 0) return;
+  const b = openBags[i]!;
+  const next = { ...b, ...patch };
+  next.left = Math.max(0, Math.min(Math.round(next.left), next.weight));
+  openBags[i] = next;
+  emit();
+}
+
+/** Puts the whole bag in the freezer, stopping its days off roast. */
+export function freezeBag(id: string, at = new Date()) {
+  const b = bagById(id);
+  if (b && !b.frozen) updateBag(id, { frozen: at });
+}
+
+/** Takes it out again; the days it spent frozen don't count towards its age. */
+export function thawBag(id: string, at = new Date()) {
+  const b = bagById(id);
+  if (!b?.frozen) return;
+  const days = Math.floor((at.getTime() - b.frozen.getTime()) / DAY);
+  updateBag(id, { frozen: undefined, frozenDays: (b.frozenDays ?? 0) + days });
 }
 
 /** Takes a bag off the shelf. Returns it and where it was, to put it back. */

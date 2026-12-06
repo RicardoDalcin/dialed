@@ -41,6 +41,10 @@ export default function RootLayout() {
         <Stack.Screen name="bag/[id]" />
         {/* Adding a bag is a sheet over whatever opened it. */}
         <Stack.Screen name="bag/new" options={{ presentation: 'modal' }} />
+        {/* Editing is a sheet, like adding. */}
+        <Stack.Screen name="bag/edit/[id]" options={{ presentation: 'modal' }} />
+        {/* A finished bag, read-only. */}
+        <Stack.Screen name="bag/past/[id]" />
         <Stack.Screen name="entry/[id]" />
         {/* Try-out sheet for the blurred sheet header. */}
         <Stack.Screen name="sheet-header" options={{ presentation: 'modal' }} />
