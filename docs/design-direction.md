@@ -297,3 +297,11 @@ version could be tried with any finish version.
   a type you own can bring that one's recipes along.
   - **Rejected: Catalog.** A searchable list of common models. Not picked.
   - **Rejected: Form.** One page with chips that fill it in. Not picked.
+
+## Tab page headers (2026-12-06)
+
+- **Journal, Beans and Gear use a large-title header** (`PageHeader` in native-ui). The
+  page's action (+) floats at the top right in Liquid Glass; scrolling brings in the
+  progressive blur from the sheets and a small centered title once the big one is
+  gone. It replaces the plain top edge, at Ricardo's ask after trying the glass
+  buttons and sheet blur on device.

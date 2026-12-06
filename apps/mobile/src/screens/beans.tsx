@@ -1,7 +1,8 @@
-import { Icon, IconButton, PressableScale, Surface, Tag, Text, Texture, color, dockClearance, layout, radii, tones } from '@dialed/native-ui';
+import { Icon, IconButton, PageHeader, PressableScale, Surface, Tag, Text, Texture, color, dockClearance, layout, radii, tones, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { score, shortDate, useFinishedBags, type FinishedBag } from '@/data/beans';
@@ -17,28 +18,33 @@ const brewsLeftLabel = (b: Bag) => {
 function Page({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
+      <Animated.ScrollView
+        {...scrollProps}
         contentContainerStyle={{
-          paddingTop: insets.top + 56,
+          paddingTop: contentTop,
           paddingBottom: insets.bottom + dockClearance + layout.section,
           paddingHorizontal: layout.gutter,
           gap: layout.section,
         }}>
         <View style={{ gap: 4 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text variant="display" role="heading">
-              {title}
-            </Text>
-            <IconButton icon="plus" label="Add a bag" variant="primary" onPress={() => router.push('/bag/new')} />
-          </View>
+          <Text variant="display" role="heading">
+            {title}
+          </Text>
           <Text variant="bodyLarge" color="muted">
             {lead}
           </Text>
         </View>
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
+      <PageHeader
+        title={title}
+        scrollY={scrollY}
+        top={top}
+        actions={<IconButton icon="plus" label="Add a bag" variant="primary" onPress={() => router.push('/bag/new')} glass />}
+      />
     </Surface>
   );
 }

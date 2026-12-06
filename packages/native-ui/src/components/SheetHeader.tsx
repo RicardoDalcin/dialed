@@ -125,48 +125,12 @@ export function useSheetHeader() {
  * the wash alone, a little thicker, with no blur.
  */
 export function SheetHeader({ title, center, scrollY, top, close, confirm }: SheetHeaderProps) {
-  const bg = tones[useTone()].bg;
   const glass = useGlass();
-  const reduceTransparency = useReduceTransparency();
-  const blur = Platform.OS === 'ios' && !reduceTransparency;
   const height = top + BAR + FADE;
-
-  // Crossfades static layers; the blur's own intensity never animates.
-  const backdrop = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.get(), [0, REVEAL], [0, 1], Extrapolation.CLAMP),
-  }));
-
-  // Thin where there's blur, so colored content keeps its color instead of
-  // turning pale; thick where there isn't, so the title stays legible.
-  const washSteps = [0, 0.3, 0.55, 0.75, 0.9, 1];
-  const washCurve = blur ? [0.55, 0.42, 0.24, 0.1, 0.03, 0] : [0.97, 0.9, 0.62, 0.3, 0.08, 0];
-  const wash = washCurve.map((a) => alpha(bg, a)) as unknown as readonly [string, string, ...string[]];
-  const blurBox = { position: 'absolute', top: 0, left: 0, right: 0, height: height + BLEED } as const;
 
   return (
     <View style={[styles.root, { height }]}>
-      <Animated.View {...decorative} style={[styles.backdrop, backdrop]}>
-        {blur
-          ? BLURS.map((b) => {
-              const mask = easedMask((b.clear * height) / (height + BLEED));
-              return (
-                <MaskedView
-                  key={b.intensity}
-                  style={blurBox}
-                  maskElement={
-                    <LinearGradient
-                      colors={mask.colors as unknown as readonly [string, string, ...string[]]}
-                      locations={mask.locations as unknown as readonly [number, number, ...number[]]}
-                      style={StyleSheet.absoluteFill}
-                    />
-                  }>
-                  <BlurView intensity={b.intensity} tint="systemUltraThinMaterialLight" style={StyleSheet.absoluteFill} />
-                </MaskedView>
-              );
-            })
-          : null}
-        <LinearGradient colors={wash} locations={washSteps as unknown as readonly [number, number, ...number[]]} style={StyleSheet.absoluteFill} />
-      </Animated.View>
+      <HeaderBackdrop height={height} scrollY={scrollY} />
 
       <View style={[styles.bar, { top }]}>
         <HeaderButton action={close} icon={close.icon ?? 'close'} kind="quiet" glass={glass} />
@@ -186,6 +150,103 @@ export function SheetHeader({ title, center, scrollY, top, close, confirm }: She
         )}
       </View>
     </View>
+  );
+}
+
+/**
+ * Where a tab page's header starts and the scroll it reacts to. Like `useSheetHeader`, for a full-screen page:
+ * the bar sits under the status bar.
+ */
+export function usePageHeader() {
+  const insets = useSafeAreaInsets();
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.set(e.contentOffset.y);
+  });
+  const top = insets.top;
+  return { scrollY, top, contentTop: top + BAR, scrollProps: { onScroll, scrollEventThrottle: 16 } };
+}
+
+export type PageHeaderProps = {
+  /** The page's name. The page shows it large at the top of its content; the bar shows it small once that's gone. */
+  title: string;
+  /** From `usePageHeader()`. */
+  scrollY: SharedValue<number>;
+  /** From `usePageHeader()`. */
+  top: number;
+  /** How far the page scrolls before the large title is under the bar. Defaults to the display title's height. */
+  titleAt?: number;
+  /** Round buttons on the right, usually one `IconButton` with `glass`. */
+  actions?: ReactNode;
+};
+
+/**
+ * A tab page's header, the way iOS large titles work: at rest only the page's actions float at the top right,
+ * over the large title in the content. As the content scrolls under it, the same progressive blur and wash as
+ * `SheetHeader` fade in, and once the large title has gone under, a small centered title fades in.
+ */
+export function PageHeader({ title, scrollY, top, titleAt = 44, actions }: PageHeaderProps) {
+  const height = top + BAR + FADE;
+  const small = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.get(), [titleAt, titleAt + 16], [0, 1], Extrapolation.CLAMP),
+  }));
+  return (
+    <View style={[styles.root, { height }]}>
+      <HeaderBackdrop height={height} scrollY={scrollY} />
+      <Animated.View {...decorative} style={[styles.smallTitle, { top }, small]}>
+        <Text variant="label" numberOfLines={1} style={styles.title}>
+          {title}
+        </Text>
+      </Animated.View>
+      <View style={[styles.bar, { top, justifyContent: 'flex-end' }]}>{actions}</View>
+    </View>
+  );
+}
+
+/**
+ * The blur and wash behind a header, faded in as content scrolls under it: a blur that thins out downwards,
+ * and a wash of the surface's own color. Never takes a touch.
+ */
+function HeaderBackdrop({ height, scrollY }: { height: number; scrollY: SharedValue<number> }) {
+  const bg = tones[useTone()].bg;
+  const reduceTransparency = useReduceTransparency();
+  const blur = Platform.OS === 'ios' && !reduceTransparency;
+
+  // Crossfades static layers; the blur's own intensity never animates.
+  const backdrop = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.get(), [0, REVEAL], [0, 1], Extrapolation.CLAMP),
+  }));
+
+  // Thin where there's blur, so colored content keeps its color instead of
+  // turning pale; thick where there isn't, so the title stays legible.
+  const washSteps = [0, 0.3, 0.55, 0.75, 0.9, 1];
+  const washCurve = blur ? [0.55, 0.42, 0.24, 0.1, 0.03, 0] : [0.97, 0.9, 0.62, 0.3, 0.08, 0];
+  const wash = washCurve.map((a) => alpha(bg, a)) as unknown as readonly [string, string, ...string[]];
+  const blurBox = { position: 'absolute', top: 0, left: 0, right: 0, height: height + BLEED } as const;
+
+  return (
+    <Animated.View {...decorative} style={[styles.backdrop, backdrop]}>
+      {blur
+        ? BLURS.map((b) => {
+            const mask = easedMask((b.clear * height) / (height + BLEED));
+            return (
+              <MaskedView
+                key={b.intensity}
+                style={blurBox}
+                maskElement={
+                  <LinearGradient
+                    colors={mask.colors as unknown as readonly [string, string, ...string[]]}
+                    locations={mask.locations as unknown as readonly [number, number, ...number[]]}
+                    style={StyleSheet.absoluteFill}
+                  />
+                }>
+                <BlurView intensity={b.intensity} tint="systemUltraThinMaterialLight" style={StyleSheet.absoluteFill} />
+              </MaskedView>
+            );
+          })
+        : null}
+      <LinearGradient colors={wash} locations={washSteps as unknown as readonly [number, number, ...number[]]} style={StyleSheet.absoluteFill} />
+    </Animated.View>
   );
 }
 
@@ -264,6 +325,8 @@ const styles = StyleSheet.create({
     pointerEvents: 'box-none',
   },
   title: { flex: 1, textAlign: 'center' },
+  // Clear of a 44 pt button on either side.
+  smallTitle: { position: 'absolute', left: layout.gutter + 52, right: layout.gutter + 52, height: BAR, flexDirection: 'row', alignItems: 'center', pointerEvents: 'none' },
   center: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   spacer: { width: 44 },
   glass: { width: 44, height: 44, borderRadius: radii.full, overflow: 'hidden' },
