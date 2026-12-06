@@ -1,5 +1,4 @@
-// PROTO:add-gear — a small catalog of common grinders and brewers, and how adding one turns into gear. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+// A small catalog of common grinders, brewers, kettles and scales, and how adding one turns into gear.
 import type { BoldTone, MethodIconName, TextureId } from '@dialed/native-ui';
 
 import { addBrewer, addGrinder, addOther, grinders, kit, methodTypes, other, type Grinder, type MethodType } from '@/data/gear';
@@ -8,7 +7,6 @@ import type { Method, Step } from '@/data/sample';
 const nb = ' ';
 
 export type Kind = 'grinder' | 'brewer' | 'other';
-export const kindLabel: Record<Kind, string> = { grinder: 'Grinder', brewer: 'Brewer', other: 'Kettle or scale' };
 
 /** How a grinder counts its settings. Inline grinders default to stepless (the PRD). */
 export type Scale = 'clicks' | 'dial' | 'rotations' | 'stepless';

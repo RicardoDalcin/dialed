@@ -1,19 +1,74 @@
-// PROTO:grinder — Ruler: the grinder's whole range, each method a lane on it. All lanes show at first; tap one to narrow to it, again to clear. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
-import { Button, Card, HeroButton, PressableScale, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
-import { useRouter } from 'expo-router';
+// A grinder's own page. Its whole range is a ruler, with a lane for each brewer ground on it. Every lane shows at
+// first, with every bag below; tap a lane to narrow to it, and again to clear.
+'use no memo'; // Reads gear straight from the in-memory store; useGearVersion re-renders it, so no compiler memo.
+import { Button, Card, HeroButton, Icon, IconButton, PressableScale, Surface, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { recipe } from '@/data/format';
-import type { Grinder } from '@/data/gear';
+import { grinders, useGearVersion, type Grinder } from '@/data/gear';
+import { brews, byBag, byMethod, span, summarize, usesOf, type Use } from '@/data/grind-uses';
 import { score } from '@/data/journal';
+import type { Method } from '@/data/sample';
 
-import { Disc, brews, byBag, byMethod, span, type Use } from './shared';
+export default function GrinderScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  useGearVersion();
+  const g = grinders.find((x) => x.id === id);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/gear'));
+
+  return (
+    <Surface tone="cream" style={{ flex: 1 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
+        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center' }}>
+          <IconButton icon="back" label="Back" onPress={back} />
+        </View>
+        {g ? (
+          <Body g={g} />
+        ) : (
+          <View style={{ gap: space[4] }}>
+            <Text variant="title" role="heading">
+              That grinder isn’t in your gear any more.
+            </Text>
+            <Button onPress={back} style={{ alignSelf: 'flex-start' }}>
+              Back to Gear
+            </Button>
+          </View>
+        )}
+      </ScrollView>
+    </Surface>
+  );
+}
+
+function Body({ g }: { g: Grinder }) {
+  const uses = usesOf(g);
+  const all = summarize(uses);
+  return (
+    <>
+      <View style={{ gap: space[1.5] }}>
+        <Text variant="meta">{g.kind}</Text>
+        <Text variant="title" role="heading">
+          {g.name}
+        </Text>
+        <Text variant="body" color="muted" tabular>
+          {uses.length
+            ? `${brews(uses.length)} this month, between ${all.lo} and ${all.hi} on its ${g.min}–${g.max} ${g.unit}.`
+            : `Goes from ${g.min} to ${g.max} ${g.unit}. Nothing brewed with it yet.`}
+        </Text>
+      </View>
+      <Ruler g={g} uses={uses} />
+    </>
+  );
+}
 
 const DOT = 14;
 
-export function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
+function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
   const router = useRouter();
   const lanes = byMethod(g, uses);
   const [picked, setPicked] = useState<string>();
@@ -211,5 +266,14 @@ function Legend({ kind, label }: { kind: 'usual' | 'best' | 'range'; label: stri
       <View style={{ width: 12, height: 12, borderRadius: radii.full, ...mark }} />
       <Text variant="caption">{label}</Text>
     </View>
+  );
+}
+
+/** The method's colour disc, as on Gear. */
+function Disc({ method: m, size = 36 }: { method: Method; size?: number }) {
+  return (
+    <Surface tone={m.tone} style={{ width: size, height: size, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={m.kind} size={20} color={tones[m.tone].text} />
+    </Surface>
   );
 }

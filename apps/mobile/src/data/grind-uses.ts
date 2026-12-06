@@ -1,10 +1,6 @@
-// PROTO:grinder — what the three grinder pages share: the brews ground on one grinder, grouped. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
-import { Icon, Surface, Text, radii, space, tones } from '@dialed/native-ui';
-import { View } from 'react-native';
-
+// The brews ground on one grinder, grouped by method and by bag, for the grinder page.
 import { grinderOf, type Grinder } from '@/data/gear';
-import { entries, score } from '@/data/journal';
+import { entries } from '@/data/journal';
 import { methodById, methods, type Bag, type Method } from '@/data/sample';
 
 /** One brew, as far as the grinder is concerned. */
@@ -70,41 +66,3 @@ export function byBag(uses: Use[]) {
 export const span = (s: { lo: number; hi: number }) => (s.lo === s.hi ? String(s.lo) : `${s.lo}–${s.hi}`);
 
 export const brews = (n: number) => `${n} brew${n === 1 ? '' : 's'}`;
-
-/** The method's colour disc, as on Gear. */
-export function Disc({ method: m, size = 36 }: { method: Method; size?: number }) {
-  return (
-    <Surface tone={m.tone} style={{ width: size, height: size, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={m.kind} size={20} color={tones[m.tone].text} />
-    </Surface>
-  );
-}
-
-/** "★ 4.5", in the accent star. */
-export function Stars({ rating }: { rating: number }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[0.5] }} aria-label={`${score(rating)} stars`}>
-      <Icon name="star" size={20} color={tones.cream.textAccent} />
-      <Text variant="body" color="strong" tabular>
-        {score(rating)}
-      </Text>
-    </View>
-  );
-}
-
-/** A labelled number in a row of three. */
-export function Fact({ label, value, detail }: { label: string; value: string; detail?: string }) {
-  return (
-    <View style={{ flex: 1, minWidth: 0, gap: space[0.5] }}>
-      <Text variant="caption">{label}</Text>
-      <Text variant="bodyLarge" color="strong" tabular numberOfLines={1}>
-        {value}
-      </Text>
-      {detail ? (
-        <Text variant="caption" tabular numberOfLines={1}>
-          {detail}
-        </Text>
-      ) : null}
-    </View>
-  );
-}

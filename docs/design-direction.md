@@ -263,3 +263,33 @@ version could be tried with any finish version.
   that worked (`components/same-coffee-history.tsx`, `data/same-coffee.ts`).
   - **Rejected: Card.** A "You've had this before" card in the form as you type. Not picked.
   - **Rejected: Quiet.** Linking on its own, with one line and Unlink. Not picked.
+
+## Gear pages, recipes and adding gear — decided from the in-app prototype (2026-12-06)
+
+- **Every item has its own page.** On Gear, a grinder opens `screens/grinder.tsx`, a brewer
+  `screens/brewer.tsx`, and a kettle or scale `screens/item.tsx`. Add gear is a + button
+  beside the title, as on Beans.
+- **Grinder page — picked: Ruler, with nothing selected.** The grinder's range as a ruler,
+  one lane per brewer ground on it: your usual as a ring, the best cup as an orange dot,
+  the range tried as a band. Every lane shows at first, with every bag below; tapping a
+  lane narrows to it, and tapping it again or Show all clears it.
+  - **Rejected: By bag.** Settings grouped by bag. Not picked.
+  - **Rejected: By method.** A card per brewer with Make it the usual. Not picked.
+- **Named recipes.** A brewer has several named recipes (4:6 method, One cup); one is
+  the standard that one tap on it starts. Recipes copy from brewers of the same type
+  (V60 to V60 Neo), as copies (`data/recipes.ts`).
+- **Recipe editor — picked: Step list.** Dose, water and grind, then the steps as rows
+  you open, time, reorder or drop (`screens/recipe.tsx`, `screens/recipe-steps.tsx`).
+  Every number takes typed values beside its − and + buttons. The water is set on its
+  own: changing it scales the pours, pours that go past it raise it with a line saying
+  so, and pours that fall short show a warning with two fixes (stretch the last pour, or
+  lower the water).
+  - **Rejected: Steppers.** Numbers only, with the steps derived. Not picked.
+  - **Rejected: Record.** Brew once with a timer and save the taps. Not picked.
+- **Add gear — picked: Ask.** One question at a time with a progress bar, back and
+  close pinned at the top, each step sliding in from the side it came from
+  (`screens/add-gear.tsx`, `data/gear-catalog.ts`). The name is a combo box: matches
+  from the catalog appear as you type, under Create, which is the default. A brewer of
+  a type you own can bring that one's recipes along.
+  - **Rejected: Catalog.** A searchable list of common models. Not picked.
+  - **Rejected: Form.** One page with chips that fill it in. Not picked.

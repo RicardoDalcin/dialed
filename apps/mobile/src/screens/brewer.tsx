@@ -1,6 +1,6 @@
-// PROTO:brewer — a brewer's own page: its named recipes (one standard), copying from same-type brewers, its grinder.
-// One version for now; it comes from the gear feedback, not from a pick. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+// A brewer's own page: start it, its named recipes (one is the standard), copying recipes from brewers of the same
+// type, and the grinder it's ground on.
+'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
 import { Button, Card, Chip, HeroButton, Icon, IconButton, PressableScale, Surface, Tag, Text, color, formatClock, layout, radii, space, tones } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
@@ -12,12 +12,12 @@ import { entries, score } from '@/data/journal';
 import { copyable, copyRecipe, isStandard, recipesOf, useRecipesVersion, type NamedRecipe } from '@/data/recipes';
 import { methodById, type Method } from '@/data/sample';
 
-import { typeName } from '../recipe/shared';
+import { typeName } from './recipe-fields';
 
 const line = (m: Method, r: NamedRecipe) =>
   `${m.kind === 'espresso' ? `${grams(r.dose)} → ${grams(r.water)}` : `${grams(r.dose)} · ${grams(r.water)}`} · grind ${r.grind} · ${formatClock(r.steps.at(-1)?.end ?? 0)}`;
 
-export default function BrewerProto() {
+export default function BrewerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();

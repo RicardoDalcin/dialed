@@ -1,9 +1,9 @@
-// PROTO:recipe — editing one named recipe of a brewer, as a step list (Ricardo's pick). `?recipe=` picks it; without one it's a new
-// recipe starting from the standard. Saving updates the brewer page, and the timer when it's the standard. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+// Editing one named recipe of a brewer. `?recipe=` picks it; without one it's a new recipe starting from the
+// standard. Saving updates the brewer page, and the timer when it's the standard.
+'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
 import { Button, Chip, EdgeFade, SheetHeader, Surface, Text, TextField, layout, space, useSheetHeader } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,12 +12,10 @@ import { kit } from '@/data/gear';
 import { blankRecipe, isStandard, makeStandard, recipeById, removeRecipe, type NamedRecipe } from '@/data/recipes';
 import { methodById, type Method } from '@/data/sample';
 
-import { draftOf, save, type Draft } from './shared';
-import { StepList } from './step-list';
+import { draftOf, save } from './recipe-fields';
+import { RecipeSteps } from './recipe-steps';
 
-export type VersionProps = { m: Method; d: Draft; setD: Dispatch<SetStateAction<Draft>> };
-
-export default function RecipeProto() {
+export default function RecipeScreen() {
   const { method, recipe } = useLocalSearchParams<{ method: string; recipe?: string }>();
   const m = methodById(method ?? '');
   const router = useRouter();
@@ -90,7 +88,7 @@ function Editor({ m, r, isNew }: { m: Method; r: NamedRecipe; isNew: boolean }) 
             {wasStandard ? <Text variant="meta">One tap on {m.name} starts it.</Text> : null}
           </View>
         </View>
-        <StepList {...props} />
+        <RecipeSteps {...props} />
         {!isNew && !wasStandard ? (
           <Button
             variant="plain"

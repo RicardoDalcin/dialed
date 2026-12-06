@@ -1,11 +1,12 @@
-// PROTO:add-gear — Ask: one question at a time. The name is a combo box: type, and common models show under
-// "Create", which is the default. Only the questions the answer needs. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
-import { Button, Card, IconButton, Text, TextField, color, motion, radii, space } from '@dialed/native-ui';
+// Adding a grinder, brewer, kettle or scale, one question at a time. The name is a combo box: type, and common
+// models show under "Create", which is the default. Only the questions the answer needs.
+'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
+import { Button, Card, Icon, IconButton, PressableScale, Surface, Text, TextField, color, layout, motion, radii, space, tones, useSheetHeader, type IconName } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { Animated, Easing, ScrollView, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { grinders, typeOf, type MethodType } from '@/data/gear';
 import { copyRecipe, makeStandard, recipesOf } from '@/data/recipes';
@@ -25,14 +26,14 @@ import {
   typeLabel,
   type Kind,
   type Scale,
-} from './catalog';
-import { Row, Sheet, useClose } from './shared';
+} from '@/data/gear-catalog';
+import { useKeyboardLift } from '@/hooks/use-keyboard-lift';
 
 const nb = ' ';
 
 type Q = 'kind' | 'name' | 'scale' | 'range' | 'type' | 'grinder' | 'copy' | 'done';
 
-export function AskVersion() {
+export default function AddGearScreen() {
   const close = useClose();
   const router = useRouter();
   const [path, setPath] = useState<Q[]>(['kind']);
@@ -394,3 +395,89 @@ function Fill({ progress }: { progress: number }) {
 
 const absolute = { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 } as const;
 
+
+function useClose() {
+  const router = useRouter();
+  return () => (router.canGoBack() ? router.back() : router.replace('/gear'));
+}
+
+/** The add-gear sheet: back, progress and close pinned at the top, the question scrolling under it. */
+function Sheet({ bar, children }: { bar: ReactNode; children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  // Where the sheet's top row sits, as on the other sheets.
+  const { top } = useSheetHeader();
+  const [keyboardRef, lift] = useKeyboardLift();
+  return (
+    <Surface tone="cream" style={{ flex: 1 }}>
+      <View ref={keyboardRef} style={{ flex: 1, paddingBottom: lift }}>
+        <View style={{ paddingTop: top, paddingHorizontal: layout.gutter }}>{bar}</View>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            paddingTop: space[4],
+            paddingHorizontal: layout.gutter,
+            paddingBottom: Math.max(insets.bottom, space[3]) + layout.section,
+            gap: layout.section,
+          }}>
+          {children}
+        </ScrollView>
+      </View>
+    </Surface>
+  );
+}
+
+/** A tappable row in a soft card: icon disc, name, detail, and a check when picked. */
+function Row({
+  icon,
+  tone = 'soft',
+  title,
+  detail,
+  picked,
+  done,
+  onPress,
+  first,
+}: {
+  icon: IconName;
+  tone?: 'soft' | 'green' | 'blue' | 'orange' | 'ink';
+  title: string;
+  detail?: string;
+  picked?: boolean;
+  /** Already in your gear: shown, not pickable. */
+  done?: boolean;
+  onPress?: () => void;
+  first?: boolean;
+}) {
+  return (
+    <PressableScale
+      role="radio"
+      aria-checked={!!picked}
+      disabled={done}
+      onPress={onPress}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space[3],
+        paddingVertical: space[3],
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: color.divider,
+        opacity: done ? 0.5 : 1,
+      }}>
+      <Surface
+        tone={tone === 'soft' ? 'cream' : tone}
+        style={{ width: 36, height: 36, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={20} color={tones[tone === 'soft' ? 'cream' : tone].text} />
+      </Surface>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text variant="body" color="strong" numberOfLines={2}>
+          {title}
+        </Text>
+        {detail ? (
+          <Text variant="caption" tabular numberOfLines={2}>
+            {done ? 'In your gear' : detail}
+          </Text>
+        ) : null}
+      </View>
+      {picked ? <Icon name="check" size={24} color={color.primary} /> : null}
+    </PressableScale>
+  );
+}

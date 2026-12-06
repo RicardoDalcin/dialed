@@ -1,6 +1,5 @@
-// PROTO:item — a kettle's or scale's own page: what it is, what it's used with, and taking it out of your gear.
-// One version for now; it comes from the gear feedback, not from a pick. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+// A kettle's or scale's own page: what it is, what it's used with, and taking it out of your gear.
+'use no memo'; // Reads gear straight from the in-memory store; useGearVersion re-renders it, so no compiler memo.
 import { Button, Card, Icon, IconButton, Surface, Text, color, layout, radii, space } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
@@ -9,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { kit, other, removeOther, useGearVersion, type OtherGear } from '@/data/gear';
 import { methods } from '@/data/sample';
 
-export default function ItemProto() {
+export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();

@@ -1,13 +1,12 @@
-// PROTO:recipe — Step list: the pours are the recipe. Each step is a row you open, time, reorder or drop;
-// the water is wherever the last pour ends. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+// The recipe's numbers and its steps. Each step is a row you open, time, reorder or drop. The water is set on its
+// own: pours that go past it raise it, and pours that fall short of it get a warning with two one-tap fixes.
+'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
 import { Button, Card, Chip, Icon, PressableScale, Surface, Text, color, radii, space, tones } from '@dialed/native-ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { grinderOf } from '@/data/gear';
 
-import type { VersionProps } from './index';
 import {
   Divider,
   scaleWater,
@@ -22,13 +21,14 @@ import {
   verbs,
   waterLabel,
   type Draft,
+  type EditorProps,
   type EditStep,
   type Verb,
-} from './shared';
+} from './recipe-fields';
 
 const nb = ' ';
 
-export function StepList({ m, d, setD }: VersionProps) {
+export function RecipeSteps({ m, d, setD }: EditorProps) {
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   const [open, setOpen] = useState<number | null>(null);
   const g = grinderOf(m);
@@ -253,7 +253,7 @@ function Total({ label, value }: { label: string; value: string }) {
 }
 
 /** The brew as one bar: pours in the brewer's colour, everything else quiet. */
-function Timeline({ steps, total, tone }: { steps: EditStep[]; total: number; tone: VersionProps['m']['tone'] }) {
+function Timeline({ steps, total, tone }: { steps: EditStep[]; total: number; tone: EditorProps['m']['tone'] }) {
   if (!total) return null;
   return (
     <View style={{ flexDirection: 'row', height: 12, gap: 2, borderRadius: radii.full, overflow: 'hidden' }} aria-hidden>

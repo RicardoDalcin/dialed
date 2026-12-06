@@ -1,5 +1,5 @@
-// PROTO:recipe — the recipe being edited, what its brewer type allows, and the pieces the three versions share. Delete with src/proto.
-'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
+// The recipe being edited, what its brewer type allows, and the fields the recipe editor is built from.
+'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
 import { Chip, IconButton, Text, color, elevation, layout, radii, space, tones, typeScale } from '@dialed/native-ui';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
@@ -7,6 +7,7 @@ import { TextInput, View } from 'react-native';
 import { typeOf, type MethodType } from '@/data/gear';
 import { saveRecipe, type NamedRecipe } from '@/data/recipes';
 import { brewLength, type Method, type Step } from '@/data/sample';
+import type { Dispatch, SetStateAction } from 'react';
 
 const nb = ' ';
 
@@ -28,7 +29,7 @@ export type EditStep = {
 
 /** Recipe parts that only some brewer types have. Switched on by type, or by hand. */
 export type Cap = 'steps' | 'steep' | 'shot' | 'filter';
-export const capLabel: Record<Cap, string> = { steps: 'Steps', steep: 'Steep time', shot: 'Shot time', filter: 'Filter' };
+const capLabel: Record<Cap, string> = { steps: 'Steps', steep: 'Steep time', shot: 'Shot time', filter: 'Filter' };
 
 /** The PRD's capability table: yes is on, "optional" and no can be switched on. */
 const builtIn: Record<MethodType, Cap[]> = {
@@ -40,7 +41,10 @@ const builtIn: Record<MethodType, Cap[]> = {
   'cold brew': ['steep'],
 };
 
-export const filters = ['Paper', 'Metal', 'Cloth', 'Wave paper'] as const;
+const filters = ['Paper', 'Metal', 'Cloth', 'Wave paper'] as const;
+
+/** What the recipe editor's parts get: the brewer and the draft being edited. */
+export type EditorProps = { m: Method; d: Draft; setD: Dispatch<SetStateAction<Draft>> };
 
 export type Draft = {
   name: string;
@@ -78,7 +82,7 @@ function verbOf(s: Step): Verb {
   return 'wait';
 }
 
-export function toEdit(s: Step): EditStep {
+function toEdit(s: Step): EditStep {
   const t = pourTo.exec(s.action);
   return { key: newKey(), name: s.kind, verb: verbOf(s), target: t ? Number(t[1]) : undefined, seconds: s.end - s.start, hint: s.hint };
 }
@@ -104,7 +108,7 @@ export function draftOf(m: Method, r: NamedRecipe): Draft {
 
 export const capsOf = (m: Method, d: Draft) => new Set<Cap>([...builtIn[typeOf(m)], ...d.extra]);
 /** What can be switched on for this brewer beyond its type. */
-export const extraCaps = (m: Method): Cap[] => (['steps', 'steep', 'shot', 'filter'] as Cap[]).filter((c) => !builtIn[typeOf(m)].includes(c));
+const extraCaps = (m: Method): Cap[] => (['steps', 'steep', 'shot', 'filter'] as Cap[]).filter((c) => !builtIn[typeOf(m)].includes(c));
 
 /** What a step does, as the timer reads it: "Pour to 150 g". */
 function action(s: EditStep) {
@@ -133,15 +137,7 @@ export function save(m: Method, r: NamedRecipe, d: Draft) {
   extras.set(r.id, rest);
 }
 
-/** Water follows the dose at the same ratio; pours keep their share of the water. */
-export function setDose(d: Draft, dose: number): Draft {
-  return scaleWater({ ...d, dose }, Math.round(dose * (d.water / d.dose)));
-}
-
-export function setRatio(d: Draft, r: number): Draft {
-  return scaleWater(d, Math.round(d.dose * r));
-}
-
+/** A new water amount, with the pours keeping their share of it. */
 export function scaleWater(d: Draft, water: number): Draft {
   const k = water / d.water;
   const pours = d.steps.filter((s) => s.verb === 'pour' && s.target);
@@ -153,7 +149,7 @@ export function scaleWater(d: Draft, water: number): Draft {
   };
 }
 
-export const ratioOf = (d: { dose: number; water: number }) => d.water / d.dose;
+const ratioOf = (d: { dose: number; water: number }) => d.water / d.dose;
 
 /** "1:16.7", "1:2". */
 export const ratioText = (d: { dose: number; water: number }) => {
@@ -170,7 +166,7 @@ export const typeName: Record<MethodType, string> = {
   'cold brew': 'Cold brew',
 };
 
-export const isShot = (m: Method) => typeOf(m) === 'espresso';
+const isShot = (m: Method) => typeOf(m) === 'espresso';
 export const waterLabel = (m: Method) => (isShot(m) ? 'Yield' : 'Water');
 
 /** "0:45", "1:05". */
