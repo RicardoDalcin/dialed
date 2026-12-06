@@ -52,6 +52,7 @@ export default function RootLayout() {
         {/* Editing a recipe and adding gear are sheets over Gear. */}
         <Stack.Screen name="recipe/[method]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit-gear/[id]" options={{ presentation: 'modal' }} />
         {/* Try-out sheet for the blurred sheet header. */}
         <Stack.Screen name="sheet-header" options={{ presentation: 'modal' }} />
       </Stack>

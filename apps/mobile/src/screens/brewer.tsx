@@ -7,7 +7,8 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { grams } from '@/data/format';
-import { grinderOf, kit, typeOf, useGearVersion } from '@/data/gear';
+import { ActionMenu } from '@/components/action-menu';
+import { grinderOf, kit, noteRemoved, removeBrewer, typeOf, useGearVersion } from '@/data/gear';
 import { entries, score } from '@/data/journal';
 import { copyable, copyRecipe, isStandard, recipesOf, useRecipesVersion, type NamedRecipe } from '@/data/recipes';
 import { methodById, type Method } from '@/data/sample';
@@ -29,8 +30,25 @@ export default function BrewerScreen() {
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <IconButton icon="back" label="Back" onPress={back} />
+          {m ? (
+            <ActionMenu
+              label={`More for ${kit[m.id]?.brewer ?? m.name}`}
+              actions={[
+                { label: 'Edit', icon: 'edit', onPress: () => router.push({ pathname: '/edit-gear/[id]', params: { id: m.id } }) },
+                {
+                  label: 'Remove from gear',
+                  icon: 'trash',
+                  destructive: true,
+                  onPress: () => {
+                    noteRemoved(kit[m.id]?.brewer ?? m.name, removeBrewer(m.id));
+                    router.dismissTo('/gear');
+                  },
+                },
+              ]}
+            />
+          ) : null}
         </View>
         {m ? (
           <Body m={m} />

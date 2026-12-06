@@ -106,6 +106,68 @@ export function removeOther(id: string) {
   };
 }
 
+/** Changes a grinder's name, kind or range. */
+export function updateGrinder(id: string, patch: Partial<Omit<Grinder, 'id'>>) {
+  const i = grinders.findIndex((g) => g.id === id);
+  if (i < 0) return;
+  grinders[i] = { ...grinders[i]!, ...patch };
+  emitGear();
+}
+
+/** Changes which brewer a method is, and the grinder it's ground on. */
+export function updateKit(id: string, patch: Partial<{ brewer: string; grinder: string }>) {
+  const k = kit[id];
+  if (!k) return;
+  kit[id] = { ...k, ...patch };
+  emitGear();
+}
+
+/** Changes a kettle's or scale's name or kind. */
+export function updateOther(id: string, patch: Partial<Omit<OtherGear, 'id'>>) {
+  const i = other.findIndex((o) => o.id === id);
+  if (i < 0) return;
+  other[i] = { ...other[i]!, ...patch };
+  emitGear();
+}
+
+/** The brewers ground on a grinder. A grinder can't be removed while any are. */
+export const brewersOn = (grinderId: string) => methods.filter((m) => kit[m.id]?.grinder === grinderId);
+
+/** Takes a grinder out of your gear, unless a brewer is ground on it. Returns undo. */
+export function removeGrinder(id: string) {
+  const i = grinders.findIndex((g) => g.id === id);
+  if (i < 0 || brewersOn(id).length) return () => {};
+  const [g] = grinders.splice(i, 1);
+  emitGear();
+  return () => {
+    grinders.splice(i, 0, g!);
+    emitGear();
+  };
+}
+
+/** Takes a brewer out of your gear. Its recipes and brews stay, so undo brings it back whole. Returns undo. */
+export function removeBrewer(id: string) {
+  const i = methods.findIndex((m) => m.id === id);
+  if (i < 0) return () => {};
+  const [m] = methods.splice(i, 1);
+  emitGear();
+  return () => {
+    methods.splice(i, 0, m!);
+    emitGear();
+  };
+}
+
+/** The last thing removed, for Gear's Undo toast. Taken once, so it shows once. */
+let removed: { name: string; undo: () => void } | null = null;
+export function noteRemoved(name: string, undo: () => void) {
+  removed = { name, undo };
+}
+export function takeRemoved() {
+  const r = removed;
+  removed = null;
+  return r;
+}
+
 /**
  * Grinders, brewers and the rest as one snapshot that changes when any of them
  * does. Read lists through this in components: the React Compiler can't see

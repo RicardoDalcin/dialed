@@ -5,7 +5,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { kit, other, removeOther, useGearVersion, type OtherGear } from '@/data/gear';
+import { ActionMenu } from '@/components/action-menu';
+import { kit, noteRemoved, other, removeOther, useGearVersion, type OtherGear } from '@/data/gear';
 import { methods } from '@/data/sample';
 
 export default function ItemScreen() {
@@ -19,11 +20,28 @@ export default function ItemScreen() {
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <IconButton icon="back" label="Back" onPress={back} />
+          {o ? (
+            <ActionMenu
+              label={`More for ${o.name}`}
+              actions={[
+                { label: 'Edit', icon: 'edit', onPress: () => router.push({ pathname: '/edit-gear/[id]', params: { id: o.id } }) },
+                {
+                  label: 'Remove from gear',
+                  icon: 'trash',
+                  destructive: true,
+                  onPress: () => {
+                    noteRemoved(o.name, removeOther(o.id));
+                    router.dismissTo('/gear');
+                  },
+                },
+              ]}
+            />
+          ) : null}
         </View>
         {o ? (
-          <Body o={o} onRemoved={back} />
+          <Body o={o} />
         ) : (
           <View style={{ gap: space[4] }}>
             <Text variant="title" role="heading">
@@ -39,7 +57,7 @@ export default function ItemScreen() {
   );
 }
 
-function Body({ o, onRemoved }: { o: OtherGear; onRemoved: () => void }) {
+function Body({ o }: { o: OtherGear }) {
   const kettle = o.kind.toLowerCase().startsWith('kettle');
   const scale = o.kind.toLowerCase().startsWith('scale');
   const [what, ...rest] = o.kind.split(', ');
@@ -95,14 +113,6 @@ function Body({ o, onRemoved }: { o: OtherGear; onRemoved: () => void }) {
         </Card>
       </View>
 
-      <Button
-        onPress={() => {
-          removeOther(o.id);
-          onRemoved();
-        }}
-        style={{ alignSelf: 'stretch' }}>
-        Remove from gear
-      </Button>
     </>
   );
 }

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { RemovedToast } from '@/components/removed-toast';
 import { recipe } from '@/data/format';
 import { kit, useGear } from '@/data/gear';
 import { brewLength, type Method } from '@/data/sample';
@@ -33,6 +34,7 @@ function Page({ title, lead, children }: { title: string; lead: string; children
         </View>
         {children}
       </ScrollView>
+      <RemovedToast />
     </Surface>
   );
 }

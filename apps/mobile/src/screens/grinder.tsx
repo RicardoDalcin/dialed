@@ -8,7 +8,8 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { recipe } from '@/data/format';
-import { grinders, useGearVersion, type Grinder } from '@/data/gear';
+import { ActionMenu } from '@/components/action-menu';
+import { brewersOn, grinders, noteRemoved, removeGrinder, useGearVersion, type Grinder } from '@/data/gear';
 import { brews, byBag, byMethod, span, summarize, usesOf, type Use } from '@/data/grind-uses';
 import { score } from '@/data/journal';
 import type { Method } from '@/data/sample';
@@ -25,8 +26,9 @@ export default function GrinderScreen() {
     <Surface tone="cream" style={{ flex: 1 }}>
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <IconButton icon="back" label="Back" onPress={back} />
+          {g ? <Menu g={g} /> : null}
         </View>
         {g ? (
           <Body g={g} />
@@ -42,6 +44,31 @@ export default function GrinderScreen() {
         )}
       </ScrollView>
     </Surface>
+  );
+}
+
+function Menu({ g }: { g: Grinder }) {
+  const router = useRouter();
+  const on = brewersOn(g.id);
+  return (
+    <ActionMenu
+      label={`More for ${g.name}`}
+      actions={[
+        { label: 'Edit', icon: 'edit', onPress: () => router.push({ pathname: '/edit-gear/[id]', params: { id: g.id } }) },
+        {
+          label: 'Remove from gear',
+          icon: 'trash',
+          destructive: true,
+          // Brewers point at their grinder, so it stays until none do.
+          disabled: on.length > 0,
+          detail: on.length ? `${on.map((m) => m.name).join(', ')} ${on.length === 1 ? 'is' : 'are'} ground on it. Move ${on.length === 1 ? 'it' : 'them'} first.` : undefined,
+          onPress: () => {
+            noteRemoved(g.name, removeGrinder(g.id));
+            router.dismissTo('/gear');
+          },
+        },
+      ]}
+    />
   );
 }
 
