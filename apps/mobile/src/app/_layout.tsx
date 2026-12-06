@@ -46,6 +46,13 @@ export default function RootLayout() {
         {/* A finished bag, read-only. */}
         <Stack.Screen name="bag/past/[id]" />
         <Stack.Screen name="entry/[id]" />
+        <Stack.Screen name="grinder/[id]" />
+        <Stack.Screen name="brewer/[id]" />
+        <Stack.Screen name="item/[id]" />
+        {/* Editing a recipe and adding gear are sheets over Gear. */}
+        <Stack.Screen name="recipe/[method]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit-gear/[id]" options={{ presentation: 'modal' }} />
         {/* Try-out sheet for the blurred sheet header. */}
         <Stack.Screen name="sheet-header" options={{ presentation: 'modal' }} />
       </Stack>

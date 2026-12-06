@@ -111,6 +111,9 @@ sheet's color fade in, so the content dissolves instead of being cut.
 - iOS 26 draws the buttons in Liquid Glass. Android and Reduce Transparency
   get the wash alone, a little thicker.
 - No floating footer with it: the confirm button is the submit.
+- `center` takes the title's place for a step-by-step sheet: Add gear puts its
+  progress bar and step count there, with `close.icon` set to `back` after the
+  first step. The title is still what screen readers hear.
 
 ```tsx
 // Correct (apps/mobile/src/screens/sheet-header-demo.tsx)

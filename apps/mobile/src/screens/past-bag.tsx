@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TopBar } from '@/components/top-bar';
 import { againTag, bestLine, finishedStory, shortDate, useFinishedBags, type FinishedBag } from '@/data/beans';
 import { grams } from '@/data/format';
 import { methodById } from '@/data/sample';
@@ -45,7 +46,7 @@ function Page({ bag }: { bag: FinishedBag }) {
           <Texture id="c-home-bg" fade />
         </View>
         <View style={{ paddingTop: insets.top + 6, paddingHorizontal: layout.gutter, gap: layout.section }}>
-          <IconButton icon="back" label="Back" onPress={() => router.back()} />
+          <View style={{ height: 44 }} />
 
           <View style={{ gap: space[3] }}>
             {/* Its own checker, small, so you know which bag it was. */}
@@ -112,6 +113,9 @@ function Page({ bag }: { bag: FinishedBag }) {
           </Button>
         </View>
       </ScrollView>
+      <TopBar>
+        <IconButton icon="back" label="Back" onPress={() => router.back()} glass />
+      </TopBar>
     </Surface>
   );
 }

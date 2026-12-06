@@ -49,7 +49,7 @@ export function LabelScanner({ photos, onDone, onClose }: LabelScannerProps) {
             alignItems: 'center',
             justifyContent: 'space-between',
           }}>
-          <IconButton icon="close" label="Close the camera" onPress={onClose} />
+          <IconButton icon="close" label="Close the camera" onPress={onClose} glass />
           <Text variant="label">Scan the bag</Text>
           <View style={{ width: layout.hit }} />
         </View>

@@ -4,6 +4,7 @@ import {
   HeroButton,
   Icon,
   IconButton,
+  PageHeader,
   Surface,
   Tag,
   Text,
@@ -11,11 +12,12 @@ import {
   layout,
   radii,
   space,
+  usePageHeader,
 } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
-import { ScrollView, Share, View, type ScrollViewInstance } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import { useState } from 'react';
+import { Share, View } from 'react-native';
+import Animated, { useAnimatedRef, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { home } from '@/navigation';
@@ -79,7 +81,8 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
   const low = bag.left < doseOf(bag);
   const [early, setEarly] = useState(false);
   const [step, setStep] = useState<FinishStep>('ask');
-  const scroll = useRef<ScrollViewInstance>(null);
+  const scroll = useAnimatedRef<Animated.ScrollView>();
+  const { scrollY, top, scrollProps } = usePageHeader();
   const reduce = useReducedMotion();
   // The early card sits at the very end, below the fold: bring it and its buttons up to the thumb
   // as soon as it appears or changes step, instead of making you scroll for them.
@@ -97,29 +100,11 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + layout.section }}>
+      <Animated.ScrollView ref={scroll} {...scrollProps} contentContainerStyle={{ paddingBottom: insets.bottom + layout.section }}>
         {/* The hero runs to the top edge, and further up, so pulling down past the top shows more checker, not a gap. */}
         <Surface tone="orange" style={{ height: HERO + insets.top }}>
           <View style={{ position: 'absolute', top: -400, left: 0, right: 0, bottom: 0 }}>
             <Texture id="p-bag-hero" />
-          </View>
-          <View
-            style={{
-              marginTop: insets.top + 6,
-              paddingHorizontal: layout.gutter,
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
-            <IconButton icon="back" label="Back" variant="primary" onPress={onBack} />
-            <View style={{ flexDirection: 'row', gap: space[2] }}>
-              <IconButton icon="share" label="Share bag" variant="primary" onPress={share} />
-              <IconButton
-                icon="edit"
-                label="Edit bag"
-                variant="primary"
-                onPress={() => router.push({ pathname: '/bag/edit/[id]', params: { id: bag.id } })}
-              />
-            </View>
           </View>
         </Surface>
 
@@ -248,7 +233,35 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
             )}
           </Animated.View>
         </Surface>
-      </ScrollView>
+      </Animated.ScrollView>
+      {/* Blur behind the buttons as the sheet scrolls under; no small title, the hero is the bag. The buttons are
+          drawn for the orange hero: cream, floating so they still show on the cream sheet. */}
+      <PageHeader
+        scrollY={scrollY}
+        top={top}
+        actionsAt={0}
+        blurAt={HERO - OVERLAP - 56}
+        leading={
+          <Surface tone="orange" style={{ backgroundColor: 'transparent' }}>
+            <IconButton icon="back" label="Back" variant="primary" onPress={onBack} glass floating />
+          </Surface>
+        }
+        actions={
+          <Surface tone="orange" style={{ backgroundColor: 'transparent' }}>
+            <View style={{ flexDirection: 'row', gap: space[2] }}>
+              <IconButton icon="share" label="Share bag" variant="primary" onPress={share} glass floating />
+              <IconButton
+                icon="edit"
+                label="Edit bag"
+                variant="primary"
+                onPress={() => router.push({ pathname: '/bag/edit/[id]', params: { id: bag.id } })}
+                glass
+                floating
+              />
+            </View>
+          </Surface>
+        }
+      />
     </Surface>
   );
 }

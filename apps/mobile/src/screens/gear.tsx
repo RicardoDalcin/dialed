@@ -1,20 +1,25 @@
-import { Card, HeroButton, Icon, PressableScale, Surface, Text, dockClearance, formatClock, layout, radii, tones } from '@dialed/native-ui';
+import { Card, Icon, IconButton, PageHeader, PressableScale, Surface, Text, dockClearance, formatClock, layout, radii, tones, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { RemovedToast } from '@/components/removed-toast';
 import { recipe } from '@/data/format';
-import { grinderOf, grinders, kit, other } from '@/data/gear';
-import { brewLength, methods, type Method } from '@/data/sample';
+import { kit, useGear } from '@/data/gear';
+import { brewLength, type Method } from '@/data/sample';
 
 function Page({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
+      <Animated.ScrollView
+        {...scrollProps}
         contentContainerStyle={{
-          paddingTop: insets.top + 56,
+          paddingTop: contentTop,
           paddingBottom: insets.bottom + dockClearance + layout.section,
           paddingHorizontal: layout.gutter,
           gap: layout.section,
@@ -28,14 +33,16 @@ function Page({ title, lead, children }: { title: string; lead: string; children
           </Text>
         </View>
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
+      <PageHeader
+        title={title}
+        scrollY={scrollY}
+        top={top}
+        actions={<IconButton icon="plus" label="Add gear" variant="primary" onPress={() => router.push('/add-gear')} glass />}
+      />
+      <RemovedToast />
     </Surface>
   );
-}
-
-function useStart() {
-  const router = useRouter();
-  return (m: Method) => router.push({ pathname: '/brew/[method]', params: { method: m.id } });
 }
 
 function Disc({ method: m, size = 36 }: { method: Method; size?: number }) {
@@ -49,12 +56,13 @@ function Disc({ method: m, size = 36 }: { method: Method; size?: number }) {
 
 /**
  * What you brew with, settings-style: grinders, brewers, kettle and scale.
- * Each brewer opens in place to its recipe and a Start button. Chosen over
- * recipe cards and a grind-scale view; see docs/design-direction.md.
+ * Every item opens its own page. Chosen over recipe cards and a grind-scale
+ * view; see docs/design-direction.md.
  */
 export default function GearScreen() {
-  const start = useStart();
-  const [open, setOpen] = useState<string | null>(null);
+  const router = useRouter();
+  // Adding gear or editing a recipe changes the lists below.
+  const { grinders, methods, other } = useGear();
   return (
     <Page title="Gear" lead={`${grinders.length} grinders, ${methods.length} brewers, and the rest.`}>
       <Group title="Grinders">
@@ -64,53 +72,29 @@ export default function GearScreen() {
             icon={<Surface tone="soft" style={{ width: 36, height: 36, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' }}><Icon name="gear" size={20} /></Surface>}
             title={g.name}
             detail={`${g.kind} · ${g.min}–${g.max} ${g.unit}`}
+            onPress={() => router.push({ pathname: '/grinder/[id]', params: { id: g.id } })}
           />
         ))}
       </Group>
       <Group title="Brewers">
-        {methods.map((m) => {
-          const isOpen = open === m.id;
-          const g = grinderOf(m);
-          return (
-            <View key={m.id}>
-              <Row
-                icon={<Disc method={m} />}
-                title={kit[m.id]!.brewer}
-                detail={`${m.name} · ${recipe(m)} · ${formatClock(brewLength(m))}`}
-                expanded={isOpen}
-                onPress={() => setOpen(isOpen ? null : m.id)}
-              />
-              {isOpen ? (
-                <View style={{ marginLeft: 48, paddingBottom: 14, gap: 12 }}>
-                  <Text variant="body">
-                    {recipe(m)}, grind {m.grind} on the {g.name}.
-                  </Text>
-                  <View style={{ gap: 6 }}>
-                    {m.steps.map((s) => (
-                      <View key={s.kind} style={{ flexDirection: 'row', gap: 10 }}>
-                        <Text variant="caption" tabular style={{ width: 36 }}>
-                          {formatClock(s.start)}
-                        </Text>
-                        <Text variant="body" color="strong" style={{ flex: 1 }}>
-                          {s.action}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-                  <HeroButton title={`Start ${m.name}`} detail={`${recipe(m)} · grind ${m.grind}`} icon={m.kind} onPress={() => start(m)} />
-                </View>
-              ) : null}
-            </View>
-          );
-        })}
+        {methods.map((m) => (
+          <Row
+            key={m.id}
+            icon={<Disc method={m} />}
+            title={kit[m.id]?.brewer ?? m.name}
+            detail={`${m.name} · ${recipe(m)} · ${formatClock(brewLength(m))}`}
+            onPress={() => router.push({ pathname: '/brewer/[id]', params: { id: m.id } })}
+          />
+        ))}
       </Group>
       <Group title="Kettle and scale">
         {other.map((o) => (
           <Row
-            key={o.name}
+            key={o.id}
             icon={<Surface tone="soft" style={{ width: 36, height: 36, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' }}><Icon name={o.icon} size={20} /></Surface>}
             title={o.name}
             detail={o.kind}
+            onPress={() => router.push({ pathname: '/item/[id]', params: { id: o.id } })}
           />
         ))}
       </Group>

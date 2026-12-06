@@ -25,6 +25,7 @@ export const uiIcons = {
   gear: [{ d: 'M4 7h9M17 7h3M4 17h3M11 17h9' }, { circle: [15, 7, 2] }, { circle: [9, 17, 2] }],
   home: [{ d: 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19v-8.5Z' }],
   plus: [{ d: 'M12 5v14M5 12h14' }],
+  minus: [{ d: 'M5 12h14' }],
   chevron: [{ d: 'm9 6 6 6-6 6' }],
   back: [{ d: 'm15 6-6 6 6 6' }],
   close: [{ d: 'M6 6l12 12M18 6 6 18' }],
@@ -42,6 +43,8 @@ export const uiIcons = {
   /** A menu of more actions: three dots. */
   more: [{ circle: [6, 12, 0.6] }, { circle: [12, 12, 0.6] }, { circle: [18, 12, 0.6] }],
   edit: [{ d: 'M15.5 5.5 18.5 8.5M5 19l1-4L16 5a2.1 2.1 0 0 1 3 3L9 18l-4 1Z' }],
+  /** Remove for good: a bin. */
+  trash: [{ d: 'M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5' }],
   /** A whole bag in the freezer: the days-off-roast clock stops. */
   frozen: [{ d: 'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9' }, { d: 'M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2' }],
   /** Two bags of the same coffee, linked. */

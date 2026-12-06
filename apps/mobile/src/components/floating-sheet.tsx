@@ -37,7 +37,7 @@ export function FloatingSheet({ title, onClose, children, footer }: { title: str
             gap: layout.section,
           }}>
           <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-            <IconButton icon="close" label="Close without saving" onPress={onClose} />
+            <IconButton icon="close" label="Close without saving" onPress={onClose} glass />
             <Text variant="label" role="heading" style={{ flex: 1 }}>
               {title}
             </Text>
