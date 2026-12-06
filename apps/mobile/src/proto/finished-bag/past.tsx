@@ -9,7 +9,7 @@ import { shortDate, useFinishedBags, type FinishedBag } from '@/data/beans';
 import { grams } from '@/data/format';
 import { methodById } from '@/data/sample';
 
-import { pastBags, pastStory, whenLine } from '../repurchase/match';
+import { pastBags, pastStory, whenLine } from '@/data/same-coffee';
 import { againTag, bestLine, finishedStory, useFinishedNav } from './shared';
 
 export default function PastBagPage() {

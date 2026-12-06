@@ -1,10 +1,10 @@
-// PROTO:repurchase — finding the bag you're adding among the ones you've had, and the
-// same-coffee link between them. Delete with src/proto (the link field lives on Bag).
+// The same-coffee link: finding the bag you're adding among the ones you've had, and
+// linking the two. A link groups history only; each bag keeps its own details.
 import type { BoldTone, TextureId } from '@dialed/native-ui';
 
-import { averageRating, finishedBags, shortDate } from '@/data/beans';
-import { shortName } from '@/data/new-bag';
-import { bestBrew, methodById, openBags, updateBag, type Bag, type Brew } from '@/data/sample';
+import { averageRating, finishedBags, shortDate } from './beans';
+import { shortName } from './new-bag';
+import { bestBrew, methodById, openBags, updateBag, type Bag, type Brew } from './sample';
 
 /** A bag you've had or still have, as much as a repurchase needs of it. */
 export type Past = {

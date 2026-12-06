@@ -1,10 +1,8 @@
-// PROTO:edit-bag — what the three editing versions share: a bag as an editable draft, and saving it. Delete with src/proto.
-import { Share } from 'react-native';
-
-import { shortDate } from '@/data/beans';
-import { daysOffRoast } from '@/data/format';
-import { missing, shortName, type Draft } from '@/data/new-bag';
-import { bestBrew, freezeBag, thawBag, updateBag, type Bag } from '@/data/sample';
+// Editing an open bag: the bag as New bag's draft, and saving what changed.
+import { shortDate } from './beans';
+import { daysOffRoast } from './format';
+import { missing, shortName, type Draft } from './new-bag';
+import { freezeBag, thawBag, updateBag, type Bag } from './sample';
 
 const DAY = 24 * 60 * 60 * 1000;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -56,8 +54,3 @@ export const toggleFrozen = (bag: Bag) => (bag.frozen ? thawBag(bag.id) : freeze
 /** "In the freezer since 4 Dec, held at 18 days off roast." */
 export const frozenLine = (b: Bag) =>
   b.frozen ? `In the freezer since ${shortDate(b.frozen)}, held at ${daysOffRoast(b)} days off roast.` : undefined;
-
-export function shareBag(bag: Bag) {
-  const best = bestBrew(bag);
-  Share.share({ message: `${bag.name} from ${bag.roaster}. ${best ? `Best so far: grind ${best.grind}, ${best.taste}.` : ''}` }).catch(() => {});
-}

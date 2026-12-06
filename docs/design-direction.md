@@ -222,3 +222,27 @@ Before the brew, after saving, and dial-in help, picked together since they form
   and rated 4 or more offers Make it your usual.
   - **Rejected: Compare.** This brew beside the last one on the bag. Not picked.
   - **Rejected: On the chart.** The bag's grind chart with a target to aim for. Not picked.
+
+## Bag page: editing and finishing — decided from the in-app prototype (2026-12-06)
+
+The bag page (`apps/mobile/src/screens/bag.tsx`) ran two pickers at once, so any edit
+version could be tried with any finish version.
+
+- **Editing — picked: Sheet.** An edit button next to Share opens New bag's form as a
+  sheet, filled in with the bag, with Left (grams) and Kept in (Shelf or Freezer) added,
+  and Save changes (`screens/edit-bag.tsx`).
+  - **Rejected: In place.** A "This bag" list at the end of the page; tap a fact to change
+    just that one in a small sheet. Not picked.
+  - **Rejected: Menu.** A "…" button with Edit details, Freezer, Share, Finish bag and
+    Remove bag. Not picked.
+- **Frozen.** A whole bag in the freezer stops its days off roast and shows "Frozen" on
+  its card and page, with Take it out. Set from the edit sheet.
+- **Finishing — picked: Nudge, animated.** Under one brew left the page leads with
+  "Finished it?"; any other bag has a quiet "Finished it early?" at the end. Yes moves it
+  to Finished with a success haptic, and the card turns into "is in Finished" with Undo
+  (`components/finish-nudge.tsx`). The card rises in, each step's words fade in as the
+  card resizes, and the cards under it move with it instead of jumping.
+  - **Rejected: Wrap-up.** A closing page asking "Would you buy it again?" and a note.
+    Not picked.
+  - **Rejected: Gauge.** A "What's left" card you set by hand; reaching Empty offers
+    Finish. Not picked.

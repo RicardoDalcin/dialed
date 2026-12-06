@@ -1,4 +1,4 @@
-// PROTO:edit-bag — a short sheet floating over the page on a scrim, for one question at a
+// PROTO:repurchase — a short sheet floating over the page on a scrim, for one question at a
 // time. Tapping the scrim closes it. Delete with src/proto.
 import { IconButton, Surface, Text, color, layout, radii, space } from '@dialed/native-ui';
 import type { ReactNode } from 'react';

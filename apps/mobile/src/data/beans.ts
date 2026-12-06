@@ -3,7 +3,7 @@
 import type { BoldTone, TextureId } from '@dialed/native-ui';
 import { useSyncExternalStore } from 'react';
 
-import { bestBrew, removeBag, restoreBag, type Bag, type Brew } from './sample';
+import { bestBrew, methodById, removeBag, restoreBag, type Bag, type Brew } from './sample';
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
@@ -186,4 +186,28 @@ export function finishBag(bag: Bag, review: { again?: Again; note?: string } = {
     emitFinished();
     if (removed) restoreBag(removed.bag, removed.index);
   };
+}
+
+/** One brew's worth on the bag's usual method. */
+export const doseOf = (b: Bag) => methodById(b.usual)?.dose ?? 15;
+
+export const brewsLeft = (b: Bag) => Math.floor(b.left / doseOf(b));
+
+/** "about 9 V60s", "one V60", "not quite a V60". */
+export function brewsLeftWords(b: Bag) {
+  const n = brewsLeft(b);
+  const m = methodById(b.usual)?.name ?? 'brew';
+  return n === 0 ? `not quite a ${m}` : n === 1 ? `one ${m}` : `about ${n} ${m}s`;
+}
+
+export const score = (r: number) => (Number.isInteger(r) ? String(r) : r.toFixed(1));
+
+/** "5 brews, ★ 4.0 on average. The best was No. 3 on the V60 at grind 22: perfect." */
+export function bagStory(b: Bag) {
+  const avg = averageRating(b);
+  const best = bestBrew(b);
+  if (!best || avg === undefined) return 'You never brewed it.';
+  const m = methodById(best.method);
+  const count = `${b.brews.length} brew${b.brews.length === 1 ? '' : 's'}, ★ ${score(avg)} on average.`;
+  return `${count} The best was No. ${best.n}${m ? ` on the ${m.name}` : ''} at grind ${best.grind}: ${best.taste}.`;
 }

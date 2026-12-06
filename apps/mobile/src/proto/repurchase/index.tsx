@@ -42,9 +42,9 @@ import {
 } from '@/data/new-bag';
 import { addBag } from '@/data/sample';
 
-import { FloatingSheet } from '../edit-bag/floating-sheet';
+import { FloatingSheet } from './floating-sheet';
 import { Picker, useVariant } from '../picker';
-import { findSame, linkPast, pastBags, pastStory, whenLine, type Past } from './match';
+import { findSame, linkPast, pastBags, pastStory, whenLine, type Past } from '@/data/same-coffee';
 
 const names = ['Card', 'Quiet', 'On save'] as const;
 

@@ -1,15 +1,15 @@
-// PROTO:repurchase — on a linked bag's page: the other bags of the same coffee and how they went,
-// with a way to start from the last one's best brew. Shown in every version. Delete with src/proto.
+// On a linked bag's page: the other bags of the same coffee, how they went, and the grind
+// that worked last time.
 import { Button, Card, Icon, Surface, Text, Texture, color, radii, space } from '@dialed/native-ui';
 import { View } from 'react-native';
 
 import { methodById, updateBag, type Bag } from '@/data/sample';
 
-import { pastStory, sameCoffee, whenLine } from './match';
+import { pastStory, sameCoffee, whenLine } from '@/data/same-coffee';
 
 const ordinal = (n: number) => (n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`);
 
-export function LinkedHistory({ bag }: { bag: Bag }) {
+export function SameCoffeeHistory({ bag }: { bag: Bag }) {
   const others = sameCoffee(bag);
   if (!others.length) return null;
   const last = others[0]!;

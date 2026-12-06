@@ -1,6 +1,5 @@
-// PROTO:edit-bag — "Sheet": New bag's form, filled in with the bag, saying "Save changes".
-// Opened by the edit button on the bag page (Sheet) and by "Edit details" in the menu (Menu).
-// Delete with src/proto.
+// Edit bag: New bag's form as a sheet, filled in with the bag, saying "Save changes".
+// Opened by the edit button on the bag page.
 import {
   BagCard,
   Button,
@@ -23,9 +22,8 @@ import { MethodChoice, RoastedChoice, SizeChoice } from '@/components/bag-choice
 import { grams } from '@/data/format';
 import { knownRoasters, shortName } from '@/data/new-bag';
 import { useBag, type Bag } from '@/data/sample';
+import { editMissing, editOf, saveEdit, type BagEdit } from '@/data/edit-bag';
 import { useKeyboardLift } from '@/hooks/use-keyboard-lift';
-
-import { editMissing, editOf, saveEdit, type BagEdit } from './shared';
 
 export default function EditBagSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();

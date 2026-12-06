@@ -10,16 +10,23 @@ import {
   Texture,
   layout,
   radii,
+  space,
 } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, Share, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { home } from '@/navigation';
 
+import { FinishNudge, reflow, type FinishStep } from '@/components/finish-nudge';
 import { GrindChart } from '@/components/grind-chart';
+import { SameCoffeeHistory } from '@/components/same-coffee-history';
+import { doseOf } from '@/data/beans';
+import { frozenLine, toggleFrozen } from '@/data/edit-bag';
 import { bagState, bagStateLabel, bagStateTone, daysOffRoast, grams, recipe } from '@/data/format';
-import { bagById, bestBrew, methodById, type Bag } from '@/data/sample';
+import { bestBrew, methodById, useBag, type Bag } from '@/data/sample';
 
 const HERO = 330;
 /** How far the sheet overlaps the hero. */
@@ -27,8 +34,12 @@ const OVERLAP = 40;
 
 export default function BagScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const bag = bagById(id ?? '');
   const router = useRouter();
+  const live = useBag(id ?? '');
+  // The last open version of the bag, so the page keeps showing it (with Undo) once it's finished.
+  const [last, setLast] = useState(live);
+  if (live && live !== last) setLast(live);
+  const bag = live ?? last;
   const back = () => (router.canGoBack() ? router.back() : router.replace(home));
 
   if (!bag) {
@@ -43,7 +54,7 @@ export default function BagScreen() {
       </Surface>
     );
   }
-  return <BagDetail bag={bag} onBack={back} />;
+  return <BagDetail key={bag.id} bag={bag} onBack={back} />;
 }
 
 function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
@@ -63,6 +74,12 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
   ] as const) {
     if (value) facts.push([label, value]);
   }
+
+  // Finishing: under one brew left the page asks at the top; otherwise only at the end, once asked to.
+  const low = bag.left < doseOf(bag);
+  const [early, setEarly] = useState(false);
+  const [step, setStep] = useState<FinishStep>('ask');
+  const nudge = <FinishNudge bag={bag} early={!low} step={step} setStep={setStep} onDismiss={() => setEarly(false)} />;
 
   const share = () =>
     Share.share({ message: `${bag.name} from ${bag.roaster}. ${best ? `Best so far: grind ${best.grind}, ${best.taste}.` : ''}` }).catch(
@@ -85,7 +102,15 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
               justifyContent: 'space-between',
             }}>
             <IconButton icon="back" label="Back" variant="primary" onPress={onBack} />
-            <IconButton icon="share" label="Share bag" variant="primary" onPress={share} />
+            <View style={{ flexDirection: 'row', gap: space[2] }}>
+              <IconButton icon="share" label="Share bag" variant="primary" onPress={share} />
+              <IconButton
+                icon="edit"
+                label="Edit bag"
+                variant="primary"
+                onPress={() => router.push({ pathname: '/bag/edit/[id]', params: { id: bag.id } })}
+              />
+            </View>
           </View>
         </Surface>
 
@@ -109,77 +134,110 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
             <Tag tone={state === 'low' ? 'attention' : 'neutral'}>{`${grams(bag.left)} left`}</Tag>
           </View>
 
-          {best && bestMethod ? (
-            <Card style={{ marginTop: 22, gap: 8 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Icon name={bestMethod.kind} size={20} />
+          {bag.frozen ? (
+            <Card style={{ marginTop: 22, gap: space[3] }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1.5] }}>
+                <Icon name="frozen" size={20} />
                 <Text variant="label" color="accent">
-                  Best brew · No. {best.n}
+                  Frozen
                 </Text>
               </View>
-              <Text variant="bodyLarge">
-                {grams(bestMethod.dose)} on the {bestMethod.name} at grind {best.grind}, {best.temp}{' '}°C. You called it{' '}
-                {best.taste}.
+              <Text variant="bodyLarge">{frozenLine(bag)}</Text>
+              <Text variant="body" color="muted">
+                Let it come to room temperature in the closed bag before you open it.
               </Text>
-              <HeroButton
-                title="Brew this again"
-                detail={`${recipe(bestMethod)} · grind ${best.grind}`}
-                icon="play"
-                onPress={() => router.push({ pathname: '/brew/[method]', params: { method: bestMethod.id } })}
-                style={{ marginTop: 8 }}
-              />
-            </Card>
-          ) : (
-            <Card style={{ marginTop: 22, gap: 8 }}>
-              <Text variant="bodyLarge">No brews with this bag yet. Your first one sets the bar.</Text>
-              {usual ? (
-                <HeroButton
-                  title={`Start ${usual.name}`}
-                  detail={`${recipe(usual)} · grind ${usual.grind}`}
-                  icon={usual.kind}
-                  onPress={() => router.push({ pathname: '/brew/[method]', params: { method: usual.id } })}
-                  style={{ marginTop: 8 }}
-                />
-              ) : null}
-            </Card>
-          )}
-
-          <Card style={{ marginTop: layout.gap, gap: 12 }}>
-            <Text variant="label" role="heading">
-              How grind changed things
-            </Text>
-            <GrindChart brews={chartBrews} best={best && best.method === bag.usual ? best : undefined} />
-            {chartBrews.length >= 3 && best ? <GrindNote bag={bag} grind={best.grind} /> : null}
-          </Card>
-
-          {bag.notes.length || facts.length ? (
-            <Card style={{ marginTop: layout.gap, gap: 14 }}>
-              <Text variant="label" role="heading">
-                About this coffee
-              </Text>
-              {bag.notes.length ? (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {bag.notes.map((n) => (
-                    <Tag key={n}>{n}</Tag>
-                  ))}
-                </View>
-              ) : null}
-              {facts.length ? (
-                <View style={{ gap: 10 }}>
-                  {facts.map(([k, v]) => (
-                    <View key={k} style={{ flexDirection: 'row', gap: 10 }}>
-                      <Text variant="meta" style={{ width: 84 }}>
-                        {k}
-                      </Text>
-                      <Text variant="body" color="strong" style={{ flex: 1 }}>
-                        {v}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
+              <Button onPress={() => toggleFrozen(bag)} style={{ alignSelf: 'flex-start' }}>
+                Take it out
+              </Button>
             </Card>
           ) : null}
+
+          <SameCoffeeHistory bag={bag} />
+
+          {low ? nudge : null}
+
+          {/* Everything under the finishing card moves with it as it grows or shrinks. */}
+          <Animated.View layout={reflow}>
+            {best && bestMethod ? (
+              <Card style={{ marginTop: 22, gap: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Icon name={bestMethod.kind} size={20} />
+                  <Text variant="label" color="accent">
+                    Best brew · No. {best.n}
+                  </Text>
+                </View>
+                <Text variant="bodyLarge">
+                  {grams(bestMethod.dose)} on the {bestMethod.name} at grind {best.grind}, {best.temp}{' '}°C. You called it{' '}
+                  {best.taste}.
+                </Text>
+                <HeroButton
+                  title="Brew this again"
+                  detail={`${recipe(bestMethod)} · grind ${best.grind}`}
+                  icon="play"
+                  onPress={() => router.push({ pathname: '/brew/[method]', params: { method: bestMethod.id } })}
+                  style={{ marginTop: 8 }}
+                />
+              </Card>
+            ) : (
+              <Card style={{ marginTop: 22, gap: 8 }}>
+                <Text variant="bodyLarge">No brews with this bag yet. Your first one sets the bar.</Text>
+                {usual ? (
+                  <HeroButton
+                    title={`Start ${usual.name}`}
+                    detail={`${recipe(usual)} · grind ${usual.grind}`}
+                    icon={usual.kind}
+                    onPress={() => router.push({ pathname: '/brew/[method]', params: { method: usual.id } })}
+                    style={{ marginTop: 8 }}
+                  />
+                ) : null}
+              </Card>
+            )}
+
+            <Card style={{ marginTop: layout.gap, gap: 12 }}>
+              <Text variant="label" role="heading">
+                How grind changed things
+              </Text>
+              <GrindChart brews={chartBrews} best={best && best.method === bag.usual ? best : undefined} />
+              {chartBrews.length >= 3 && best ? <GrindNote bag={bag} grind={best.grind} /> : null}
+            </Card>
+
+            {bag.notes.length || facts.length ? (
+              <Card style={{ marginTop: layout.gap, gap: 14 }}>
+                <Text variant="label" role="heading">
+                  About this coffee
+                </Text>
+                {bag.notes.length ? (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {bag.notes.map((n) => (
+                      <Tag key={n}>{n}</Tag>
+                    ))}
+                  </View>
+                ) : null}
+                {facts.length ? (
+                  <View style={{ gap: 10 }}>
+                    {facts.map(([k, v]) => (
+                      <View key={k} style={{ flexDirection: 'row', gap: 10 }}>
+                        <Text variant="meta" style={{ width: 84 }}>
+                          {k}
+                        </Text>
+                        <Text variant="body" color="strong" style={{ flex: 1 }}>
+                          {v}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+              </Card>
+            ) : null}
+
+            {low ? null : early || step === 'done' ? (
+              nudge
+            ) : (
+              <Button variant="plain" onPress={() => setEarly(true)} style={{ alignSelf: 'center', marginTop: layout.section }}>
+                Finished it early?
+              </Button>
+            )}
+          </Animated.View>
         </Surface>
       </ScrollView>
     </Surface>
