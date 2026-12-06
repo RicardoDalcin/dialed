@@ -209,6 +209,7 @@ export type PageHeaderProps = {
  */
 export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions, leading, actionsAt = BESIDE_TITLE, blurAt = 0 }: PageHeaderProps) {
   const bg = tones[useTone()].bg;
+  const glass = useGlass();
   const height = top + BAR + FADE;
   const small = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [titleAt, titleAt + 20], [0, 1], Extrapolation.CLAMP),
@@ -223,9 +224,13 @@ export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions,
       <HeaderBackdrop height={height} scrollY={scrollY} from={blurAt} />
       {title ? (
         <Animated.View {...decorative} style={[styles.smallTitle, { top }, small]}>
-          <Text variant="label" color="strong" numberOfLines={1} style={[styles.title, halo(bg)]}>
-            {title}
-          </Text>
+          {/* Its own soft cream capsule, so it reads over any color that scrolls under. Not glass: glass under a
+              fading parent doesn't fade with it. */}
+          <View style={[styles.capsule, { backgroundColor: alpha(bg, 0.86) }]}>
+            <Text variant="label" color="strong" numberOfLines={1} style={halo(bg)}>
+              {title}
+            </Text>
+          </View>
         </Animated.View>
       ) : null}
       <View style={[styles.bar, { top, justifyContent: 'space-between' }]}>
@@ -252,8 +257,8 @@ function HeaderBackdrop({ height, scrollY, from = 0 }: { height: number; scrollY
 
   // Thinner where there's blur, so colored content keeps some color; thick where there isn't.
   const washSteps = [0, 0.3, 0.55, 0.75, 0.9, 1];
-  // Opaque enough through the title row that a small title stays readable over a saturated card.
-  const washCurve = blur ? [0.82, 0.78, 0.66, 0.38, 0.08, 0] : [0.97, 0.92, 0.74, 0.36, 0.08, 0];
+  // A heavier wash shows its bottom edge as a line, so titles get their contrast from a capsule instead.
+  const washCurve = blur ? [0.55, 0.42, 0.24, 0.1, 0.03, 0] : [0.97, 0.9, 0.62, 0.3, 0.08, 0];
   const wash = washCurve.map((a) => alpha(bg, a)) as unknown as readonly [string, string, ...string[]];
   const blurBox = { position: 'absolute', top: 0, left: 0, right: 0, height: height + BLEED } as const;
 
@@ -363,7 +368,8 @@ const styles = StyleSheet.create({
   title: { flex: 1, textAlign: 'center' },
   side: { flexDirection: 'row', gap: space[2], pointerEvents: 'box-none' },
   // Clear of a 44 pt button on either side.
-  smallTitle: { position: 'absolute', left: layout.gutter + 52, right: layout.gutter + 52, height: BAR, flexDirection: 'row', alignItems: 'center', pointerEvents: 'none' },
+  smallTitle: { position: 'absolute', left: layout.gutter + 52, right: layout.gutter + 52, height: BAR, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' },
+  capsule: { maxWidth: '100%', height: 32, paddingHorizontal: space[3], borderRadius: radii.full, justifyContent: 'center' },
   center: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   spacer: { width: 44 },
   // Not clipped: interactive glass stretches past its circle when pressed and dragged.
