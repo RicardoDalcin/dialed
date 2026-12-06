@@ -20,11 +20,13 @@ instead of reserving a bar, so screens scroll underneath it.
   everywhere except the pill and the button.
 
 - **Tab pages use `PageHeader`** (`src/components/SheetHeader.tsx`), the way iOS
-  large titles work. At rest only the page's actions float at the top right, as
-  `IconButton`s with `glass`, over the big `display` title in the content. As the
+  large titles work. At rest the page's actions sit beside the big `display`
+  title, as `IconButton`s with `glass`; they scroll up with it and stop in the
+  bar (sticky). `leading` buttons sit in the bar from the start. As the
   content scrolls under, the same progressive blur and wash as `SheetHeader`
-  fade in, and once the big title has gone under, a small centered title fades
-  in. Use `usePageHeader()`: spread `scrollProps` on a Reanimated scroll view (or
+  fade in, and once the big title has scrolled fully away, a small centered
+  title fades in. Home passes `actionsAt={0}` and a later `titleAt`, since its
+  lead sentence is its big title. Use `usePageHeader()`: spread `scrollProps` on a Reanimated scroll view (or
   `Animated.createAnimatedComponent` list), pad the content by `contentTop`, and
   render `PageHeader` after it. This replaces the plain top edge tried earlier;
   see docs/design-direction.md.

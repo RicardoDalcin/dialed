@@ -29,6 +29,12 @@ const MaskedView = RNMaskedView as unknown as ComponentType<ViewProps & { maskEl
 const BAR = 56;
 /** How far the blur reaches past the bar before it's gone. */
 const FADE = 36;
+/** A `display` title's line, as it sits at the top of a page's content. */
+const DISPLAY_LINE = 41;
+/** Scroll at which a page's big title has gone fully under the bar, with a little room so it isn't seen twice. */
+const TITLE_GONE = DISPLAY_LINE + 32;
+/** From the bar's button row down to beside a big title at the top of the content. */
+const BESIDE_TITLE = BAR - 6 + (DISPLAY_LINE - 44) / 2;
 /** Points of scroll over which the blur fades in: about one row's worth of content tucked under the bar. */
 const REVEAL = 24;
 
@@ -174,10 +180,20 @@ export type PageHeaderProps = {
   scrollY: SharedValue<number>;
   /** From `usePageHeader()`. */
   top: number;
-  /** How far the page scrolls before the large title is under the bar. Defaults to the display title's height. */
+  /**
+   * How far the page scrolls before the small title fades in. Defaults to once a `display` title at the top of
+   * the content has scrolled fully away; a page with more above its content, like Home's lead, passes its own.
+   */
   titleAt?: number;
   /** Round buttons on the right, usually one `IconButton` with `glass`. */
   actions?: ReactNode;
+  /** Round buttons on the left, pinned in the bar from the start. */
+  leading?: ReactNode;
+  /**
+   * Where the right-hand buttons sit at rest, below the bar: by default, beside a `display` title at the top of
+   * the content. They scroll up with it and stop in the bar, so they never leave the screen. 0 keeps them in the bar.
+   */
+  actionsAt?: number;
 };
 
 /**
@@ -185,10 +201,14 @@ export type PageHeaderProps = {
  * over the large title in the content. As the content scrolls under it, the same progressive blur and wash as
  * `SheetHeader` fade in, and once the large title has gone under, a small centered title fades in.
  */
-export function PageHeader({ title, scrollY, top, titleAt = 44, actions }: PageHeaderProps) {
+export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions, leading, actionsAt = BESIDE_TITLE }: PageHeaderProps) {
   const height = top + BAR + FADE;
   const small = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.get(), [titleAt, titleAt + 16], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(scrollY.get(), [titleAt, titleAt + 20], [0, 1], Extrapolation.CLAMP),
+  }));
+  // Sticky: beside the big title at rest, carried up with it, then held in the bar.
+  const sticky = useAnimatedStyle(() => ({
+    transform: [{ translateY: Math.max(0, actionsAt - Math.max(0, scrollY.get())) }],
   }));
   return (
     <View style={[styles.root, { height }]}>
@@ -198,7 +218,10 @@ export function PageHeader({ title, scrollY, top, titleAt = 44, actions }: PageH
           {title}
         </Text>
       </Animated.View>
-      <View style={[styles.bar, { top, justifyContent: 'flex-end' }]}>{actions}</View>
+      <View style={[styles.bar, { top, justifyContent: 'space-between' }]}>
+        <View style={styles.side}>{leading}</View>
+        <Animated.View style={[styles.side, sticky]}>{actions}</Animated.View>
+      </View>
     </View>
   );
 }
@@ -325,6 +348,7 @@ const styles = StyleSheet.create({
     pointerEvents: 'box-none',
   },
   title: { flex: 1, textAlign: 'center' },
+  side: { flexDirection: 'row', gap: space[2], pointerEvents: 'box-none' },
   // Clear of a 44 pt button on either side.
   smallTitle: { position: 'absolute', left: layout.gutter + 52, right: layout.gutter + 52, height: BAR, flexDirection: 'row', alignItems: 'center', pointerEvents: 'none' },
   center: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space[3] },
