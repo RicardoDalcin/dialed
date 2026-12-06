@@ -353,6 +353,7 @@ const styles = StyleSheet.create({
   smallTitle: { position: 'absolute', left: layout.gutter + 52, right: layout.gutter + 52, height: BAR, flexDirection: 'row', alignItems: 'center', pointerEvents: 'none' },
   center: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space[3] },
   spacer: { width: 44 },
-  glass: { width: 44, height: 44, borderRadius: radii.full, overflow: 'hidden' },
+  // Not clipped: interactive glass stretches past its circle when pressed and dragged.
+  glass: { width: 44, height: 44, borderRadius: radii.full },
   press: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

@@ -56,13 +56,14 @@ export function IconButton({
           : { bg: 'transparent', fg: tones[tone].text };
 
   if (glass && canGlass) {
-    // Interactive glass brings its own press response, so no extra scale here.
+    // Interactive glass brings its own press response, so no extra scale here. Nothing clips it: the glass
+    // stretches and follows a drag past its circle, and a clip cuts that off.
     return (
       <GlassView
         glassEffectStyle="regular"
         tintColor={c.bg === 'transparent' ? undefined : c.bg}
         isInteractive
-        style={[{ width: s.box, height: s.box, borderRadius: radii.full, overflow: 'hidden', opacity: disabled ? 0.4 : 1 }, style]}>
+        style={[{ width: s.box, height: s.box, borderRadius: radii.full, opacity: disabled ? 0.4 : 1 }, style]}>
         <Pressable
           role="button"
           aria-label={label}
