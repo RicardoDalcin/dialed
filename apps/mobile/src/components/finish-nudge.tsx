@@ -47,6 +47,7 @@ export function FinishNudge({
   step,
   setStep,
   onDismiss,
+  onSized,
 }: {
   bag: Bag;
   /** True for a bag with more than a brew in it, asked only once you tap "Finished it early?". */
@@ -54,6 +55,8 @@ export function FinishNudge({
   step: FinishStep;
   setStep: (s: FinishStep) => void;
   onDismiss: () => void;
+  /** Called whenever the card takes its size: when it appears and after each step. */
+  onSized?: () => void;
 }) {
   const router = useRouter();
   const [undo, setUndo] = useState<() => void>();
@@ -127,7 +130,7 @@ export function FinishNudge({
 
   return (
     // Clipped to the card's corners, so growing reveals the new step instead of the card snapping taller.
-    <Animated.View entering={cardIn} layout={reflow} style={{ marginTop: early ? layout.section : 22, borderRadius: radii.xl, overflow: 'hidden' }}>
+    <Animated.View entering={cardIn} layout={reflow} onLayout={onSized} style={{ marginTop: early ? layout.section : 22, borderRadius: radii.xl, overflow: 'hidden' }}>
       <Card aria-live={step === 'done' ? 'polite' : undefined}>
         {/* Keyed by step, so each step's words fade in as the card resizes around them. */}
         <Animated.View key={step} entering={stepIn} style={{ gap: space[3] }}>

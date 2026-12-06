@@ -13,9 +13,9 @@ import {
   space,
 } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, Share, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { useRef, useState } from 'react';
+import { ScrollView, Share, View, type ScrollViewInstance } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { home } from '@/navigation';
@@ -79,7 +79,16 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
   const low = bag.left < doseOf(bag);
   const [early, setEarly] = useState(false);
   const [step, setStep] = useState<FinishStep>('ask');
-  const nudge = <FinishNudge bag={bag} early={!low} step={step} setStep={setStep} onDismiss={() => setEarly(false)} />;
+  const scroll = useRef<ScrollViewInstance>(null);
+  const reduce = useReducedMotion();
+  // The early card sits at the very end, below the fold: bring it and its buttons up to the thumb
+  // as soon as it appears or changes step, instead of making you scroll for them.
+  const reveal = () => {
+    if (!low) requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: !reduce }));
+  };
+  const nudge = (
+    <FinishNudge bag={bag} early={!low} step={step} setStep={setStep} onDismiss={() => setEarly(false)} onSized={reveal} />
+  );
 
   const share = () =>
     Share.share({ message: `${bag.name} from ${bag.roaster}. ${best ? `Best so far: grind ${best.grind}, ${best.taste}.` : ''}` }).catch(
@@ -88,7 +97,7 @@ function BagDetail({ bag, onBack }: { bag: Bag; onBack: () => void }) {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + layout.section }}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + layout.section }}>
         {/* The hero runs to the top edge, and further up, so pulling down past the top shows more checker, not a gap. */}
         <Surface tone="orange" style={{ height: HERO + insets.top }}>
           <View style={{ position: 'absolute', top: -400, left: 0, right: 0, bottom: 0 }}>
