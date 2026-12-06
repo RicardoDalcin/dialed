@@ -1,5 +1,6 @@
 // A "…" button that opens a short menu of actions under it, for things you do now and then, like editing or
-// removing gear. Kept out of the page so they're hard to hit by accident.
+// removing gear. Kept out of the page so they're hard to hit by accident. iOS uses the system menu instead
+// (action-menu.ios.tsx); this one is for Android and web.
 import { Icon, IconButton, PressableScale, Text, color, elevation, motion, radii, space, tones, type IconName } from '@dialed/native-ui';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Platform, Pressable, View, useWindowDimensions, type ViewInstance } from 'react-native';

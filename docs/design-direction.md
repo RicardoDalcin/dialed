@@ -269,7 +269,7 @@ version could be tried with any finish version.
 - **Every item has its own page.** On Gear, a grinder opens `screens/grinder.tsx`, a brewer
   `screens/brewer.tsx`, and a kettle or scale `screens/item.tsx`. Add gear is a + button
   beside the title, as on Beans.
-- **Edit and Remove sit in a "…" menu at the top of each page** (`components/action-menu.tsx`),
+- **Edit and Remove sit in a "…" menu at the top of each page**: the system menu on iOS (Liquid Glass on iOS 26, `components/action-menu.ios.tsx`), a matching dropdown elsewhere (`components/action-menu.tsx`),
   so they're hard to hit by accident. Edit opens `screens/edit-gear.tsx`. Removing goes
   back to Gear with an Undo toast (`components/removed-toast.tsx`). A grinder that brewers
   are ground on can't be removed until they move.
