@@ -34,15 +34,38 @@ const REVEAL = 24;
 
 /**
  * Stacked blurs, each masked to clear sooner than the one under it. The top of
- * the header gets all three, the bottom only the faintest, so the blur thins
- * out as it goes down instead of ending on a line: a progressive blur built
- * from plain BlurViews. Stops are fractions of the header's full height.
+ * the header gets all of them, the bottom only the faintest, so the blur thins
+ * out as it goes down: a progressive blur built from plain BlurViews. Small
+ * steps between layers, and masks that ease out instead of fading linearly,
+ * keep any one layer's edge from showing as a line over colored content.
+ * `clear` is a fraction of the header's height.
  */
 const BLURS = [
-  { intensity: 12, solid: 0.6, clear: 1 },
-  { intensity: 24, solid: 0.45, clear: 0.8 },
-  { intensity: 40, solid: 0.25, clear: 0.6 },
+  { intensity: 8, clear: 1 },
+  { intensity: 10, clear: 0.85 },
+  { intensity: 14, clear: 0.7 },
+  { intensity: 18, clear: 0.55 },
+  { intensity: 22, clear: 0.42 },
 ] as const;
+
+/**
+ * A blur can't see past its own frame, so near its bottom edge it smears
+ * whatever is there into a hard band. Each blur runs this far below the
+ * header, under a mask that is already clear, so that band is never shown.
+ */
+const BLEED = 32;
+
+/** Smoothstep-shaped fall-off from opaque at 0 to clear at `end`. */
+function easedMask(end: number) {
+  const steps = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1];
+  return {
+    colors: steps.map((t) => {
+      const a = 1 - t * t * (3 - 2 * t);
+      return `rgba(0,0,0,${a.toFixed(3)})`;
+    }),
+    locations: steps.map((t) => t * end),
+  };
+}
 
 export type SheetHeaderAction = {
   /** What it does, for screen readers: "Close", "Save changes". Required. */
@@ -108,30 +131,36 @@ export function SheetHeader({ title, scrollY, top, close, confirm }: SheetHeader
     opacity: interpolate(scrollY.get(), [0, REVEAL], [0, 1], Extrapolation.CLAMP),
   }));
 
-  const wash = blur
-    ? ([alpha(bg, 0.85), alpha(bg, 0.55), alpha(bg, 0)] as const)
-    : ([alpha(bg, 0.98), alpha(bg, 0.9), alpha(bg, 0)] as const);
+  // Thin where there's blur, so colored content keeps its color instead of
+  // turning pale; thick where there isn't, so the title stays legible.
+  const washSteps = [0, 0.3, 0.55, 0.75, 0.9, 1];
+  const washCurve = blur ? [0.55, 0.42, 0.24, 0.1, 0.03, 0] : [0.97, 0.9, 0.62, 0.3, 0.08, 0];
+  const wash = washCurve.map((a) => alpha(bg, a)) as unknown as readonly [string, string, ...string[]];
+  const blurBox = { position: 'absolute', top: 0, left: 0, right: 0, height: height + BLEED } as const;
 
   return (
     <View style={[styles.root, { height }]}>
-      <Animated.View {...decorative} style={[StyleSheet.absoluteFill, backdrop]}>
+      <Animated.View {...decorative} style={[styles.backdrop, backdrop]}>
         {blur
-          ? BLURS.map((b) => (
-              <MaskedView
-                key={b.intensity}
-                style={StyleSheet.absoluteFill}
-                maskElement={
-                  <LinearGradient
-                    colors={['black', 'black', 'transparent']}
-                    locations={[0, b.solid, b.clear]}
-                    style={StyleSheet.absoluteFill}
-                  />
-                }>
-                <BlurView intensity={b.intensity} tint="light" style={StyleSheet.absoluteFill} />
-              </MaskedView>
-            ))
+          ? BLURS.map((b) => {
+              const mask = easedMask((b.clear * height) / (height + BLEED));
+              return (
+                <MaskedView
+                  key={b.intensity}
+                  style={blurBox}
+                  maskElement={
+                    <LinearGradient
+                      colors={mask.colors as unknown as readonly [string, string, ...string[]]}
+                      locations={mask.locations as unknown as readonly [number, number, ...number[]]}
+                      style={StyleSheet.absoluteFill}
+                    />
+                  }>
+                  <BlurView intensity={b.intensity} tint="systemUltraThinMaterialLight" style={StyleSheet.absoluteFill} />
+                </MaskedView>
+              );
+            })
           : null}
-        <LinearGradient colors={wash} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={wash} locations={washSteps as unknown as readonly [number, number, ...number[]]} style={StyleSheet.absoluteFill} />
       </Animated.View>
 
       <View style={[styles.bar, { top }]}>
@@ -211,6 +240,8 @@ function useReduceTransparency() {
 // react-native-web only honours pointerEvents from a created style.
 const styles = StyleSheet.create({
   root: { position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'box-none' },
+  // Never takes a touch: the content under it still scrolls and taps.
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none' },
   bar: {
     position: 'absolute',
     left: layout.gutter,
