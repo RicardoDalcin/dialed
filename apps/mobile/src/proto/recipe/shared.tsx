@@ -1,7 +1,8 @@
 // PROTO:recipe — the recipe being edited, what its brewer type allows, and the pieces the three versions share. Delete with src/proto.
 'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
-import { Chip, IconButton, Text, color, space } from '@dialed/native-ui';
-import { View } from 'react-native';
+import { Chip, IconButton, Text, color, elevation, layout, radii, space, tones, typeScale } from '@dialed/native-ui';
+import { useState } from 'react';
+import { TextInput, View } from 'react-native';
 
 import { typeOf, type MethodType } from '@/data/gear';
 import { saveRecipe, type NamedRecipe } from '@/data/recipes';
@@ -175,7 +176,19 @@ export const waterLabel = (m: Method) => (isShot(m) ? 'Yield' : 'Water');
 /** "0:45", "1:05". */
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
-/** A number with − and + either side. Holding isn't needed: the steps are big enough. */
+/** "0:45" → 45, "18,5" → 18.5, "250 g" → 250. Undefined when there's no number in it. */
+export function parseNumber(t: string) {
+  const c = /^\s*(\d+):(\d{1,2})\s*$/.exec(t);
+  if (c) return Number(c[1]) * 60 + Number(c[2]);
+  const n = parseFloat(t.replace(',', '.').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) ? n : undefined;
+}
+
+/**
+ * A number with − and + either side, and the number itself a field you can
+ * type into. Typing takes any value in range; the buttons move by `step`.
+ * PROTO: promoting it means a `Stepper` in native-ui, with its doc.
+ */
 export function Stepper({
   label,
   value,
@@ -185,6 +198,7 @@ export function Stepper({
   max = 9999,
   format = String,
   detail,
+  unit,
 }: {
   label: string;
   value: number;
@@ -194,8 +208,18 @@ export function Stepper({
   max?: number;
   format?: (v: number) => string;
   detail?: string;
+  /** Shown after the number while typing, as a reminder: "g", "°C". */
+  unit?: string;
 }) {
   const round = (v: number) => Math.round(v * 100) / 100;
+  const clamp = (v: number) => round(Math.min(max, Math.max(min, v)));
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    const n = draft === null ? undefined : parseNumber(draft);
+    if (n !== undefined) onChange(clamp(n));
+    setDraft(null);
+  };
+  const editing = draft !== null;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], paddingVertical: space[1.5] }}>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -208,11 +232,32 @@ export function Stepper({
           </Text>
         ) : null}
       </View>
-      <IconButton icon="minus" label={`Less ${label.toLowerCase()}`} disabled={value <= min} onPress={() => onChange(round(Math.max(min, value - step)))} />
-      <Text variant="bodyLarge" color="strong" tabular aria-live="polite" style={{ minWidth: 64, textAlign: 'center' }}>
-        {format(value)}
-      </Text>
-      <IconButton icon="plus" label={`More ${label.toLowerCase()}`} disabled={value >= max} onPress={() => onChange(round(Math.min(max, value + step)))} />
+      <IconButton icon="minus" label={`Less ${label.toLowerCase()}`} disabled={value <= min} onPress={() => onChange(clamp(value - step))} />
+      <TextInput
+        aria-label={label}
+        value={editing ? draft : format(value)}
+        onFocus={() => setDraft(format === clock ? format(value) : String(value))}
+        onChangeText={setDraft}
+        onBlur={commit}
+        onSubmitEditing={commit}
+        selectTextOnFocus
+        keyboardType={format === clock ? 'numbers-and-punctuation' : 'decimal-pad'}
+        returnKeyType="done"
+        placeholder={unit}
+        style={{
+          ...typeScale.bodyLarge,
+          fontVariant: ['tabular-nums'],
+          color: tones.soft.textStrong,
+          textAlign: 'center',
+          width: 84,
+          height: layout.hit,
+          borderRadius: radii.sm,
+          // A quiet field: it reads as a number until you touch it, then as something to type in.
+          backgroundColor: editing ? color.surfaceRaised : 'transparent',
+          boxShadow: editing ? elevation.ring : undefined,
+        }}
+      />
+      <IconButton icon="plus" label={`More ${label.toLowerCase()}`} disabled={value >= max} onPress={() => onChange(clamp(value + step))} />
     </View>
   );
 }

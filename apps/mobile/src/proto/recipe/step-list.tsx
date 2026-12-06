@@ -10,6 +10,7 @@ import { grinderOf } from '@/data/gear';
 import type { VersionProps } from './index';
 import {
   Divider,
+  scaleWater,
   ExtraToggles,
   Stepper,
   TypeFields,
@@ -34,12 +35,21 @@ export function StepList({ m, d, setD }: VersionProps) {
   const caps = capsOf(m, d);
   const total = d.steps.reduce((t, s) => t + s.seconds, 0);
 
-  // The water is the last pour's target, so editing pours edits the recipe.
-  const setSteps = (steps: EditStep[]) =>
-    setD((x) => {
-      const last = [...steps].reverse().find((s) => s.verb === 'pour' && s.target);
-      return { ...x, steps, water: last?.target ?? x.water };
-    });
+  // The water is set on its own. Pours that go past it raise it, and say so;
+  // pours that fall short leave it, with a warning and a one-tap fix.
+  const [raised, setRaised] = useState<number | null>(null);
+  const topPour = (steps: EditStep[]) => Math.max(0, ...steps.filter((s) => s.verb === 'pour' && s.target).map((s) => s.target!));
+  const setSteps = (steps: EditStep[]) => {
+    const top = topPour(steps);
+    if (top > d.water) {
+      setRaised(d.water);
+      setD((x) => ({ ...x, steps, water: top }));
+    } else setD((x) => ({ ...x, steps }));
+  };
+  const top = topPour(d.steps);
+  const hasPours = d.steps.some((s) => s.verb === 'pour' && s.target);
+  const short = caps.has('steps') && hasPours && top < d.water;
+  const lastPour = [...d.steps].reverse().find((s) => s.verb === 'pour' && s.target);
   const patch = (key: number, p: Partial<EditStep>) => setSteps(d.steps.map((s) => (s.key === key ? { ...s, ...p } : s)));
   const move = (i: number, by: number) => {
     const next = [...d.steps];
@@ -64,7 +74,23 @@ export function StepList({ m, d, setD }: VersionProps) {
   return (
     <>
       <Card style={{ paddingVertical: space[1.5] }}>
-        <Stepper label="Dose" value={d.dose} step={0.5} min={5} max={60} onChange={(dose) => set({ dose })} format={(v) => `${v}${nb}g`} />
+        <Stepper label="Dose" value={d.dose} step={0.5} min={5} max={60} onChange={(dose) => set({ dose })} format={(v) => `${v}${nb}g`} unit="g" />
+        <Divider />
+        <Stepper
+          label={waterLabel(m)}
+          value={d.water}
+          step={m.kind === 'espresso' ? 1 : 10}
+          min={10}
+          max={2000}
+          onChange={(v) => {
+            setRaised(null);
+            // Changing the water moves the pours with it, so they keep their share.
+            setD((x) => scaleWater(x, v));
+          }}
+          format={(v) => `${v}${nb}g`}
+          unit="g"
+          detail={hasPours ? 'The pours follow it' : undefined}
+        />
         <Divider />
         <Stepper
           label="Grind"
@@ -76,7 +102,6 @@ export function StepList({ m, d, setD }: VersionProps) {
         />
         <Divider />
         <View style={{ flexDirection: 'row', paddingVertical: space[3], gap: space[3] }}>
-          <Total label={waterLabel(m)} value={`${d.water}${nb}g`} />
           <Total label="Ratio" value={ratioText(d)} />
           <Total label="Time" value={caps.has('steps') ? clock(total) : '–'} />
         </View>
@@ -88,6 +113,25 @@ export function StepList({ m, d, setD }: VersionProps) {
             Steps
           </Text>
           <Timeline steps={d.steps} total={total} tone={m.tone} />
+          {short && lastPour ? (
+            <Card tone="soft" style={{ gap: space[2] }}>
+              <Text variant="body" color="strong" tabular>
+                {`The pours reach ${top}${nb}g of ${d.water}${nb}g.`}
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+                <Button size="sm" onPress={() => setD((x) => ({ ...x, steps: x.steps.map((y) => (y.key === lastPour.key ? { ...y, target: x.water } : y)) }))}>
+                  {`${lastPour.name} to ${d.water}${nb}g`}
+                </Button>
+                <Button size="sm" variant="plain" onPress={() => set({ water: top })}>
+                  {`Water to ${top}${nb}g`}
+                </Button>
+              </View>
+            </Card>
+          ) : raised !== null ? (
+            <Text variant="meta" color="accent" tabular aria-live="polite">
+              {`The pours went past ${raised}${nb}g, so the water is now ${d.water}${nb}g.`}
+            </Text>
+          ) : null}
           <Card style={{ paddingVertical: space[1] }}>
             {d.steps.length === 0 ? (
               <Text variant="body" color="muted" style={{ paddingVertical: space[3] }}>

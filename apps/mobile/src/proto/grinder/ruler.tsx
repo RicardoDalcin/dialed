@@ -1,6 +1,6 @@
-// PROTO:grinder — Ruler: the grinder's whole range, each method a lane on it. Tap a lane for its story. Delete with src/proto.
+// PROTO:grinder — Ruler: the grinder's whole range, each method a lane on it. All lanes show at first; tap one to narrow to it, again to clear. Delete with src/proto.
 'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
-import { Card, HeroButton, PressableScale, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
+import { Button, Card, HeroButton, PressableScale, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -16,9 +16,9 @@ const DOT = 14;
 export function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
   const router = useRouter();
   const lanes = byMethod(g, uses);
-  const [picked, setPicked] = useState(lanes[0]?.method.id);
+  const [picked, setPicked] = useState<string>();
   const [w, setW] = useState(0);
-  const lane = lanes.find((l) => l.method.id === picked) ?? lanes[0];
+  const lane = lanes.find((l) => l.method.id === picked);
   // Positions along the track, inset so the end dots aren't clipped.
   const x = (v: number) => DOT / 2 + ((v - g.min) / (g.max - g.min || 1)) * (w - DOT);
   const ticks = Array.from({ length: 5 }, (_, i) => Math.round(g.min + ((g.max - g.min) * i) / 4));
@@ -31,7 +31,7 @@ export function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
     );
   }
 
-  const bags = lane ? byBag(uses.filter((u) => u.method.id === lane.method.id)) : [];
+  const bags = byBag(lane ? uses.filter((u) => u.method.id === lane.method.id) : uses);
   const m = lane?.method;
   const goal = lane?.best?.grind ?? m?.grind;
 
@@ -40,14 +40,14 @@ export function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
       <Card style={{ gap: space[4] }}>
         <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ gap: space[4] }}>
           {lanes.map((l) => {
-            const on = l.method.id === lane?.method.id;
+            const on = !lane || l.method.id === lane.method.id;
             return (
               <PressableScale
                 key={l.method.id}
-                role="radio"
-                aria-checked={on}
+                role="button"
+                aria-pressed={l.method.id === lane?.method.id}
                 aria-label={`${l.method.name}: ${l.uses.length ? `${span(l)}, best at ${l.best?.grind ?? l.method.grind}` : `usual ${l.method.grind}, no brews yet`}`}
-                onPress={() => setPicked(l.method.id)}
+                onPress={() => setPicked(l.method.id === picked ? undefined : l.method.id)}
                 style={{ gap: space[2], opacity: on ? 1 : 0.45, minHeight: layout.hit }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
                   <Disc method={l.method} size={24} />
@@ -128,8 +128,23 @@ export function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
         </View>
       </Card>
 
+      {!lane ? (
+        <View style={{ gap: space[3] }}>
+          <Text variant="bodyLarge">Tap a brewer above to see just its settings.</Text>
+          {bags.length ? <Bags bags={bags} /> : null}
+        </View>
+      ) : null}
+
       {lane && m ? (
         <View style={{ gap: space[3] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+            <Text variant="label" role="heading" style={{ flex: 1 }}>
+              {m.name}
+            </Text>
+            <Button variant="plain" size="sm" icon="close" onPress={() => setPicked(undefined)}>
+              Show all
+            </Button>
+          </View>
           <Text variant="bodyLarge">
             {lane.uses.length
               ? lane.best
@@ -137,36 +152,7 @@ export function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
                 : `On the ${m.name} you’ve ground between ${lane.lo} and ${lane.hi}, but none of it is rated yet.`
               : `The ${m.name} hasn’t been brewed this month. Its usual is ${m.grind}.`}
           </Text>
-          {bags.length ? (
-            <Card style={{ paddingVertical: space[1] }}>
-              {bags.map((b, i) => (
-                <PressableScale
-                  key={b.bag.id}
-                  role="link"
-                  onPress={() => router.push({ pathname: '/bag/[id]', params: { id: b.bag.id } })}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: space[3],
-                    paddingVertical: space[3],
-                    borderTopWidth: i ? 1 : 0,
-                    borderTopColor: color.divider,
-                  }}>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text variant="body" color="strong" numberOfLines={1}>
-                      {b.bag.short}
-                    </Text>
-                    <Text variant="caption" tabular>
-                      {brews(b.uses.length)} · tried {span(b)}
-                    </Text>
-                  </View>
-                  <Text variant="label" tabular>
-                    {b.best ? `best ${b.best.grind}` : 'unrated'}
-                  </Text>
-                </PressableScale>
-              ))}
-            </Card>
-          ) : null}
+          {bags.length ? <Bags bags={bags} /> : null}
           <HeroButton
             title={`Start ${m.name}`}
             detail={`grind ${goal} · ${recipe(m)}`}
@@ -176,6 +162,40 @@ export function Ruler({ g, uses }: { g: Grinder; uses: Use[] }) {
         </View>
       ) : null}
     </>
+  );
+}
+
+function Bags({ bags }: { bags: ReturnType<typeof byBag> }) {
+  const router = useRouter();
+  return (
+    <Card style={{ paddingVertical: space[1] }}>
+      {bags.map((b, i) => (
+        <PressableScale
+          key={b.bag.id}
+          role="link"
+          onPress={() => router.push({ pathname: '/bag/[id]', params: { id: b.bag.id } })}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space[3],
+            paddingVertical: space[3],
+            borderTopWidth: i ? 1 : 0,
+            borderTopColor: color.divider,
+          }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text variant="body" color="strong" numberOfLines={1}>
+              {b.bag.short}
+            </Text>
+            <Text variant="caption" tabular>
+              {brews(b.uses.length)} · tried {span(b)}
+            </Text>
+          </View>
+          <Text variant="label" tabular>
+            {b.best ? `best ${b.best.grind}` : 'unrated'}
+          </Text>
+        </PressableScale>
+      ))}
+    </Card>
   );
 }
 

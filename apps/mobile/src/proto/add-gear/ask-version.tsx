@@ -1,4 +1,5 @@
-// PROTO:add-gear — Ask: one question at a time, each answer a big row you tap. Only the questions the answer needs. Delete with src/proto.
+// PROTO:add-gear — Ask: one question at a time. The name is a combo box: type, and common models show under
+// "Create", which is the default. Only the questions the answer needs. Delete with src/proto.
 'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Button, Card, IconButton, Text, TextField, color, motion, radii, space } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
@@ -29,7 +30,7 @@ import { Row, Sheet, useClose } from './shared';
 
 const nb = ' ';
 
-type Q = 'kind' | 'which' | 'name' | 'scale' | 'range' | 'type' | 'grinder' | 'copy' | 'done';
+type Q = 'kind' | 'name' | 'scale' | 'range' | 'type' | 'grinder' | 'copy' | 'done';
 
 export function AskVersion() {
   const close = useClose();
@@ -65,16 +66,18 @@ export function AskVersion() {
   const plan: Q[] =
     kind === 'grinder'
       ? custom
-        ? ['kind', 'which', 'name', 'scale', 'range']
-        : ['kind', 'which']
+        ? ['kind', 'name', 'scale', 'range']
+        : ['kind', 'name']
       : kind === 'brewer'
         ? custom
-          ? ['kind', 'which', 'name', 'type', 'grinder', ...(sibling ? (['copy'] as Q[]) : [])]
-          : ['kind', 'which', 'grinder', ...(sibling ? (['copy'] as Q[]) : [])]
-        : kind === 'other' && custom
-          ? ['kind', 'which', 'name']
-          : ['kind', 'which'];
+          ? ['kind', 'name', 'type', 'grinder', ...(sibling ? (['copy'] as Q[]) : [])]
+          : ['kind', 'name', 'grinder', ...(sibling ? (['copy'] as Q[]) : [])]
+        : ['kind', 'name'];
   const step = Math.min(path.length, plan.length);
+
+  // Catalog models whose name holds what's typed, shown under Create.
+  const typed = name.trim();
+  const matches = typed ? catalogRows(kind).filter((c) => c.name.toLowerCase().includes(typed.toLowerCase())).slice(0, 4) : [];
 
   const finish = (opts: { grinder?: string; catalog?: string; copyFrom?: (typeof methods)[number] } = {}) => {
     const cat = opts.catalog ?? catalogName;
@@ -107,8 +110,7 @@ export function AskVersion() {
   const question = (
     {
       kind: 'What are you adding?',
-      which: kind === 'grinder' ? 'Which grinder?' : kind === 'brewer' ? 'Which brewer?' : 'Which one?',
-      name: 'What’s it called?',
+      name: kind === 'grinder' ? 'Which grinder is it?' : kind === 'brewer' ? 'Which brewer is it?' : 'What’s it called?',
       scale: 'How does it count its settings?',
       range: 'What are its finest and coarsest settings?',
       type: `What kind of brewer is the ${name.trim() || 'new one'}?`,
@@ -149,93 +151,85 @@ export function AskVersion() {
 
         {q === 'kind' ? (
           <Card style={{ paddingVertical: space[1] }}>
-            <Row first icon="gear" title="A grinder" detail="Its range comes with it, if it’s a common one." onPress={() => (setKind('grinder'), setCatalogName(undefined), go('which'))} />
-            <Row icon="pourover" tone="green" title="A brewer" detail="It comes with a starter recipe." onPress={() => (setKind('brewer'), setCatalogName(undefined), go('which'))} />
-            <Row icon="brew" title="A kettle or scale" detail="Just for the record." onPress={() => (setKind('other'), setCatalogName(undefined), go('which'))} />
-          </Card>
-        ) : null}
-
-        {q === 'which' ? (
-          <Card style={{ paddingVertical: space[1] }}>
-            {(kind === 'grinder'
-              ? grinderCatalog.map((g) => ({ name: g.name, detail: `${g.min}–${g.max}${g.scale === 'stepless' ? ', stepless' : ` ${g.scale}`}`, icon: 'gear' as const, tone: 'soft' as const }))
-              : kind === 'brewer'
-                ? brewerCatalog.map((b) => ({
-                    name: b.name,
-                    detail: `${typeLabel[b.type]} · ${b.dose}${nb}g to ${b.water}${nb}g`,
-                    icon: b.icon,
-                    tone: b.type === 'pour-over' ? ('green' as const) : b.type === 'moka' ? ('orange' as const) : b.type === 'espresso' ? ('ink' as const) : ('blue' as const),
-                  }))
-                : otherCatalog.map((o) => ({ name: o.name, detail: o.kind, icon: o.icon, tone: 'soft' as const }))
-            ).map((c, i) => (
-              <Row
-                key={c.name}
-                first={i === 0}
-                icon={c.icon}
-                tone={c.tone}
-                title={c.name}
-                detail={c.detail}
-                done={owned(c.name)}
-                onPress={() => {
-                  setCatalogName(c.name);
-                  if (kind === 'brewer') go('grinder');
-                  else finish({ catalog: c.name });
-                }}
-              />
-            ))}
-            <Row icon="plus" title="Something else" detail="You’ll name it next." onPress={() => (setCatalogName(undefined), go('name'))} />
+            <Row first icon="gear" title="A grinder" detail="Its range comes with it, if it’s a common one." onPress={() => (setKind('grinder'), setCatalogName(undefined), go('name'))} />
+            <Row icon="pourover" tone="green" title="A brewer" detail="It comes with a starter recipe." onPress={() => (setKind('brewer'), setCatalogName(undefined), go('name'))} />
+            <Row icon="brew" title="A kettle or scale" detail="Just for the record." onPress={() => (setKind('other'), setCatalogName(undefined), go('name'))} />
           </Card>
         ) : null}
 
         {q === 'name' ? (
-          <View style={{ gap: space[4] }}>
+          <View style={{ gap: space[3] }}>
             <TextField
               label="Name"
               value={name}
               onChangeText={setName}
-              placeholder={kind === 'grinder' ? 'e.g. Mazzer Philos' : kind === 'brewer' ? 'e.g. Koar' : 'e.g. Melodrip'}
+              placeholder={kind === 'grinder' ? 'e.g. Comandante or Mazzer Philos' : kind === 'brewer' ? 'e.g. V60 or Koar' : 'e.g. Stagg or Melodrip'}
               autoCapitalize="words"
+              autoCorrect={false}
               autoFocus
               returnKeyType="next"
-              error={tried && !name.trim() ? 'Add a name to go on.' : undefined}
-              hint={kind === 'grinder' ? 'That’s all it needs. The next two are optional.' : undefined}
-              onSubmitEditing={() => next()}
+              error={tried && !typed ? 'Type a name to go on.' : undefined}
+              hint={typed ? undefined : 'Common models show as you type.'}
+              onSubmitEditing={() => create()}
             />
-            <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
-              <Button icon="arrow" onPress={() => next()}>
-                {kind === 'other' ? 'Add it' : 'Next'}
-              </Button>
-              {kind === 'grinder' ? (
-                <Button variant="plain" onPress={() => (name.trim() ? finish() : setTried(true))}>
-                  Skip, add it stepless
-                </Button>
-              ) : null}
-            </View>
+            {typed ? (
+              <Card role="list" aria-label="Suggestions" style={{ paddingVertical: space[1] }}>
+                <Row
+                  first
+                  icon="plus"
+                  title={`Create “${typed}”`}
+                  detail={kind === 'grinder' ? 'You set how it counts next.' : kind === 'brewer' ? 'You pick its kind next.' : 'Added as it is.'}
+                  picked
+                  onPress={() => create()}
+                />
+                {matches.map((c) => (
+                  <Row
+                    key={c.name}
+                    icon={c.icon}
+                    tone={c.tone}
+                    title={c.name}
+                    detail={c.detail}
+                    done={owned(c.name)}
+                    onPress={() => {
+                      setName(c.name);
+                      setCatalogName(c.name);
+                      if (kind === 'brewer') go('grinder');
+                      else finish({ catalog: c.name });
+                    }}
+                  />
+                ))}
+              </Card>
+            ) : null}
           </View>
         ) : null}
 
         {q === 'scale' ? (
-          <Card style={{ paddingVertical: space[1] }}>
-            {(['clicks', 'dial', 'rotations', 'stepless'] as Scale[]).map((s, i) => (
-              <Row
-                key={s}
-                first={i === 0}
-                icon="gear"
-                title={scaleLabel[s]}
-                detail={
-                  s === 'clicks'
-                    ? 'Counted from closed, like a Comandante.'
-                    : s === 'dial'
-                      ? 'Numbers printed on a dial.'
-                      : s === 'rotations'
-                        ? 'Turns plus a number, like 1.5.'
-                        : 'No steps: any point on the dial.'
-                }
-                picked={scale === s}
-                onPress={() => (setScale(s), go('range'))}
-              />
-            ))}
-          </Card>
+          <View style={{ gap: space[3] }}>
+            <Card style={{ paddingVertical: space[1] }}>
+              {(['clicks', 'dial', 'rotations', 'stepless'] as Scale[]).map((s, i) => (
+                <Row
+                  key={s}
+                  first={i === 0}
+                  icon="gear"
+                  title={scaleLabel[s]}
+                  detail={
+                    s === 'clicks'
+                      ? 'Counted from closed, like a Comandante.'
+                      : s === 'dial'
+                        ? 'Numbers printed on a dial.'
+                        : s === 'rotations'
+                          ? 'Turns plus a number, like 1.5.'
+                          : 'No steps: any point on the dial.'
+                  }
+                  picked={scale === s}
+                  onPress={() => (setScale(s), go('range'))}
+                />
+              ))}
+            </Card>
+            <Button variant="plain" onPress={() => finish()} style={{ alignSelf: 'flex-start' }}>
+              Skip, add it stepless
+            </Button>
+          </View>
         ) : null}
 
         {q === 'range' ? (
@@ -335,12 +329,26 @@ export function AskVersion() {
     </Sheet>
   );
 
-  function next() {
-    if (!name.trim()) return setTried(true);
+  function create() {
+    if (!typed) return setTried(true);
+    setCatalogName(undefined);
     if (kind === 'grinder') go('scale');
     else if (kind === 'brewer') go('type');
     else finish();
   }
+}
+
+function catalogRows(kind: Kind | undefined) {
+  return kind === 'grinder'
+    ? grinderCatalog.map((g) => ({ name: g.name, detail: `${g.min}–${g.max}${g.scale === 'stepless' ? ', stepless' : ` ${g.scale}`}`, icon: 'gear' as const, tone: 'soft' as const }))
+    : kind === 'brewer'
+      ? brewerCatalog.map((b) => ({
+          name: b.name,
+          detail: `${typeLabel[b.type]} · ${b.dose}${nb}g to ${b.water}${nb}g`,
+          icon: b.icon,
+          tone: b.type === 'pour-over' ? ('green' as const) : b.type === 'moka' ? ('orange' as const) : b.type === 'espresso' ? ('ink' as const) : ('blue' as const),
+        }))
+      : otherCatalog.map((o) => ({ name: o.name, detail: o.kind, icon: o.icon, tone: 'soft' as const }));
 }
 
 /** One question. It slides in from the side it came from, solid the whole way, so nothing flashes. */

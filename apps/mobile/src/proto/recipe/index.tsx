@@ -1,4 +1,4 @@
-// PROTO:recipe — editing one named recipe of a brewer, three ways. `?recipe=` picks it; without one it's a new
+// PROTO:recipe — editing one named recipe of a brewer, as a step list (Ricardo's pick). `?recipe=` picks it; without one it's a new
 // recipe starting from the standard. Saving updates the brewer page, and the timer when it's the standard. Delete with src/proto.
 'use no memo'; // Reads gear and recipes straight from the in-memory store; a prototype, so no compiler memo.
 import { Button, Chip, EdgeFade, SheetHeader, Surface, Text, TextField, layout, space, useSheetHeader } from '@dialed/native-ui';
@@ -12,13 +12,8 @@ import { kit } from '@/data/gear';
 import { blankRecipe, isStandard, makeStandard, recipeById, removeRecipe, type NamedRecipe } from '@/data/recipes';
 import { methodById, type Method } from '@/data/sample';
 
-import { Picker, useVariant } from '../picker';
-import { Record } from './record';
 import { draftOf, save, type Draft } from './shared';
 import { StepList } from './step-list';
-import { Steppers } from './steppers';
-
-const names = ['Steppers', 'Step list', 'Record'] as const;
 
 export type VersionProps = { m: Method; d: Draft; setD: Dispatch<SetStateAction<Draft>> };
 
@@ -47,14 +42,11 @@ export default function RecipeProto() {
 function Editor({ m, r, isNew }: { m: Method; r: NamedRecipe; isNew: boolean }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const v = useVariant('recipe');
   const [d, setD] = useState(() => draftOf(m, r));
   const [standard, setStandard] = useState(() => !isNew && isStandard(r));
   const [tried, setTried] = useState(false);
   const { scrollY, top, contentTop, scrollProps } = useSheetHeader();
   const [footerH, setFooterH] = useState(60 + space[2] + Math.max(insets.bottom, space[3]));
-  // The picker sits just above the Save button.
-  const pickerBottom = footerH + space[1];
   const close = () => (router.canGoBack() ? router.back() : router.replace('/gear'));
   const wasStandard = !isNew && isStandard(r);
 
@@ -74,7 +66,7 @@ function Editor({ m, r, isNew }: { m: Method; r: NamedRecipe; isNew: boolean }) 
         contentContainerStyle={{
           paddingTop: contentTop + space[2],
           paddingHorizontal: layout.gutter,
-          paddingBottom: footerH + 28 + space[2] + layout.section,
+          paddingBottom: footerH + layout.section,
           gap: layout.section,
         }}>
         <View style={{ gap: space[3] }}>
@@ -98,7 +90,7 @@ function Editor({ m, r, isNew }: { m: Method; r: NamedRecipe; isNew: boolean }) 
             {wasStandard ? <Text variant="meta">One tap on {m.name} starts it.</Text> : null}
           </View>
         </View>
-        {v === 0 ? <Steppers {...props} /> : v === 1 ? <StepList {...props} /> : <Record {...props} />}
+        <StepList {...props} />
         {!isNew && !wasStandard ? (
           <Button
             variant="plain"
@@ -129,7 +121,6 @@ function Editor({ m, r, isNew }: { m: Method; r: NamedRecipe; isNew: boolean }) 
           {isNew ? 'Add recipe' : 'Save recipe'}
         </Button>
       </View>
-      <Picker id="recipe" names={names} bottom={pickerBottom} />
     </Surface>
   );
 }
