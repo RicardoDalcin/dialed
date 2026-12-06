@@ -174,8 +174,11 @@ export function usePageHeader() {
 }
 
 export type PageHeaderProps = {
-  /** The page's name. The page shows it large at the top of its content; the bar shows it small once that's gone. */
-  title: string;
+  /**
+   * The page's name. The page shows it large at the top of its content; the bar shows it small once that's gone.
+   * Leave it out for a page whose top is a picture, like a bag's: the bar then only blurs.
+   */
+  title?: string;
   /** From `usePageHeader()`. */
   scrollY: SharedValue<number>;
   /** From `usePageHeader()`. */
@@ -194,6 +197,8 @@ export type PageHeaderProps = {
    * the content. They scroll up with it and stop in the bar, so they never leave the screen. 0 keeps them in the bar.
    */
   actionsAt?: number;
+  /** How far the page scrolls before the blur starts to fade in: past a picture at the top, for one. Defaults to 0. */
+  blurAt?: number;
 };
 
 /**
@@ -201,7 +206,7 @@ export type PageHeaderProps = {
  * over the large title in the content. As the content scrolls under it, the same progressive blur and wash as
  * `SheetHeader` fade in, and once the large title has gone under, a small centered title fades in.
  */
-export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions, leading, actionsAt = BESIDE_TITLE }: PageHeaderProps) {
+export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions, leading, actionsAt = BESIDE_TITLE, blurAt = 0 }: PageHeaderProps) {
   const height = top + BAR + FADE;
   const small = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [titleAt, titleAt + 20], [0, 1], Extrapolation.CLAMP),
@@ -213,12 +218,14 @@ export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions,
   }));
   return (
     <View style={[styles.root, { height }]}>
-      <HeaderBackdrop height={height} scrollY={scrollY} />
-      <Animated.View {...decorative} style={[styles.smallTitle, { top }, small]}>
-        <Text variant="label" numberOfLines={1} style={styles.title}>
-          {title}
-        </Text>
-      </Animated.View>
+      <HeaderBackdrop height={height} scrollY={scrollY} from={blurAt} />
+      {title ? (
+        <Animated.View {...decorative} style={[styles.smallTitle, { top }, small]}>
+          <Text variant="label" numberOfLines={1} style={styles.title}>
+            {title}
+          </Text>
+        </Animated.View>
+      ) : null}
       <View style={[styles.bar, { top, justifyContent: 'space-between' }]}>
         <View style={styles.side}>{leading}</View>
         <Animated.View style={[styles.side, sticky]}>{actions}</Animated.View>
@@ -231,14 +238,14 @@ export function PageHeader({ title, scrollY, top, titleAt = TITLE_GONE, actions,
  * The blur and wash behind a header, faded in as content scrolls under it: a blur that thins out downwards,
  * and a wash of the surface's own color. Never takes a touch.
  */
-function HeaderBackdrop({ height, scrollY }: { height: number; scrollY: SharedValue<number> }) {
+function HeaderBackdrop({ height, scrollY, from = 0 }: { height: number; scrollY: SharedValue<number>; from?: number }) {
   const bg = tones[useTone()].bg;
   const reduceTransparency = useReduceTransparency();
   const blur = Platform.OS === 'ios' && !reduceTransparency;
 
   // Crossfades static layers; the blur's own intensity never animates.
   const backdrop = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.get(), [0, REVEAL], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(scrollY.get(), [from, from + REVEAL], [0, 1], Extrapolation.CLAMP),
   }));
 
   // Thin where there's blur, so colored content keeps its color instead of
