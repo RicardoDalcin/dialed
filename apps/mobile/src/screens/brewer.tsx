@@ -1,14 +1,14 @@
 // A brewer's own page: start it, its named recipes (one is the standard), copying recipes from brewers of the same
 // type, and the grinder it's ground on.
 'use no memo'; // Reads gear and recipes straight from the in-memory stores, which re-render it through their version hooks.
-import { Button, Card, Chip, HeroButton, Icon, IconButton, PressableScale, Surface, Tag, Text, color, formatClock, layout, radii, space, tones } from '@dialed/native-ui';
+import { Button, Card, Chip, HeroButton, Icon, IconButton, PageHeader, PressableScale, Surface, Tag, Text, color, formatClock, layout, radii, space, tones, usePageHeader } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { grams } from '@/data/format';
 import { ActionMenu } from '@/components/action-menu';
-import { TOP_BAR, TopBar } from '@/components/top-bar';
 import { grinderOf, kit, noteRemoved, removeBrewer, typeOf, useGearVersion } from '@/data/gear';
 import { entries, score } from '@/data/journal';
 import { copyable, copyRecipe, isStandard, recipesOf, useRecipesVersion, type NamedRecipe } from '@/data/recipes';
@@ -23,6 +23,7 @@ export default function BrewerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   useGearVersion();
   useRecipesVersion();
   const m = methodById(id ?? '');
@@ -30,8 +31,9 @@ export default function BrewerScreen() {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
-        <View style={{ height: TOP_BAR }} />
+      <Animated.ScrollView
+        {...scrollProps}
+        contentContainerStyle={{ paddingTop: contentTop, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
         {m ? (
           <Body m={m} />
         ) : (
@@ -44,10 +46,15 @@ export default function BrewerScreen() {
             </Button>
           </View>
         )}
-      </ScrollView>
-      <TopBar>
-        <IconButton icon="back" label="Back" onPress={back} glass />
-        {m ? (
+      </Animated.ScrollView>
+      <PageHeader
+        title={m ? (kit[m.id]?.brewer ?? m.name) : 'Brewer'}
+        scrollY={scrollY}
+        top={top}
+        titleAt={80}
+        actionsAt={0}
+        leading={<IconButton icon="back" label="Back" onPress={back} glass />}
+        actions={m ? (
           <ActionMenu
             label={`More for ${kit[m.id]?.brewer ?? m.name}`}
             actions={[
@@ -64,7 +71,7 @@ export default function BrewerScreen() {
             ]}
           />
         ) : null}
-      </TopBar>
+      />
     </Surface>
   );
 }

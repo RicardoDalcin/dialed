@@ -1,15 +1,15 @@
 // A grinder's own page. Its whole range is a ruler, with a lane for each brewer ground on it. Every lane shows at
 // first, with every bag below; tap a lane to narrow to it, and again to clear.
 'use no memo'; // Reads gear straight from the in-memory store; useGearVersion re-renders it, so no compiler memo.
-import { Button, Card, HeroButton, Icon, IconButton, PressableScale, Surface, Text, color, layout, radii, space, tones } from '@dialed/native-ui';
+import { Button, Card, HeroButton, Icon, IconButton, PageHeader, PressableScale, Surface, Text, color, layout, radii, space, tones, usePageHeader } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { recipe } from '@/data/format';
 import { ActionMenu } from '@/components/action-menu';
-import { TOP_BAR, TopBar } from '@/components/top-bar';
 import { brewersOn, grinders, noteRemoved, removeGrinder, useGearVersion, type Grinder } from '@/data/gear';
 import { brews, byBag, byMethod, span, summarize, usesOf, type Use } from '@/data/grind-uses';
 import { score } from '@/data/journal';
@@ -19,15 +19,16 @@ export default function GrinderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   useGearVersion();
   const g = grinders.find((x) => x.id === id);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/gear'));
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
-        <View style={{ height: TOP_BAR }} />
+      <Animated.ScrollView
+        {...scrollProps}
+        contentContainerStyle={{ paddingTop: contentTop, paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + layout.section, gap: layout.section }}>
         {g ? (
           <Body g={g} />
         ) : (
@@ -40,11 +41,16 @@ export default function GrinderScreen() {
             </Button>
           </View>
         )}
-      </ScrollView>
-      <TopBar>
-        <IconButton icon="back" label="Back" onPress={back} glass />
-        {g ? <Menu g={g} /> : null}
-      </TopBar>
+      </Animated.ScrollView>
+      <PageHeader
+        title={g?.name ?? 'Grinder'}
+        scrollY={scrollY}
+        top={top}
+        titleAt={80}
+        actionsAt={0}
+        leading={<IconButton icon="back" label="Back" onPress={back} glass />}
+        actions={g ? <Menu g={g} /> : null}
+      />
     </Surface>
   );
 }
