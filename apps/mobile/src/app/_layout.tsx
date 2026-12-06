@@ -10,6 +10,9 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 
 SplashScreen.preventAutoHideAsync();
 
+// A deep link straight to a sheet still opens it over the tabs.
+export const unstable_settings = { anchor: '(tabs)' };
+
 // Light only until dark mode is designed (packages/native-ui/DESIGN.md, rule 5).
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: color.bg } };
 
@@ -39,6 +42,8 @@ export default function RootLayout() {
         {/* Adding a bag is a sheet over whatever opened it. */}
         <Stack.Screen name="bag/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="entry/[id]" />
+        {/* Try-out sheet for the blurred sheet header. */}
+        <Stack.Screen name="sheet-header" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>
   );
