@@ -196,3 +196,29 @@ Opened from any row in the Log (`apps/mobile/src/screens/entry.tsx`).
   app's advice for next time. Not picked.
 - **Rejected: Hero.** The method's checker as a hero with the time and stars on a solid
   block, then a chart of this brew among the others of the same bag. Not picked.
+
+## Brew loop — decided from the in-app prototype (2026-12-06)
+
+Before the brew, after saving, and dial-in help, picked together since they form one loop
+(`apps/mobile/src/screens/timer.tsx`, `taste.tsx`, `components/saved-toast.tsx`,
+`data/brew.ts`).
+
+- **Before the brew — picked: On the timer.** The timer's ready state shows the bag and
+  the recipe as two rows above Start timer, each opening a sheet: which bag, and start from
+  Planned, Your usual, Best brew or Last brew on that bag. Starting cross-fades the rows
+  into "Up next" in the same space, so the dial never moves.
+  - **Rejected: Sheet first.** A page of bag and recipe chips before the timer. Not picked.
+  - **Rejected: Assume.** No question; the pill names the assumed bag and opens the sheet.
+    Not picked.
+- **After saving — picked: Toast.** Save brew goes back to Home, where a toast says it's
+  in the Journal with the grams left, and offers Undo (or Pick bag for a brew without
+  one). It comes in just after the taste screen has closed. Later saves the brew unrated.
+  - **Rejected: Receipt.** A page with the grams counting down and the brew's facts.
+    Not picked.
+  - **Rejected: In place.** Stay on the taste screen with the composer turned into a
+    saved bar. Not picked.
+- **Dial-in help — picked: One change.** One move for the next brew ("Grind 22 → 20")
+  with Use next time, which the next timer starts from as Planned. A brew that was right
+  and rated 4 or more offers Make it your usual.
+  - **Rejected: Compare.** This brew beside the last one on the bag. Not picked.
+  - **Rejected: On the chart.** The bag's grind chart with a target to aim for. Not picked.
