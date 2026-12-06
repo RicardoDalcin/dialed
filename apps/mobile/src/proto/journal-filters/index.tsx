@@ -1,9 +1,10 @@
 // PROTO:journal-filters — the Journal tab while three ways to filter by method, bag and rating
 // (the PRD's three filters) are compared. Delete with src/proto. Also the way into Insights.
-import { Button, Surface, Text, color, dockClearance, layout } from '@dialed/native-ui';
+import { Button, PageHeader, Surface, Text, color, dockClearance, layout, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { SectionList, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dayKey, dayLabel, type Entry } from '@/data/journal';
@@ -14,9 +15,13 @@ import { RowsFilters, SearchFilters, SheetFilters } from './versions';
 
 const names = ['Rows', 'Sheet', 'Search'] as const;
 
+// A SectionList that takes a Reanimated scroll handler, for the header's blur and small title.
+const List = Animated.createAnimatedComponent(SectionList<Entry, { title: string; key: string; data: Entry[] }>);
+
 export default function JournalFiltersProto() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   const v = useVariant('journal-filters');
   const [filters, setFilters] = useState<Filters>(noFilters);
   const [query, setQuery] = useState('');
@@ -33,13 +38,14 @@ export default function JournalFiltersProto() {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <SectionList
+      <List
+        {...scrollProps}
         sections={sections}
         keyExtractor={(e) => e.id}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingTop: insets.top + 56,
+          paddingTop: contentTop,
           paddingBottom: insets.bottom + dockClearance + layout.section,
           paddingHorizontal: layout.gutter,
         }}
@@ -87,7 +93,9 @@ export default function JournalFiltersProto() {
           </View>
         }
       />
-      <Picker id="journal-filters" names={names} top={insets.top + 8} />
+      <PageHeader title="Journal" scrollY={scrollY} top={top} />
+      {/* Above the dock, clear of the header. */}
+      <Picker id="journal-filters" names={names} bottom={insets.bottom + dockClearance + 8} />
     </Surface>
   );
 }

@@ -6,16 +6,19 @@ import {
   HeroButton,
   IconButton,
   MethodTile,
+  PageHeader,
   Surface,
   Text,
   Texture,
   dockClearance,
   formatClock,
   layout,
+  usePageHeader,
 } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Animated, Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -31,6 +34,8 @@ import {
 } from '@/data/format';
 import { brewLength, methods, unlinkedBrew, useOpenBags, type Bag, type Method } from '@/data/sample';
 
+import { SavedToast } from '@/components/saved-toast';
+
 const byId = (id: Method['id']) => methods.find((m) => m.id === id)!;
 
 export default function HomeScreen() {
@@ -38,33 +43,25 @@ export default function HomeScreen() {
   const router = useRouter();
   const sortedBags = sortBags(useOpenBags());
   const featured = sortedBags[0];
-  const [scrollY] = useState(() => new Animated.Value(0));
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   // Pulling down past the top (iOS bounce) moves the content but not the texture:
   // it shifts up by exactly the overscroll. Scrolling down, it scrolls away as usual.
-  const pin = scrollY.interpolate({ inputRange: [-1, 0], outputRange: [-1, 0], extrapolateLeft: 'extend', extrapolateRight: 'clamp' });
+  const pin = useAnimatedStyle(() => ({ transform: [{ translateY: Math.min(0, scrollY.get()) }] }));
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <Animated.ScrollView
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: Platform.OS !== 'web',
-        })}
-        scrollEventThrottle={16}
+        {...scrollProps}
         contentContainerStyle={{
-          paddingTop: insets.top,
+          paddingTop: contentTop,
           paddingBottom: insets.bottom + dockClearance + layout.section,
           paddingHorizontal: layout.gutter,
         }}>
         {/* Tonal checker behind the top of the screen, fading into the cream. */}
         <Animated.View
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 480, transform: [{ translateY: pin }] }}>
+          style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 480 }, pin]}>
           <Texture id="c-home-bg" fade />
         </Animated.View>
-
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton icon="person" label="Profile and settings" onPress={() => router.push('/settings')} />
-          <IconButton icon="scan" label="Scan a bag" onPress={() => router.push({ pathname: '/bag/new', params: { scan: '1' } })} />
-        </View>
 
         <Text variant="meta" style={{ marginTop: 18 }}>
           {greeting()}
@@ -121,6 +118,17 @@ export default function HomeScreen() {
           </ScrollView>
         </Section>
       </Animated.ScrollView>
+      {/* The lead is Home's big title: the small one shows once it has gone under the bar. */}
+      <PageHeader
+        title="Home"
+        scrollY={scrollY}
+        top={top}
+        titleAt={180}
+        actionsAt={0}
+        leading={<IconButton icon="person" label="Profile and settings" onPress={() => router.push('/settings')} glass />}
+        actions={<IconButton icon="scan" label="Scan a bag" onPress={() => router.push({ pathname: '/bag/new', params: { scan: '1' } })} glass />}
+      />
+      <SavedToast />
     </Surface>
   );
 }

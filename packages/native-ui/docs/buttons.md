@@ -98,6 +98,10 @@ A round button with only an icon: back, close, pause, the Brew button.
   Brew button and the timer's Pause.
 - `floating` adds `elevation.floating`. Only for buttons that sit over
   scrolling content: the Brew button, a form sheet's pinned close button.
+- `glass` draws it in Liquid Glass on iOS 26, tinted with its own fill: for a
+  page's top-bar buttons (back, close, share, "…"), pinned over the content so
+  it scrolls under them. Android, web, older iOS and Reduce Transparency keep
+  the solid button.
 
 <!-- demo: icon-buttons -->
 

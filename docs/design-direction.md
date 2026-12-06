@@ -196,3 +196,112 @@ Opened from any row in the Log (`apps/mobile/src/screens/entry.tsx`).
   app's advice for next time. Not picked.
 - **Rejected: Hero.** The method's checker as a hero with the time and stars on a solid
   block, then a chart of this brew among the others of the same bag. Not picked.
+
+## Brew loop — decided from the in-app prototype (2026-12-06)
+
+Before the brew, after saving, and dial-in help, picked together since they form one loop
+(`apps/mobile/src/screens/timer.tsx`, `taste.tsx`, `components/saved-toast.tsx`,
+`data/brew.ts`).
+
+- **Before the brew — picked: On the timer.** The timer's ready state shows the bag and
+  the recipe as two rows above Start timer, each opening a sheet: which bag, and start from
+  Planned, Your usual, Best brew or Last brew on that bag. Starting cross-fades the rows
+  into "Up next" in the same space, so the dial never moves.
+  - **Rejected: Sheet first.** A page of bag and recipe chips before the timer. Not picked.
+  - **Rejected: Assume.** No question; the pill names the assumed bag and opens the sheet.
+    Not picked.
+- **After saving — picked: Toast.** Save brew goes back to Home, where a toast says it's
+  in the Journal with the grams left, and offers Undo (or Pick bag for a brew without
+  one). It comes in just after the taste screen has closed. Later saves the brew unrated.
+  - **Rejected: Receipt.** A page with the grams counting down and the brew's facts.
+    Not picked.
+  - **Rejected: In place.** Stay on the taste screen with the composer turned into a
+    saved bar. Not picked.
+- **Dial-in help — picked: One change.** One move for the next brew ("Grind 22 → 20")
+  with Use next time, which the next timer starts from as Planned. A brew that was right
+  and rated 4 or more offers Make it your usual.
+  - **Rejected: Compare.** This brew beside the last one on the bag. Not picked.
+  - **Rejected: On the chart.** The bag's grind chart with a target to aim for. Not picked.
+
+## Bag page: editing and finishing — decided from the in-app prototype (2026-12-06)
+
+The bag page (`apps/mobile/src/screens/bag.tsx`) ran two pickers at once, so any edit
+version could be tried with any finish version.
+
+- **Editing — picked: Sheet.** An edit button next to Share opens New bag's form as a
+  sheet, filled in with the bag, with Left (grams) and Kept in (Shelf or Freezer) added,
+  and Save changes (`screens/edit-bag.tsx`).
+  - **Rejected: In place.** A "This bag" list at the end of the page; tap a fact to change
+    just that one in a small sheet. Not picked.
+  - **Rejected: Menu.** A "…" button with Edit details, Freezer, Share, Finish bag and
+    Remove bag. Not picked.
+- **Frozen.** A whole bag in the freezer stops its days off roast and shows "Frozen" on
+  its card and page, with Take it out. Set from the edit sheet.
+- **Finishing — picked: Nudge, animated.** Under one brew left the page leads with
+  "Finished it?"; any other bag has a quiet "Finished it early?" at the end. Yes moves it
+  to Finished with a success haptic, and the card turns into "is in Finished" with Undo
+  (`components/finish-nudge.tsx`). The card rises in, each step's words fade in as the
+  card resizes, and the cards under it move with it instead of jumping.
+  - **Rejected: Wrap-up.** A closing page asking "Would you buy it again?" and a note.
+    Not picked.
+  - **Rejected: Gauge.** A "What's left" card you set by hand; reaching Empty offers
+    Finish. Not picked.
+
+## Finished bags and the same-coffee link — decided from the in-app prototype (2026-12-06)
+
+- **Finished bag — picked: Faded page.** A row under Finished on Beans opens the bag's
+  own page (`screens/past-bag.tsx`): quiet, read-only, on the tonal checker, with how it
+  went, your note, its best brew, other bags of the same coffee, and Add it again, which
+  opens New bag filled in from it.
+  - **Rejected: Keep the row.** The row opening in place, with the best brew and Add it
+    again. Not picked.
+  - **Rejected: Compare.** Finished bags grouped by roaster, side by side with what's open
+    from them. Not picked.
+- **Same-coffee link — picked: On save.** New bag asks once, on Add to shelf, when the
+  roaster and name match a bag you've had: "Had this one before?" with Same coffee, link
+  them or It's a different one. A linked bag's page shows the earlier bags and the grind
+  that worked (`components/same-coffee-history.tsx`, `data/same-coffee.ts`).
+  - **Rejected: Card.** A "You've had this before" card in the form as you type. Not picked.
+  - **Rejected: Quiet.** Linking on its own, with one line and Unlink. Not picked.
+
+## Gear pages, recipes and adding gear — decided from the in-app prototype (2026-12-06)
+
+- **Every item has its own page.** On Gear, a grinder opens `screens/grinder.tsx`, a brewer
+  `screens/brewer.tsx`, and a kettle or scale `screens/item.tsx`. Add gear is a + button
+  beside the title, as on Beans.
+- **Edit and Remove sit in a "…" menu at the top of each page**: the system menu on iOS (Liquid Glass on iOS 26, `components/action-menu.ios.tsx`), a matching dropdown elsewhere (`components/action-menu.tsx`),
+  so they're hard to hit by accident. Edit opens `screens/edit-gear.tsx`. Removing goes
+  back to Gear with an Undo toast (`components/removed-toast.tsx`). A grinder that brewers
+  are ground on can't be removed until they move.
+- **Grinder page — picked: Ruler, with nothing selected.** The grinder's range as a ruler,
+  one lane per brewer ground on it: your usual as a ring, the best cup as an orange dot,
+  the range tried as a band. Every lane shows at first, with every bag below; tapping a
+  lane narrows to it, and tapping it again or Show all clears it.
+  - **Rejected: By bag.** Settings grouped by bag. Not picked.
+  - **Rejected: By method.** A card per brewer with Make it the usual. Not picked.
+- **Named recipes.** A brewer has several named recipes (4:6 method, One cup); one is
+  the standard that one tap on it starts. Recipes copy from brewers of the same type
+  (V60 to V60 Neo), as copies (`data/recipes.ts`).
+- **Recipe editor — picked: Step list.** Dose, water and grind, then the steps as rows
+  you open, time, reorder or drop (`screens/recipe.tsx`, `screens/recipe-steps.tsx`).
+  Every number takes typed values beside its − and + buttons. The water is set on its
+  own: changing it scales the pours, pours that go past it raise it with a line saying
+  so, and pours that fall short show a warning with two fixes (stretch the last pour, or
+  lower the water).
+  - **Rejected: Steppers.** Numbers only, with the steps derived. Not picked.
+  - **Rejected: Record.** Brew once with a timer and save the taps. Not picked.
+- **Add gear — picked: Ask.** One question at a time with a progress bar, back and
+  close pinned at the top, each step sliding in from the side it came from
+  (`screens/add-gear.tsx`, `data/gear-catalog.ts`). The name is a combo box: matches
+  from the catalog appear as you type, under Create, which is the default. A brewer of
+  a type you own can bring that one's recipes along.
+  - **Rejected: Catalog.** A searchable list of common models. Not picked.
+  - **Rejected: Form.** One page with chips that fill it in. Not picked.
+
+## Tab page headers (2026-12-06)
+
+- **Journal, Beans and Gear use a large-title header** (`PageHeader` in native-ui). The
+  page's action (+) floats at the top right in Liquid Glass; scrolling brings in the
+  progressive blur from the sheets and a small centered title once the big one is
+  gone. It replaces the plain top edge, at Ricardo's ask after trying the glass
+  buttons and sheet blur on device.

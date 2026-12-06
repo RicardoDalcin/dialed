@@ -6,6 +6,7 @@ import {
   HeroButton,
   Icon,
   IconButton,
+  PageHeader,
   PressableScale,
   Surface,
   Tag,
@@ -17,10 +18,12 @@ import {
   radii,
   space,
   tones,
+  usePageHeader,
 } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { grams, recipe } from '@/data/format';
@@ -52,6 +55,7 @@ export default function EntryScreen() {
 
 function Brew({ entry: e, onBack }: { entry: Entry; onBack: () => void }) {
   const insets = useSafeAreaInsets();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   const router = useRouter();
   const [bag, setBag] = useState<Bag | undefined>(e.bag);
   const m = e.method;
@@ -63,16 +67,14 @@ function Brew({ entry: e, onBack }: { entry: Entry; onBack: () => void }) {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
+      <Animated.ScrollView
+        {...scrollProps}
         contentContainerStyle={{
-          paddingTop: insets.top,
+          paddingTop: contentTop,
           paddingHorizontal: layout.gutter,
           paddingBottom: insets.bottom + layout.section,
           gap: layout.section,
         }}>
-        <View style={{ height: 56, flexDirection: 'row', alignItems: 'center' }}>
-          <IconButton icon="back" label="Back" onPress={onBack} />
-        </View>
 
         <View style={{ gap: space[1.5] }}>
           <Text variant="meta" tabular>
@@ -173,7 +175,15 @@ function Brew({ entry: e, onBack }: { entry: Entry; onBack: () => void }) {
         )}
 
         <HeroButton title="Brew this again" detail={`${recipe(m)} · grind ${e.grind}`} icon="play" onPress={again} />
-      </ScrollView>
+      </Animated.ScrollView>
+      <PageHeader
+        title="Brew"
+        scrollY={scrollY}
+        top={top}
+        titleAt={80}
+        actionsAt={0}
+        leading={<IconButton icon="back" label="Back" onPress={onBack} glass />}
+      />
     </Surface>
   );
 }

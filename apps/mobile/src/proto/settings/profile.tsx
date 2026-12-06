@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TopBar, useAccount, useExport } from './parts';
 import {
-  ratioExample,
   usualWords,
   restNames,
   restWords,

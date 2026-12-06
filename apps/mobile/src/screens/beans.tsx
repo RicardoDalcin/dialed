@@ -1,14 +1,14 @@
-import { IconButton, PressableScale, Surface, Tag, Text, Texture, color, dockClearance, layout, radii, tones } from '@dialed/native-ui';
+import { Icon, IconButton, PageHeader, PressableScale, Surface, Tag, Text, Texture, color, dockClearance, layout, radii, tones, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { shortDate, useFinishedBags, type FinishedBag } from '@/data/beans';
+import { score, shortDate, useFinishedBags, type FinishedBag } from '@/data/beans';
 import { bagState, bagStateLabel, bagStateTone, daysOffRoast, grams, sortBags } from '@/data/format';
 import { methodById, useOpenBags, type Bag } from '@/data/sample';
 
-const score = (r: number) => (Number.isInteger(r) ? String(r) : r.toFixed(1));
 const brewsLeft = (b: Bag) => Math.floor(b.left / (methodById(b.usual)?.dose ?? 15));
 const brewsLeftLabel = (b: Bag) => {
   const n = brewsLeft(b);
@@ -18,28 +18,33 @@ const brewsLeftLabel = (b: Bag) => {
 function Page({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
+      <Animated.ScrollView
+        {...scrollProps}
         contentContainerStyle={{
-          paddingTop: insets.top + 56,
+          paddingTop: contentTop,
           paddingBottom: insets.bottom + dockClearance + layout.section,
           paddingHorizontal: layout.gutter,
           gap: layout.section,
         }}>
         <View style={{ gap: 4 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text variant="display" role="heading">
-              {title}
-            </Text>
-            <IconButton icon="plus" label="Add a bag" variant="primary" onPress={() => router.push('/bag/new')} />
-          </View>
+          <Text variant="display" role="heading">
+            {title}
+          </Text>
           <Text variant="bodyLarge" color="muted">
             {lead}
           </Text>
         </View>
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
+      <PageHeader
+        title={title}
+        scrollY={scrollY}
+        top={top}
+        actions={<IconButton icon="plus" label="Add a bag" variant="primary" onPress={() => router.push('/bag/new')} glass />}
+      />
     </Surface>
   );
 }
@@ -64,35 +69,34 @@ function Level({ bag }: { bag: Bag }) {
   );
 }
 
-const againWords = { yes: 'You’d buy it again.', maybe: 'Maybe again.', no: 'Not again.' } as const;
-
+/** A finished bag, opening its own page. */
 function FinishedRow({ bag: b }: { bag: FinishedBag }) {
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
   return (
-    <PressableScale role="button" aria-expanded={open} onPress={() => setOpen(!open)} style={{ paddingVertical: 12, gap: 8 }}>
+    <PressableScale
+      role="button"
+      aria-label={`${b.name}, open its page`}
+      onPress={() => router.push({ pathname: '/bag/past/[id]', params: { id: b.id } })}
+      style={{ paddingVertical: 12 }}>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
         <Surface tone={b.tone} style={{ width: 36, height: 36, borderRadius: radii.sm, overflow: 'hidden' }}>
           <Texture id={b.texture} />
         </Surface>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text variant="body" color="strong" numberOfLines={open ? undefined : 2}>
+          <Text variant="body" color="strong" numberOfLines={2}>
             {b.name}
           </Text>
           <Text variant="caption" tabular numberOfLines={2}>
             {b.roaster} · finished {shortDate(b.finished)}
           </Text>
         </View>
-        <Text variant="label" tabular color={b.average ? 'strong' : 'muted'}>
-          {b.average ? `★ ${score(b.average)}` : 'Not brewed'}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text variant="label" tabular color={b.average ? 'strong' : 'muted'}>
+            {b.average ? `★ ${score(b.average)}` : 'Not brewed'}
+          </Text>
+          <Icon name="chevron" size={20} color={color.inactive} />
+        </View>
       </View>
-      {open ? (
-        <Text variant="body" color="muted" style={{ marginLeft: 48 }}>
-          {b.origin}. Roasted {shortDate(b.roasted)}, {b.brews ? `${b.brews} brews` : 'never brewed'} before it ran out
-          {b.brews ? '' : ' or went stale'}.{b.again ? ` ${againWords[b.again]}` : ''}
-          {b.note ? ` “${b.note}”` : ''}
-        </Text>
-      ) : null}
     </PressableScale>
   );
 }
@@ -116,7 +120,7 @@ function FinishedList() {
 
 /**
  * The open bags, big, freshest-to-drink first, with how much is left; then the
- * finished ones. Chosen over a freshness track and a by-roaster view; see
+ * finished ones, each opening its own page. Chosen over a freshness track and a by-roaster view; see
  * docs/design-direction.md.
  */
 export default function BeansScreen() {

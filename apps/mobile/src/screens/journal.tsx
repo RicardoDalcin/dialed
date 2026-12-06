@@ -2,6 +2,7 @@ import {
   Button,
   Chip,
   Icon,
+  PageHeader,
   PressableScale,
   Surface,
   Text,
@@ -11,14 +12,19 @@ import {
   layout,
   radii,
   tones,
+  usePageHeader,
 } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, SectionList, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dayKey, dayLabel, entries, score, time, type Entry } from '@/data/journal';
 import { methods as allMethods } from '@/data/sample';
+
+// A SectionList that takes a Reanimated scroll handler, for the header's blur and small title.
+const List = Animated.createAnimatedComponent(SectionList<Entry, { title: string; key: string; data: Entry[] }>);
 
 /**
  * Every brew, newest first, grouped by day, with method filters. Chosen over a
@@ -26,6 +32,7 @@ import { methods as allMethods } from '@/data/sample';
  */
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
   const [filter, setFilter] = useState<string | null>(null);
   const list = filter ? entries.filter((e) => e.method.id === filter) : entries;
   const rated = list.filter((e) => e.rating !== undefined);
@@ -41,12 +48,13 @@ export default function JournalScreen() {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <SectionList
+      <List
+        {...scrollProps}
         sections={sections}
         keyExtractor={(e) => e.id}
         stickySectionHeadersEnabled={false}
         contentContainerStyle={{
-          paddingTop: insets.top + 56,
+          paddingTop: contentTop,
           paddingBottom: insets.bottom + dockClearance + layout.section,
           paddingHorizontal: layout.gutter,
         }}
@@ -87,6 +95,7 @@ export default function JournalScreen() {
           </Text>
         }
       />
+      <PageHeader title="Journal" scrollY={scrollY} top={top} />
     </Surface>
   );
 }

@@ -19,9 +19,17 @@ instead of reserving a bar, so screens scroll underneath it.
   home indicator: pass `bottomInset={insets.bottom}`. Touches pass through
   everywhere except the pill and the button.
 
-- **The top edge is plain.** No bar and no fade or blur over the status bar: the big
-  `display` title scrolls away with the content, which runs under the clock. A fade, a
-  blur and a solid cut were all tried and rejected; see docs/design-direction.md.
+- **Tab pages use `PageHeader`** (`src/components/SheetHeader.tsx`), the way iOS
+  large titles work. At rest the page's actions sit beside the big `display`
+  title, as `IconButton`s with `glass`; they scroll up with it and stop in the
+  bar (sticky). `leading` buttons sit in the bar from the start. As the
+  content scrolls under, the same progressive blur and wash as `SheetHeader`
+  fade in, and once the big title has scrolled fully away, a small centered
+  title fades in. Home passes `actionsAt={0}` and a later `titleAt`, since its
+  lead sentence is its big title. Use `usePageHeader()`: spread `scrollProps` on a Reanimated scroll view (or
+  `Animated.createAnimatedComponent` list), pad the content by `contentTop`, and
+  render `PageHeader` after it. This replaces the plain top edge tried earlier;
+  see docs/design-direction.md.
 
 The app mounts it once, as the tab bar of Expo Router's `Tabs` (see
 `apps/mobile/src/components/app-tabs.tsx`). Screens never render a `Dock`.
