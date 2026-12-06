@@ -1,22 +1,67 @@
 import { grams } from './format';
-import type { Method } from './sample';
 
 export type Acidity = 'sour' | 'balanced' | 'bitter';
 export type Body = 'weak' | 'right' | 'strong';
 
-/** What to change next time, from how the brew tasted. Numbers come from the method's usual recipe. */
-export function advice(m: Method, acidity: Acidity, body: Body): string {
-  const g = m.grind;
-  const table: Record<`${Acidity}|${Body}`, string> = {
-    'sour|weak': `Sour and thin usually means under-extracted. Grind two clicks finer: try ${g - 2}.`,
-    'sour|right': 'A touch under-extracted. One click finer, or brew 2 °C hotter.',
-    'sour|strong': `Sour but heavy: grind finer and drop the dose to ${grams(m.dose - 1)}.`,
-    'balanced|weak': `Balanced but thin. Raise the dose to ${grams(m.dose + 1)} and keep the grind.`,
-    'balanced|right': 'That’s the one. Save it as your standard recipe?',
-    'balanced|strong': `Balanced but heavy. Stretch it with ${grams(20)} more water.`,
-    'bitter|weak': 'Bitter and thin: go coarser, and add a gram of coffee.',
-    'bitter|right': 'Slightly over-extracted. One click coarser next time.',
-    'bitter|strong': `Over-extracted. Grind two clicks coarser: try ${g + 2}.`,
-  };
-  return table[`${acidity}|${body}`];
+/** Dose and water in grams; grind on the grinder's scale, lower is finer. */
+export type Recipe = { dose: number; water: number; grind: number };
+
+/** "sour and thin", "balanced", "bitter and heavy". */
+export function tasteWords(a: Acidity, b: Body) {
+  const body = b === 'weak' ? 'thin' : b === 'strong' ? 'heavy' : '';
+  return body ? `${a} and ${body}` : a;
+}
+
+export type Change = {
+  what: 'grind' | 'dose' | 'water' | 'keep';
+  /** The whole advice, as a sentence. */
+  sentence: string;
+  /** "Grind 22 → 20". */
+  short: string;
+  /** The recipe for next time. */
+  next: Recipe;
+};
+
+/**
+ * One change for the next brew, from how this one tasted. Only one thing moves
+ * at a time, so the next taste says whether it worked.
+ */
+export function suggest(r: Recipe, a: Acidity, b: Body): Change {
+  const g = r.grind;
+  const grind = (to: number, why: string): Change => ({
+    what: 'grind',
+    sentence: `${why} Grind ${Math.abs(to - g) === 1 ? 'one click' : 'two clicks'} ${to < g ? 'finer' : 'coarser'}: ${to}.`,
+    short: `Grind ${g} → ${to}`,
+    next: { ...r, grind: to },
+  });
+  switch (`${a}|${b}` as const) {
+    case 'sour|weak':
+      return grind(g - 2, 'Sour and thin means the water didn’t get enough out.');
+    case 'sour|right':
+      return grind(g - 1, 'A touch under-extracted.');
+    case 'sour|strong':
+      return grind(g - 1, 'Sour but heavy: extract more, not more coffee.');
+    case 'bitter|weak':
+      return grind(g + 1, 'Bitter and thin: it ran too long through too fine a bed.');
+    case 'bitter|right':
+      return grind(g + 1, 'Slightly over-extracted.');
+    case 'bitter|strong':
+      return grind(g + 2, 'Over-extracted.');
+    case 'balanced|weak':
+      return {
+        what: 'dose',
+        sentence: `Balanced but thin. Keep the grind and add a gram: ${grams(r.dose + 1)}.`,
+        short: `Dose ${grams(r.dose)} → ${grams(r.dose + 1)}`,
+        next: { ...r, dose: r.dose + 1 },
+      };
+    case 'balanced|strong':
+      return {
+        what: 'water',
+        sentence: `Balanced but heavy. Stretch it with ${grams(20)} more water.`,
+        short: `Water ${grams(r.water)} → ${grams(r.water + 20)}`,
+        next: { ...r, water: r.water + 20 },
+      };
+    default:
+      return { what: 'keep', sentence: 'That’s the one. Keep everything as it was.', short: `Keep grind ${g}`, next: r };
+  }
 }

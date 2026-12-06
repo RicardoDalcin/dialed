@@ -10,6 +10,9 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 
 SplashScreen.preventAutoHideAsync();
 
+// A deep link straight to a sheet still opens it over the tabs.
+export const unstable_settings = { anchor: '(tabs)' };
+
 // Light only until dark mode is designed (packages/native-ui/DESIGN.md, rule 5).
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: color.bg } };
 
@@ -38,11 +41,17 @@ export default function RootLayout() {
         <Stack.Screen name="bag/[id]" />
         {/* Adding a bag is a sheet over whatever opened it. */}
         <Stack.Screen name="bag/new" options={{ presentation: 'modal' }} />
+        {/* Editing is a sheet, like adding. */}
+        <Stack.Screen name="bag/edit/[id]" options={{ presentation: 'modal' }} />
+        {/* A finished bag, read-only. */}
+        <Stack.Screen name="bag/past/[id]" />
         <Stack.Screen name="entry/[id]" />
         <Stack.Screen name="grinder/[id]" />
         {/* Editing a recipe and adding gear are sheets over Gear. */}
         <Stack.Screen name="recipe/[method]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />
+        {/* Try-out sheet for the blurred sheet header. */}
+        <Stack.Screen name="sheet-header" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>
   );

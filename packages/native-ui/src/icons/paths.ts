@@ -40,6 +40,13 @@ export const uiIcons = {
   mic: [{ rect: [9, 3.5, 6, 11, 3] }, { d: 'M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V20.5' }],
   check: [{ d: 'm5 12.5 4.5 4.5L19 7.5' }],
   person: [{ circle: [12, 8.5, 3.5] }, { d: 'M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5' }],
+  /** A menu of more actions: three dots. */
+  more: [{ circle: [6, 12, 0.6] }, { circle: [12, 12, 0.6] }, { circle: [18, 12, 0.6] }],
+  edit: [{ d: 'M15.5 5.5 18.5 8.5M5 19l1-4L16 5a2.1 2.1 0 0 1 3 3L9 18l-4 1Z' }],
+  /** A whole bag in the freezer: the days-off-roast clock stops. */
+  frozen: [{ d: 'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9' }, { d: 'M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2' }],
+  /** Two bags of the same coffee, linked. */
+  link: [{ d: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1' }, { d: 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' }],
   /** Filled: ratings. Draw unrated stars in `color.inactive`, rated ones in `color.accent`. */
   star: [{ d: 'M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.6l-5.1 2.8L8 13.6l-4.3-4 5.8-.7L12 3.6Z', fill: true }],
 } as const satisfies Record<string, readonly IconShape[]>;

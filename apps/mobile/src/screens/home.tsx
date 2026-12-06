@@ -31,6 +31,8 @@ import {
 } from '@/data/format';
 import { brewLength, methods, unlinkedBrew, useOpenBags, type Bag, type Method } from '@/data/sample';
 
+import { SavedToast } from '@/components/saved-toast';
+
 const byId = (id: Method['id']) => methods.find((m) => m.id === id)!;
 
 export default function HomeScreen() {
@@ -121,6 +123,7 @@ export default function HomeScreen() {
           </ScrollView>
         </Section>
       </Animated.ScrollView>
+      <SavedToast />
     </Surface>
   );
 }
