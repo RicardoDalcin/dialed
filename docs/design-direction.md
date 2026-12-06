@@ -246,3 +246,20 @@ version could be tried with any finish version.
     Not picked.
   - **Rejected: Gauge.** A "What's left" card you set by hand; reaching Empty offers
     Finish. Not picked.
+
+## Finished bags and the same-coffee link — decided from the in-app prototype (2026-12-06)
+
+- **Finished bag — picked: Faded page.** A row under Finished on Beans opens the bag's
+  own page (`screens/past-bag.tsx`): quiet, read-only, on the tonal checker, with how it
+  went, your note, its best brew, other bags of the same coffee, and Add it again, which
+  opens New bag filled in from it.
+  - **Rejected: Keep the row.** The row opening in place, with the best brew and Add it
+    again. Not picked.
+  - **Rejected: Compare.** Finished bags grouped by roaster, side by side with what's open
+    from them. Not picked.
+- **Same-coffee link — picked: On save.** New bag asks once, on Add to shelf, when the
+  roaster and name match a bag you've had: "Had this one before?" with Same coffee, link
+  them or It's a different one. A linked bag's page shows the earlier bags and the grind
+  that worked (`components/same-coffee-history.tsx`, `data/same-coffee.ts`).
+  - **Rejected: Card.** A "You've had this before" card in the form as you type. Not picked.
+  - **Rejected: Quiet.** Linking on its own, with one line and Unlink. Not picked.

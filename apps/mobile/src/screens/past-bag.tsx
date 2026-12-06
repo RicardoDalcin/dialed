@@ -1,16 +1,15 @@
-// PROTO:finished-bag — "Faded page": a finished bag's own page, in a quiet tone and read-only:
-// how it went, its best brew, and a way to add it again. Delete with src/proto.
+// A finished bag's own page, from Beans' Finished list: quiet and read-only. How it went, its
+// best brew, other bags of the same coffee, and Add it again (New bag, filled in from it).
 import { Button, Card, Icon, IconButton, Surface, Tag, Text, Texture, layout, radii, space } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { shortDate, useFinishedBags, type FinishedBag } from '@/data/beans';
+import { againTag, bestLine, finishedStory, shortDate, useFinishedBags, type FinishedBag } from '@/data/beans';
 import { grams } from '@/data/format';
 import { methodById } from '@/data/sample';
 
 import { pastBags, pastStory, whenLine } from '@/data/same-coffee';
-import { againTag, bestLine, finishedStory, useFinishedNav } from './shared';
 
 export default function PastBagPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -34,7 +33,6 @@ export default function PastBagPage() {
 function Page({ bag }: { bag: FinishedBag }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const nav = useFinishedNav();
   const best = bestLine(bag);
   const m = bag.best ? methodById(bag.best.method) : undefined;
   const others = bag.coffee ? pastBags().filter((p) => p.coffee === bag.coffee && p.id !== bag.id) : [];
@@ -109,7 +107,7 @@ function Page({ bag }: { bag: FinishedBag }) {
             </Card>
           ) : null}
 
-          <Button variant="primary" size="lg" icon="plus" onPress={() => nav.again(bag)} style={{ alignSelf: 'stretch' }}>
+          <Button variant="primary" size="lg" icon="plus" onPress={() => router.push({ pathname: '/bag/new', params: { again: bag.id } })} style={{ alignSelf: 'stretch' }}>
             Add it again
           </Button>
         </View>

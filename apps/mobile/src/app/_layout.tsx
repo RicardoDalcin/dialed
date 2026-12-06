@@ -40,7 +40,7 @@ export default function RootLayout() {
         <Stack.Screen name="bag/new" options={{ presentation: 'modal' }} />
         {/* Editing is a sheet, like adding. */}
         <Stack.Screen name="bag/edit/[id]" options={{ presentation: 'modal' }} />
-        {/* PROTO:finished-bag */}
+        {/* A finished bag, read-only. */}
         <Stack.Screen name="bag/past/[id]" />
         <Stack.Screen name="entry/[id]" />
       </Stack>

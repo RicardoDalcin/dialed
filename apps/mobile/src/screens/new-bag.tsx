@@ -1,5 +1,6 @@
 // New bag: a sheet over whatever opened it. Everything on one page under a live
-// preview of the bag's card; photos of the labels can fill it in.
+// preview of the bag's card; photos of the labels can fill it in. A coffee you've had
+// before is asked about once, on Add to shelf, to link the two bags.
 import {
   BagCard,
   Button,
@@ -12,6 +13,7 @@ import {
   Surface,
   Text,
   TextField,
+  Texture,
   color,
   layout,
   radii,
@@ -24,6 +26,7 @@ import { Image, Platform, ScrollView, View, type TextInputInstance } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MethodChoice, RoastedChoice, SizeChoice } from '@/components/bag-choices';
+import { FloatingSheet } from '@/components/floating-sheet';
 import { LabelScanner } from '@/components/label-scanner';
 import { grams } from '@/data/format';
 import { useKeyboardLift } from '@/hooks/use-keyboard-lift';
@@ -39,11 +42,28 @@ import {
   type LabelReading,
 } from '@/data/new-bag';
 import { addBag } from '@/data/sample';
+import { findSame, linkPast, pastBags, pastStory, whenLine, type Past } from '@/data/same-coffee';
+
+/** The draft a past bag fills in: only empty fields, so the roast date and anything typed stay yours. */
+function fillFrom(d: Draft, p: Past): Draft {
+  return {
+    ...d,
+    roaster: d.roaster || p.roaster,
+    name: d.name || p.name,
+    origin: d.origin || p.origin,
+    usual: p.usual ?? d.usual,
+    weight: p.weight ?? d.weight,
+    notes: d.notes || (p.notes ?? []).join(', '),
+  };
+}
 
 export default function NewBagScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [d, setD] = useState<Draft>(emptyDraft);
+  // `?again=<bag id>`: Add it again on a finished bag, so the form starts as that coffee.
+  const { scan, again } = useLocalSearchParams<{ scan?: string; again?: string }>();
+  const [from] = useState(() => (again ? pastBags().find((x) => x.id === again) : undefined));
+  const [d, setD] = useState<Draft>(() => (from ? fillFrom(emptyDraft, from) : emptyDraft));
   const [tried, setTried] = useState(false);
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const roasterRef = useRef<TextInputInstance>(null);
@@ -58,13 +78,16 @@ export default function NewBagScreen() {
   const [keyboardRef, lift] = useKeyboardLift();
 
   // `?scan=1` opens straight into the camera: Home's "Scan a bag".
-  const { scan } = useLocalSearchParams<{ scan?: string }>();
   const [scanning, setScanning] = useState(scan === '1');
   const [photos, setPhotos] = useState<string[]>([]);
   const [reading, setReading] = useState<LabelReading>();
   // A field still holding what the photos gave says so, until you change it.
   const fromPhotos = (k: 'roaster' | 'name' | 'origin' | 'notes') =>
     reading?.[k] !== undefined && d[k] === reading[k] ? 'From the photos. Check it.' : undefined;
+  const fromLast = (k: 'origin' | 'notes') =>
+    from && d[k] && d[k] === fillFrom(emptyDraft, from)[k] ? 'From your last bag. Check it.' : undefined;
+  // A coffee you've had: asked about once, on Add to shelf.
+  const [asking, setAsking] = useState<Past>();
 
   const read = async (taken: string[]) => {
     const r = await readLabels(taken);
@@ -83,7 +106,17 @@ export default function NewBagScreen() {
       (m.roaster ? roasterRef : nameRef).current?.focus();
       return;
     }
+    const match = findSame(d);
+    if (match) {
+      setAsking(match);
+      return;
+    }
+    add();
+  };
+
+  const add = (link?: Past) => {
     const bag = bagFromDraft(d, look);
+    if (link) bag.coffee = linkPast(link);
     addBag(bag);
     if (router.canGoBack()) router.back();
     router.push({ pathname: '/bag/[id]', params: { id: bag.id } });
@@ -210,7 +243,7 @@ export default function NewBagScreen() {
               placeholder="e.g. Huila, Colombia"
               autoCapitalize="words"
               returnKeyType="done"
-              hint={fromPhotos('origin')}
+              hint={fromPhotos('origin') ?? fromLast('origin')}
             />
             <View style={{ gap: space[2.5] }}>
               <Text variant="label">Roasted</Text>
@@ -229,7 +262,7 @@ export default function NewBagScreen() {
               value={d.notes}
               onChangeText={(notes) => set({ notes })}
               placeholder="Raspberry, hibiscus, cacao nib"
-              hint={fromPhotos('notes') ?? 'Separate them with commas.'}
+              hint={fromPhotos('notes') ?? fromLast('notes') ?? 'Separate them with commas.'}
               returnKeyType="done"
             />
           </ScrollView>
@@ -262,6 +295,38 @@ export default function NewBagScreen() {
           </View>
         </View>
       </View>
+      {asking ? (
+        <FloatingSheet
+          title="Had this one before?"
+          onClose={() => setAsking(undefined)}
+          footer={
+            <View style={{ gap: space[2] }}>
+              <Button variant="primary" size="lg" onPress={() => add(asking)} style={{ alignSelf: 'stretch' }}>
+                Same coffee, link them
+              </Button>
+              <Button size="lg" onPress={() => add()} style={{ alignSelf: 'stretch' }}>
+                It’s a different one
+              </Button>
+            </View>
+          }>
+          <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'flex-start' }}>
+            <Surface tone={asking.tone} style={{ width: 44, height: 44, borderRadius: radii.sm, overflow: 'hidden' }} aria-hidden>
+              <Texture id={asking.texture} />
+            </Surface>
+            <View style={{ flex: 1, minWidth: 0, gap: space[0.5] }}>
+              <Text variant="body" color="strong" numberOfLines={2}>
+                {asking.short} from {asking.roaster}, {whenLine(asking)}
+              </Text>
+              <Text variant="meta" tabular>
+                {pastStory(asking)}
+              </Text>
+            </View>
+          </View>
+          <Text variant="body" color="muted">
+            Linked bags keep their own details. You see the last one’s brews on the new bag’s page, to start from what worked.
+          </Text>
+        </FloatingSheet>
+      ) : null}
       {scanning ? <LabelScanner photos={photos} onDone={read} onClose={() => setScanning(false)} /> : null}
     </Surface>
   );

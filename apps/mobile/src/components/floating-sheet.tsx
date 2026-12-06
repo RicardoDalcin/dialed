@@ -1,5 +1,5 @@
-// PROTO:repurchase — a short sheet floating over the page on a scrim, for one question at a
-// time. Tapping the scrim closes it. Delete with src/proto.
+// A short sheet floating over the screen on a scrim, for one question at a
+// time. Tapping the scrim closes it.
 import { IconButton, Surface, Text, color, layout, radii, space } from '@dialed/native-ui';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';

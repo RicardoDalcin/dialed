@@ -1,6 +1,6 @@
 // Sample history of finished bags until there's a real store. Deliberately
 // awkward: an 80-character name, a bag that ran out unbrewed, a roaster with one bag.
-import type { BoldTone, TextureId } from '@dialed/native-ui';
+import type { BoldTone, TagTone, TextureId } from '@dialed/native-ui';
 import { useSyncExternalStore } from 'react';
 
 import { bestBrew, methodById, removeBag, restoreBag, type Bag, type Brew } from './sample';
@@ -210,4 +210,27 @@ export function bagStory(b: Bag) {
   const m = methodById(best.method);
   const count = `${b.brews.length} brew${b.brews.length === 1 ? '' : 's'}, ★ ${score(avg)} on average.`;
   return `${count} The best was No. ${best.n}${m ? ` on the ${m.name}` : ''} at grind ${best.grind}: ${best.taste}.`;
+}
+
+export const againTag: Record<Again, { label: string; tone: TagTone }> = {
+  yes: { label: 'You’d buy it again', tone: 'positive' },
+  maybe: { label: 'Maybe again', tone: 'neutral' },
+  no: { label: 'Not again', tone: 'attention' },
+};
+
+/** Days from the roast to the last of it. */
+export const lasted = (b: FinishedBag) => Math.max(1, Math.round((b.finished.getTime() - b.roasted.getTime()) / DAY));
+
+/** "Roasted 26 Sep and finished 32 days later, after 9 brews. ★ 4.4 on average." */
+export function finishedStory(b: FinishedBag) {
+  const life = `Roasted ${shortDate(b.roasted)} and finished ${lasted(b)} days later`;
+  if (!b.brews) return `${life}, never brewed.`;
+  return `${life}, after ${b.brews} brew${b.brews === 1 ? '' : 's'}.${b.average ? ` ★ ${score(b.average)} on average.` : ''}`;
+}
+
+/** "Grind 23 on the V60, 94 °C: bergamot and peach." */
+export function bestLine(b: FinishedBag) {
+  if (!b.best) return undefined;
+  const m = methodById(b.best.method);
+  return `Grind ${b.best.grind}${m ? ` on the ${m.name}` : ''}, ${b.best.temp}\u00a0°C: ${b.best.taste}.`;
 }
