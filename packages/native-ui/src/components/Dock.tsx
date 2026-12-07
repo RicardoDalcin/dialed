@@ -340,6 +340,8 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
 
   const [responder] = useState(() => {
     let over = 0;
+    // Whether this touch has ticked yet: a tap on the open tab (scroll to top) still gets one.
+    let ticked = false;
     const swell = (to: number) => lensScale.set(withSpring(to, LENS_SETTLE));
     const follow = (pageX: number) => {
       const { tabWidth: w, inner: total, tabs: list } = latest.current;
@@ -349,6 +351,7 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
       if (next !== over) {
         over = next;
         setHeld(next);
+        ticked = true;
         latest.current.onFeedback?.('select');
       }
     };
@@ -364,28 +367,22 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
       onMoveShouldSetPanResponderCapture: () => latest.current.tabWidth > 0,
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: (e) => {
-        console.log('[tabpill] grant', e.nativeEvent.pageX, boxX.current, latest.current.tabWidth);
         holding.current = true;
+        ticked = false;
         over = latest.current.activeIndex;
         setHeld(over);
         measure();
         swell(LENS_SCALE);
         follow(e.nativeEvent.pageX);
       },
-      onPanResponderMove: (e) => {
-        console.log('[tabpill] move', e.nativeEvent.pageX);
-        follow(e.nativeEvent.pageX);
-      },
+      onPanResponderMove: (e) => follow(e.nativeEvent.pageX),
       onPanResponderRelease: () => {
-        console.log('[tabpill] release', over);
         const tab = latest.current.tabs[over];
+        if (!ticked) latest.current.onFeedback?.('select');
         settle(over);
         if (tab) latest.current.onTabPress(tab.key);
       },
-      onPanResponderTerminate: () => {
-        console.log('[tabpill] terminate');
-        settle(latest.current.activeIndex);
-      },
+      onPanResponderTerminate: () => settle(latest.current.activeIndex),
     });
   });
 
@@ -399,7 +396,7 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
         aria-selected={t.key === active}
         aria-label={t.label}
         onPress={() => {
-          if (t.key !== active) onFeedback?.('select');
+          onFeedback?.('select');
           onTabPress(t.key);
         }}
         style={[{ flex: 1, height: TAB_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 1 }, pointer]}>

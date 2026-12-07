@@ -16,7 +16,8 @@ instead of reserving a bar, so screens scroll underneath it.
   behind the selected tab. A finger anywhere on the pill swells it and it
   follows the finger; each tab it crosses into ticks (`onFeedback('select')`),
   and letting go selects the tab under the finger. A tap is the same gesture
-  without the slide, so it ticks too when it changes tab. Web keeps plain taps.
+  without the slide, and it ticks too, even on the open tab, where it scrolls
+  the page to the top. Web keeps plain taps.
 - **Every scrolling screen leaves room for it.** Pad the bottom of the scroll
   content by `insets.bottom + dockClearance + layout.section`, or the last
   item ends up under the pill.
