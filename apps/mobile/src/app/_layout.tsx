@@ -54,7 +54,15 @@ export default function RootLayout() {
         <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-gear/[id]" options={{ presentation: 'modal' }} />
         {/* The Journal's Filter sheet (bag and rating). */}
-        <Stack.Screen name="journal-filter" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="journal-filter"
+          options={{ presentation: 'formSheet', sheetAllowedDetents: [0.6, 1], sheetGrabberVisible: true, sheetCornerRadius: 32 }}
+        />
+        {/* One setting's choices: a native sheet sized to what's in it. */}
+        <Stack.Screen
+          name="settings-choice"
+          options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 32 }}
+        />
         {/* Try-out sheet for the blurred sheet header. */}
         <Stack.Screen name="sheet-header" options={{ presentation: 'modal' }} />
       </Stack>

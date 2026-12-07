@@ -1,10 +1,9 @@
 // PROTO:settings — pieces the three settings versions share. Delete with src/proto.
-import { Button, Card, Icon, IconButton, PageHeader, PressableScale, Text, color, layout, motion, radii, space, Surface, tones, usePageHeader } from '@dialed/native-ui';
+import { Card, Icon, IconButton, PageHeader, PressableScale, Text, color, layout, tones, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useEffect, useState, type ReactNode, type Ref } from 'react';
-import { Animated, Easing, Modal, Pressable, View, type ScrollViewInstance } from 'react-native';
-import Reanimated, { useReducedMotion } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState, type ReactNode, type Ref } from 'react';
+import { View, type ScrollViewInstance } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 
 import { home } from '@/navigation';
 
@@ -89,49 +88,6 @@ export function useExport() {
       setBusy(false);
     },
   };
-}
-
-/** A card that floats up from the bottom over a scrim. Tapping the scrim closes it. */
-export function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
-  const insets = useSafeAreaInsets();
-  const reduce = useReducedMotion();
-  const [y] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    if (!open) return;
-    y.setValue(reduce ? 0 : 1);
-    Animated.timing(y, {
-      toValue: 0,
-      duration: motion.duration.base,
-      easing: Easing.bezier(0.23, 1, 0.32, 1),
-      useNativeDriver: true,
-    }).start();
-  }, [open, reduce, y]);
-
-  return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable aria-label="Close" onPress={onClose} style={{ flex: 1, backgroundColor: color.scrim }} />
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: space[2],
-          right: space[2],
-          bottom: Math.max(insets.bottom, space[2]),
-          transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, 320] }) }],
-        }}>
-        <Surface tone="cream" style={{ borderRadius: radii.sheet, padding: layout.cardPadding, gap: 16, paddingBottom: space[5] }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text variant="label" role="heading">
-              {title}
-            </Text>
-            <Button variant="plain" size="sm" onPress={onClose}>
-              Done
-            </Button>
-          </View>
-          {children}
-        </Surface>
-      </Animated.View>
-    </Modal>
-  );
 }
 
 /**
