@@ -327,3 +327,14 @@ version could be tried with any finish version.
   (`presentation: 'formSheet'`, grabber, `fitToContents` or detents) rather than custom
   sheets, at Ricardo's ask after trying both on device.
 - **Insights — deferred.** Ricardo: "Insights will come in later". The prototype is removed.
+
+## First launch — decided from the in-app prototype (2026-12-07)
+
+- **Picked: Steps.** The PRD's three questions as three short pages, one at a time
+  (`screens/welcome.tsx`, catalogs in `data/setup.ts`): your brewers, then your grinder,
+  then "Scan the bag you're drinking now?". Each page can be skipped, Skip all goes
+  straight to Home, and Continue with no brewer picked says why instead of being greyed out.
+  - **Rejected: One page.** All three questions on one scrolling page. Not picked.
+  - **Rejected: Brew first.** Straight into a first brew, set up as you go. Not picked.
+- With this, every in-app prototype is built in or dropped, and `src/proto` with its
+  variant picker is gone.

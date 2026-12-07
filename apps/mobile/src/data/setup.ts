@@ -1,4 +1,4 @@
-// PROTO:first-launch — the brewer and grinder catalogs first launch picks from. Delete with src/proto.
+// The brewer and grinder catalogs first launch picks from, and what it has collected so far.
 // Starter recipes are placeholders until the PRD's open question ("starter recipe for each
 // catalog brewer") is answered. `runs` is the sample method the timer can already play.
 import type { BoldTone, MethodIconName } from '@dialed/native-ui';
@@ -42,7 +42,7 @@ export const grinderCatalog: CatalogGrinder[] = [
   { id: 'niche', name: 'Niche Zero', scale: 'Dial, 0–50' },
 ];
 
-/** What first launch has collected so far. It survives flipping between versions. */
+/** What first launch has collected so far. It survives going back a page. */
 type Setup = { brewers: string[]; grinder: string | null; customGrinder: string };
 let setup: Setup = { brewers: [], grinder: null, customGrinder: '' };
 const listeners = new Set<() => void>();
