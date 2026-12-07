@@ -53,10 +53,10 @@ export default function RootLayout() {
         <Stack.Screen name="recipe/[method]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-gear" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-gear/[id]" options={{ presentation: 'modal' }} />
-        {/* The Journal's Filter sheet (bag and rating). */}
+        {/* The Journal's Filter sheet (bag and rating), sized to what's in it. */}
         <Stack.Screen
           name="journal-filter"
-          options={{ presentation: 'formSheet', sheetAllowedDetents: [0.6, 1], sheetGrabberVisible: true, sheetCornerRadius: 32 }}
+          options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 32 }}
         />
         {/* One setting's choices: a native sheet sized to what's in it. */}
         <Stack.Screen
