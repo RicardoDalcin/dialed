@@ -2,14 +2,13 @@
 // (the PRD's three filters), as Ricardo asked after the first round. Delete with src/proto. Also the way into Insights.
 import { Button, PageHeader, Surface, Text, color, dockClearance, layout, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { SectionList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dayKey, dayLabel, type Entry } from '@/data/journal';
 
-import { apply, noFilters, Row, summary, type Filters } from './parts';
+import { apply, noFilters, Row, setJournalFilters, summary, useJournalFilters } from './parts';
 import { QuickFilters } from './versions';
 
 // A SectionList that takes a Reanimated scroll handler, for the header's blur and small title.
@@ -19,8 +18,8 @@ export default function JournalFiltersProto() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { scrollY, top, contentTop, scrollProps } = usePageHeader();
-  const [filters, setFilters] = useState<Filters>(noFilters);
-  const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
+  const filters = useJournalFilters();
+  const set = setJournalFilters;
   const list = apply(filters);
 
   const sections: { title: string; key: string; data: Entry[] }[] = [];
@@ -74,7 +73,7 @@ export default function JournalFiltersProto() {
             </Text>
             <Button
               onPress={() => {
-                setFilters(noFilters);
+                setJournalFilters(noFilters);
               }}>
               Clear filters
             </Button>

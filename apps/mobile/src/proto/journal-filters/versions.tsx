@@ -2,6 +2,7 @@
 // Rows: three chip rows, always open. Sheet: one Filter chip opens every choice in a sheet.
 // Search: a search field with suggestion chips; method, bag and rating are suggestions.
 import { Button, Chip, Surface, Text, TextField, color, layout, motion, radii, space } from '@dialed/native-ui';
+import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -129,7 +130,7 @@ export function SheetFilters({ filters: f, set }: Props) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={{ gap: 8 }}>
       <Text variant="meta">{title}</Text>
@@ -223,18 +224,17 @@ export function SearchFilters({ filters: f, set, query, setQuery }: Props & { qu
 
 /**
  * Method as a quick chip row, always in view; bag and rating behind a Filter chip at the
- * front of the row that opens a sheet. Active sheet filters show under the row, each removable.
+ * front of the row that opens the Filter sheet (sheet.tsx, its own modal route). Active sheet filters show under the row, each removable.
  */
 export function QuickFilters({ filters: f, set }: Props) {
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
   const sheet = Number(!!f.bag) + Number(f.rating !== 'any');
-  const count = apply(f).length;
   const extra = activeLabels(f).filter((a) => !('method' in a.clear));
   return (
     <>
       <View style={{ marginTop: 12, gap: 8 }}>
         <ChipRow>
-          <Chip selected={sheet > 0} onPress={() => setOpen(true)}>
+          <Chip selected={sheet > 0} onPress={() => router.push('/journal-filter')}>
             {sheet ? `Filter · ${sheet}` : 'Filter'}
           </Chip>
           <View style={{ width: 1, alignSelf: 'stretch', marginVertical: 10, backgroundColor: color.divider }} />
@@ -257,35 +257,6 @@ export function QuickFilters({ filters: f, set }: Props) {
           </ChipRow>
         ) : null}
       </View>
-      <Sheet open={open} onClose={() => setOpen(false)}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="label" role="heading">
-            Filter brews
-          </Text>
-          {sheet ? (
-            <Button variant="plain" size="sm" onPress={() => set({ bag: null, rating: 'any' })}>
-              Clear
-            </Button>
-          ) : null}
-        </View>
-        <Section title="Bag">
-          {bagOptions.map((b) => (
-            <Chip key={b.id} selected={f.bag === b.id} onPress={() => set({ bag: f.bag === b.id ? null : b.id })}>
-              {b.label}
-            </Chip>
-          ))}
-        </Section>
-        <Section title="Rating">
-          {ratingOptions.map((r) => (
-            <Chip key={r.id} selected={f.rating === r.id} onPress={() => set({ rating: r.id })}>
-              {r.label}
-            </Chip>
-          ))}
-        </Section>
-        <Button variant="primary" size="lg" onPress={() => setOpen(false)} style={{ alignSelf: 'stretch' }}>
-          {count ? `Show ${count} brew${count === 1 ? '' : 's'}` : 'Nothing matches'}
-        </Button>
-      </Sheet>
     </>
   );
 }

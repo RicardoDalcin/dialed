@@ -2,6 +2,7 @@
 // Delete with src/proto. The list is a copy of src/screens/journal.tsx's rows.
 import { Button, Icon, PressableScale, Surface, Text, color, formatClock, radii, tones } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
+import { useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 
 import { entries, score, time, type Entry } from '@/data/journal';
@@ -10,6 +11,28 @@ import { methods } from '@/data/sample';
 export type RatingFilter = 'any' | '4' | '3' | 'unrated';
 export type Filters = { method: string | null; bag: string | null; rating: RatingFilter };
 export const noFilters: Filters = { method: null, bag: null, rating: 'any' };
+
+// The Journal's filters live here, not in the tab, so the Filter sheet (its own route) can read and set them.
+let current: Filters = noFilters;
+const listeners = new Set<() => void>();
+
+export function useJournalFilters() {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+      };
+    },
+    () => current,
+    () => current,
+  );
+}
+
+export function setJournalFilters(change: Partial<Filters>) {
+  current = { ...current, ...change };
+  listeners.forEach((l) => l());
+}
 
 /** Bag ids in the order they were last brewed, plus "none" for brews without a bag. */
 export const bagOptions = (() => {
