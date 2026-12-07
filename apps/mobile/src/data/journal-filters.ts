@@ -1,18 +1,14 @@
-// PROTO:journal-filters — the Journal list and the filter model the three versions share.
-// Delete with src/proto. The list is a copy of src/screens/journal.tsx's rows.
-import { Button, Icon, PressableScale, Surface, Text, color, formatClock, radii, tones } from '@dialed/native-ui';
-import { useRouter } from 'expo-router';
+// The Journal's filters: method, bag and rating (the PRD's three). They live here, not in the tab,
+// so the Filter sheet (its own route) can read and set them. In memory until there's a real store.
 import { useSyncExternalStore } from 'react';
-import { View } from 'react-native';
 
-import { entries, score, time, type Entry } from '@/data/journal';
+import { entries, score, type Entry } from '@/data/journal';
 import { methods } from '@/data/sample';
 
 export type RatingFilter = 'any' | '4' | '3' | 'unrated';
 export type Filters = { method: string | null; bag: string | null; rating: RatingFilter };
 export const noFilters: Filters = { method: null, bag: null, rating: 'any' };
 
-// The Journal's filters live here, not in the tab, so the Filter sheet (its own route) can read and set them.
 let current: Filters = noFilters;
 const listeners = new Set<() => void>();
 
@@ -81,56 +77,4 @@ export function activeLabels(f: Filters): { label: string; clear: Partial<Filter
   if (f.bag) out.push({ label: bagOptions.find((b) => b.id === f.bag)!.label, clear: { bag: null } });
   if (f.rating !== 'any') out.push({ label: ratingOptions.find((r) => r.id === f.rating)!.label, clear: { rating: 'any' } });
   return out;
-}
-
-export function Row({ entry: e }: { entry: Entry }) {
-  const router = useRouter();
-  // The row and its Rate button are siblings: a button inside a button breaks screen readers.
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-      <PressableScale
-        onPress={() => router.push({ pathname: '/entry/[id]', params: { id: e.id } })}
-        role="button"
-        aria-label={`${e.bag?.short ?? 'No bag'}, ${e.method.name} at ${time(e.at)}, ${e.rating !== undefined ? `${score(e.rating)} stars` : 'not rated'}`}
-        style={{ flex: 1, paddingVertical: 12, gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Surface
-            tone={e.method.tone}
-            style={{ width: 36, height: 36, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={e.method.kind} size={20} color={tones[e.method.tone].text} />
-          </Surface>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text variant="body" color={e.bag ? 'strong' : 'muted'} numberOfLines={1}>
-              {e.bag?.short ?? 'No bag yet'}
-            </Text>
-            <Text variant="caption" tabular numberOfLines={1}>
-              {time(e.at)} · {e.method.name} · grind {e.grind} · {formatClock(e.seconds)}
-            </Text>
-          </View>
-          {e.rating !== undefined ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Icon name="star" size={20} color={color.accent} />
-              <Text variant="label" tabular>
-                {score(e.rating)}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-        {e.note ? (
-          <Text variant="body" color="muted" numberOfLines={2} style={{ marginLeft: 48 }}>
-            {e.note}
-          </Text>
-        ) : null}
-      </PressableScale>
-      {e.rating === undefined ? (
-        <Button
-          variant="plain"
-          size="sm"
-          onPress={() => router.push({ pathname: '/taste/[method]', params: { method: e.method.id, time: String(e.seconds) } })}
-          style={{ marginTop: 18 }}>
-          Rate
-        </Button>
-      ) : null}
-    </View>
-  );
 }

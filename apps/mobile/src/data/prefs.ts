@@ -1,4 +1,4 @@
-// PROTO:settings — the preferences all three settings versions edit, kept in memory. Delete with src/proto.
+// Preferences from Settings, in memory until there's a real store.
 // Defaults follow the PRD: metric, a 10-minute Rate later, rest windows per method type.
 import { Share } from 'react-native';
 import { useSyncExternalStore } from 'react';
@@ -95,23 +95,6 @@ export const usualWords = (p: Prefs) =>
   p.units === 'metric' ? `15${nb}g · 250${nb}g` : `0.53${nb}oz · 8.8${nb}oz`;
 
 export const tempWords = (p: Prefs) => (p.units === 'metric' ? `94${nb}°C` : `201${nb}°F`);
-
-// ——— Profile numbers ———
-
-export function stats() {
-  const rated = entries.filter((e) => e.rating !== undefined);
-  const avg = rated.reduce((s, e) => s + e.rating!, 0) / Math.max(rated.length, 1);
-  const counts = new Map<string, number>();
-  for (const e of entries) counts.set(e.method.name, (counts.get(e.method.name) ?? 0) + 1);
-  const favorite = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  return {
-    brews: entries.length,
-    average: avg.toFixed(1),
-    bags: openBags.length + finishedBags.length,
-    finished: finishedBags.length,
-    favorite,
-  };
-}
 
 // ——— Export ———
 

@@ -305,3 +305,25 @@ version could be tried with any finish version.
   progressive blur from the sheets and a small centered title once the big one is
   gone. It replaces the plain top edge, at Ricardo's ask after trying the glass
   buttons and sheet blur on device.
+
+## Settings and Journal filters — decided from the in-app prototype (2026-12-07)
+
+- **Settings — picked: List.** A plain grouped list in the iOS Settings style
+  (`screens/settings.tsx`, prefs in `data/prefs.ts`): Account, Brewing (units, usual
+  ratio, rate later, timer cues), Freshness (rest days per method), Your things (Gear,
+  Export all data) and About. Each row shows its value; tapping one opens a native iOS
+  form sheet sized to its content (`screens/settings-choice.tsx`). It opens from the
+  person button on Home, as a pushed page with the glass back button.
+  - **Rejected: Profile.** A profile header with stats and a "…" menu. Not picked.
+  - **Rejected: Sentences.** Settings written as editable sentences. Not picked.
+- **Journal filters — picked: Quick method row + Filter sheet.** Method stays a chip row
+  under the title, always in view. A Filter chip at the front of the row opens a native
+  form sheet (`screens/journal-filter.tsx`, model in `data/journal-filters.ts`) for bag
+  and rating; picks are a draft until "Show N brews", and closing leaves the Journal as
+  it was. Active sheet filters show under the row as removable chips.
+  - **Rejected: Rows, custom sheet and search.** Ricardo: "I'm not a fan of any of the
+    options for filters." He asked for the quick method filter plus a sheet instead.
+- **Small sheets are native.** Even small choice sheets use iOS form sheets
+  (`presentation: 'formSheet'`, grabber, `fitToContents` or detents) rather than custom
+  sheets, at Ricardo's ask after trying both on device.
+- **Insights — deferred.** Ricardo: "Insights will come in later". The prototype is removed.

@@ -15,28 +15,37 @@ import {
   usePageHeader,
 } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { ScrollView, SectionList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { dayKey, dayLabel, entries, score, time, type Entry } from '@/data/journal';
-import { methods as allMethods } from '@/data/sample';
+import { dayKey, dayLabel, score, time, type Entry } from '@/data/journal';
+import {
+  activeLabels,
+  apply,
+  methodOptions,
+  noFilters,
+  setJournalFilters,
+  summary,
+  useJournalFilters,
+  type Filters,
+} from '@/data/journal-filters';
 
 // A SectionList that takes a Reanimated scroll handler, for the header's blur and small title.
 const List = Animated.createAnimatedComponent(SectionList<Entry, { title: string; key: string; data: Entry[] }>);
 
 /**
- * Every brew, newest first, grouped by day, with method filters. Chosen over a
- * calendar and a per-bag thread; see docs/design-direction.md.
+ * Every brew, newest first, grouped by day. Method is a quick chip row; bag and rating sit
+ * behind a Filter chip that opens a sheet (journal-filter.tsx). Chosen over a calendar and a
+ * per-bag thread, and the filters over three always-open rows, a custom sheet and search;
+ * see docs/design-direction.md.
  */
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
   const { scrollY, top, contentTop, scrollProps } = usePageHeader();
-  const [filter, setFilter] = useState<string | null>(null);
-  const list = filter ? entries.filter((e) => e.method.id === filter) : entries;
-  const rated = list.filter((e) => e.rating !== undefined);
-  const avg = rated.length ? rated.reduce((s, e) => s + e.rating!, 0) / rated.length : null;
+  const filters = useJournalFilters();
+  const list = apply(filters);
 
   const sections: { title: string; key: string; data: Entry[] }[] = [];
   for (const e of list) {
@@ -63,23 +72,10 @@ export default function JournalScreen() {
             <Text variant="display" role="heading">
               Journal
             </Text>
-            <Text variant="meta" tabular>
-              {list.length} brew{list.length === 1 ? '' : 's'} in the last month{avg !== null ? ` · average ${score(Math.round(avg * 10) / 10)}` : ''}
+            <Text variant="meta" tabular aria-live="polite">
+              {summary(list)} in the last month
             </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={{ marginHorizontal: -layout.gutter, marginTop: 12 }}
-              contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: 8 }}>
-              <Chip selected={filter === null} onPress={() => setFilter(null)}>
-                All
-              </Chip>
-              {allMethods.map((m) => (
-                <Chip key={m.id} icon={m.kind} selected={filter === m.id} onPress={() => setFilter(m.id)}>
-                  {m.name}
-                </Chip>
-              ))}
-            </ScrollView>
+            <QuickFilters filters={filters} />
           </View>
         }
         renderSectionHeader={({ section }) => (
@@ -90,9 +86,12 @@ export default function JournalScreen() {
         ItemSeparatorComponent={() => <View style={{ height: 1, marginLeft: 48, backgroundColor: color.divider }} />}
         renderItem={({ item }) => <Row entry={item} />}
         ListEmptyComponent={
-          <Text variant="body" color="muted" style={{ marginTop: 24 }}>
-            No brews with this method in the last month.
-          </Text>
+          <View style={{ marginTop: 24, gap: 8, alignItems: 'flex-start' }}>
+            <Text variant="body" color="muted">
+              No brews match in the last month.
+            </Text>
+            <Button onPress={() => setJournalFilters(noFilters)}>Clear filters</Button>
+          </View>
         }
       />
       <PageHeader title="Journal" scrollY={scrollY} top={top} />
@@ -167,4 +166,56 @@ function useOpen() {
     rate: (e: Entry) =>
       router.push({ pathname: '/taste/[method]', params: { method: e.method.id, time: String(e.seconds) } }),
   };
+}
+
+function ChipRow({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      style={{ marginHorizontal: -layout.gutter }}
+      contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: 8 }}>
+      {children}
+    </ScrollView>
+  );
+}
+
+/**
+ * Method as a quick chip row, always in view; bag and rating behind a Filter chip at the
+ * front of the row that opens the Filter sheet. Active sheet filters show under the row,
+ * each with a ✕ to remove it.
+ */
+function QuickFilters({ filters: f }: { filters: Filters }) {
+  const set = setJournalFilters;
+  const router = useRouter();
+  const sheet = Number(!!f.bag) + Number(f.rating !== 'any');
+  const extra = activeLabels(f).filter((a) => !('method' in a.clear));
+  return (
+    <View style={{ marginTop: 12, gap: 8 }}>
+        <ChipRow>
+          <Chip selected={sheet > 0} onPress={() => router.push('/journal-filter')}>
+            {sheet ? `Filter · ${sheet}` : 'Filter'}
+          </Chip>
+          <View style={{ width: 1, alignSelf: 'stretch', marginVertical: 10, backgroundColor: color.divider }} />
+          <Chip selected={!f.method} onPress={() => set({ method: null })}>
+            All
+          </Chip>
+          {methodOptions.map((m) => (
+            <Chip key={m.id} icon={m.icon} selected={f.method === m.id} onPress={() => set({ method: f.method === m.id ? null : m.id })}>
+              {m.label}
+            </Chip>
+          ))}
+        </ChipRow>
+        {extra.length ? (
+          <ChipRow>
+            {extra.map((a) => (
+              <Chip key={a.label} icon="close" onPress={() => set(a.clear)}>
+                {a.label}
+              </Chip>
+            ))}
+          </ChipRow>
+        ) : null}
+    </View>
+  );
 }

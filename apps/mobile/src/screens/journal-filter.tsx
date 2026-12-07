@@ -1,16 +1,15 @@
-// PROTO:journal-filters — the Journal's Filter sheet, on the app's sheet standard: a modal route
-// with SheetHeader (glass close and confirm, blur under the bar). Picks are a draft until you
-// confirm; closing leaves the Journal as it was. Delete with src/proto.
+// The Journal's Filter sheet for bag and rating: a native formSheet with SheetHeader (glass close
+// and confirm, blur under the bar). Picks are a draft until you confirm; closing leaves the
+// Journal as it was.
 import { Button, Chip, SheetHeader, Surface, Text, layout, space, useSheetHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { apply, bagOptions, ratingOptions, setJournalFilters, useJournalFilters, type Filters } from './parts';
-import { Section } from './versions';
+import { apply, bagOptions, ratingOptions, setJournalFilters, useJournalFilters, type Filters } from '@/data/journal-filters';
 
-export default function JournalFilterSheet() {
+export default function JournalFilterScreen() {
   const router = useRouter();
   const { scrollY, top, contentTop, scrollProps } = useSheetHeader();
   const current = useJournalFilters();
@@ -62,5 +61,14 @@ export default function JournalFilterSheet() {
         confirm={{ label: count ? `Show ${count} brew${count === 1 ? '' : 's'}` : 'Show brews', onPress: confirm }}
       />
     </Surface>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <Text variant="meta">{title}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>
+    </View>
   );
 }

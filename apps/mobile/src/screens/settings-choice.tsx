@@ -1,11 +1,11 @@
-// PROTO:settings — one List setting's choices, as a native iOS sheet (formSheet sized to its
-// content, with the grabber). Choices apply as you tap; Done closes. Delete with src/proto.
+// One setting's choices, as a native iOS sheet (formSheet sized to its content, with the
+// grabber). Choices apply as you tap; Done closes.
 import { Button, ChoiceGroup, SheetHeader, Surface, Text, layout, space, useSheetHeader } from '@dialed/native-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import type { Open } from './list';
+import type { Open } from './settings';
 import {
   ratioExample,
   usualWords,
@@ -19,7 +19,7 @@ import {
   type Rest,
   type RestKey,
   type Units,
-} from './prefs';
+} from '@/data/prefs';
 
 const onOff = [
   { value: 'on', label: 'On' },
@@ -28,8 +28,8 @@ const onOff = [
 
 /** The sheet's body: a pinned title with a glass Done button, then the choices. */
 function Body({ title, children }: { title: string; children: ReactNode }) {
-const router = useRouter();
-const close = () => router.back();
+  const router = useRouter();
+  const close = () => router.back();
   const { scrollY, top, contentTop } = useSheetHeader();
   return (
     <Surface tone="cream">
@@ -42,7 +42,7 @@ const close = () => router.back();
 }
 
 
-export default function SettingsChoice() {
+export default function SettingsChoiceScreen() {
   const { which } = useLocalSearchParams<{ which: Exclude<Open, null> }>();
   const router = useRouter();
   const p = usePrefs();
