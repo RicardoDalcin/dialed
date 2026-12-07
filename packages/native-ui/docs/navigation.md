@@ -12,6 +12,12 @@ instead of reserving a bar, so screens scroll underneath it.
   and never add a fifth tab: five labels don't fit at 320pt.
 - **Tabs don't scale on press.** They're tapped too often for it. Everything
   else tappable still uses `PressableScale`.
+- **Press and slide to switch tabs**, like iOS 26's tab bar. One lens sits
+  behind the selected tab. A finger anywhere on the pill swells it and it
+  follows the finger; each tab it crosses into ticks (`onFeedback('select')`),
+  and letting go selects the tab under the finger. A tap is the same gesture
+  without the slide, and it ticks too, even on the open tab, where it scrolls
+  the page to the top. Web keeps plain taps.
 - **Every scrolling screen leaves room for it.** Pad the bottom of the scroll
   content by `insets.bottom + dockClearance + layout.section`, or the last
   item ends up under the pill.

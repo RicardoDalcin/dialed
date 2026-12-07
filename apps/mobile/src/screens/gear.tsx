@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabScrollToTop } from '@/hooks/use-tab-scroll-to-top';
 import { RemovedToast } from '@/components/removed-toast';
 import { recipe } from '@/data/format';
 import { kit, useGear } from '@/data/gear';
@@ -14,9 +15,11 @@ function Page({ title, lead, children }: { title: string; lead: string; children
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { scrollY, top, contentTop, scrollProps } = usePageHeader();
+  const scrollRef = useTabScrollToTop();
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <Animated.ScrollView
+        ref={scrollRef}
         {...scrollProps}
         contentContainerStyle={{
           paddingTop: contentTop,
