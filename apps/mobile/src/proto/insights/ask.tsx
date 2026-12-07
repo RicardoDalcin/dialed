@@ -3,18 +3,16 @@
 import { Button, Card, Chip, Surface, Text, layout, space } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Platform, View, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { findings, ratedCount, type Finding } from './findings';
-import { Bars, TopBar } from './parts';
+import { Bars, PageScroll } from './parts';
 
 // On web, reanimated's `entering` leaves the element hidden; skip it there.
 const enter = Platform.OS !== 'web' ? FadeInDown.duration(250).reduceMotion(ReduceMotion.System) : undefined;
 
 export function AskVersion({ bottom }: { bottom: number }) {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const scroll = useRef<ScrollViewInstance>(null);
   const [asked, setAsked] = useState<Finding['key'][]>([]);
@@ -22,11 +20,7 @@ export function AskVersion({ bottom }: { bottom: number }) {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
-        ref={scroll}
-        onContentSizeChange={() => asked.length && scroll.current?.scrollToEnd({ animated: true })}
-        contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: bottom, gap: layout.section }}>
-        <TopBar />
+      <PageScroll title="Ask your log" bottom={bottom} gap={layout.section} scrollRef={scroll} onContentSizeChange={() => asked.length && scroll.current?.scrollToEnd({ animated: true })}>
         <View style={{ gap: space[2] }}>
           <Text variant="title" role="heading">
             Ask your log
@@ -82,7 +76,7 @@ export function AskVersion({ bottom }: { bottom: number }) {
             Start over
           </Button>
         )}
-      </ScrollView>
+      </PageScroll>
     </Surface>
   );
 }

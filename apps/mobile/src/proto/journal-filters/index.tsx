@@ -1,5 +1,5 @@
-// PROTO:journal-filters — the Journal tab while three ways to filter by method, bag and rating
-// (the PRD's three filters) are compared. Delete with src/proto. Also the way into Insights.
+// PROTO:journal-filters — the Journal tab with a quick method row and a Filter sheet for bag and rating
+// (the PRD's three filters), as Ricardo asked after the first round. Delete with src/proto. Also the way into Insights.
 import { Button, PageHeader, Surface, Text, color, dockClearance, layout, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -9,11 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dayKey, dayLabel, type Entry } from '@/data/journal';
 
-import { Picker, useVariant } from '../picker';
 import { apply, noFilters, Row, summary, type Filters } from './parts';
-import { RowsFilters, SearchFilters, SheetFilters } from './versions';
-
-const names = ['Rows', 'Sheet', 'Search'] as const;
+import { QuickFilters } from './versions';
 
 // A SectionList that takes a Reanimated scroll handler, for the header's blur and small title.
 const List = Animated.createAnimatedComponent(SectionList<Entry, { title: string; key: string; data: Entry[] }>);
@@ -22,11 +19,9 @@ export default function JournalFiltersProto() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { scrollY, top, contentTop, scrollProps } = usePageHeader();
-  const v = useVariant('journal-filters');
   const [filters, setFilters] = useState<Filters>(noFilters);
-  const [query, setQuery] = useState('');
   const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
-  const list = apply(filters).filter((e) => v !== 2 || matches(e, query));
+  const list = apply(filters);
 
   const sections: { title: string; key: string; data: Entry[] }[] = [];
   for (const e of list) {
@@ -62,13 +57,7 @@ export default function JournalFiltersProto() {
                 What you like
               </Button>
             </View>
-            {v === 0 ? (
-              <RowsFilters filters={filters} set={set} />
-            ) : v === 1 ? (
-              <SheetFilters filters={filters} set={set} />
-            ) : (
-              <SearchFilters filters={filters} set={set} query={query} setQuery={setQuery} />
-            )}
+            <QuickFilters filters={filters} set={set} />
           </View>
         }
         renderSectionHeader={({ section }) => (
@@ -86,7 +75,6 @@ export default function JournalFiltersProto() {
             <Button
               onPress={() => {
                 setFilters(noFilters);
-                setQuery('');
               }}>
               Clear filters
             </Button>
@@ -94,19 +82,6 @@ export default function JournalFiltersProto() {
         }
       />
       <PageHeader title="Journal" scrollY={scrollY} top={top} />
-      {/* Above the dock, clear of the header. */}
-      <Picker id="journal-filters" names={names} bottom={insets.bottom + dockClearance + 8} />
     </Surface>
   );
-}
-
-/** Every word of the query must appear in the brew's bag, roaster, method or note. */
-function matches(e: Entry, query: string) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return true;
-  const hay = [e.bag?.short, e.bag?.name, e.bag?.roaster, e.bag?.origin, e.method.name, e.note, e.acidity, e.body]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-  return words.every((w) => hay.includes(w));
 }

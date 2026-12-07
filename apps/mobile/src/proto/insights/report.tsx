@@ -1,19 +1,16 @@
 // PROTO:insights — "Report": one scrolling page of findings, each a sentence over a small chart.
 // Read top to bottom like a letter about your coffee; nothing to tap.
 import { Surface, Text, color, layout, space } from '@dialed/native-ui';
-import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
 import { findings, finishedCount, ratedCount } from './findings';
-import { Bars, TopBar } from './parts';
+import { Bars, PageScroll } from './parts';
 
 export function ReportVersion({ bottom }: { bottom: number }) {
-  const insets = useSafeAreaInsets();
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: bottom }}>
-        <TopBar />
-        <Text variant="title" role="heading">
+      <PageScroll title="What you like" bottom={bottom}>
+        <Text variant="display" role="heading">
           What you like
         </Text>
         <Text variant="body" color="muted" style={{ marginTop: space[1] }}>
@@ -33,7 +30,7 @@ export function ReportVersion({ bottom }: { bottom: number }) {
         <Text variant="meta" style={{ marginTop: layout.section }}>
           Scores are average stars. A group needs three rated brews before it’s ranked.
         </Text>
-      </ScrollView>
+      </PageScroll>
     </Surface>
   );
 }

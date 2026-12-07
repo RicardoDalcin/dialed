@@ -2,11 +2,12 @@
 // your numbers, the account front and centre, then every setting laid open as choices.
 import { Button, Card, Chip, ChoiceGroup, Surface, Tag, Text, Texture, layout, radii, space } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
+
+import { ActionMenu } from '@/components/action-menu';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TopBar, useAccount, useExport } from './parts';
+import { PageScroll, useAccount, useExport } from './parts';
 import {
   usualWords,
   restNames,
@@ -23,7 +24,6 @@ import {
 } from './prefs';
 
 export function ProfileVersion({ bottom }: { bottom: number }) {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const p = usePrefs();
   const acct = useAccount();
@@ -33,9 +33,23 @@ export function ProfileVersion({ bottom }: { bottom: number }) {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: bottom, gap: layout.section }}>
-        <TopBar title="You" />
+      <PageScroll
+        title="You"
+        bottom={bottom}
+        gap={layout.section}
+        actions={
+          <ActionMenu
+            label="More for your profile"
+            actions={[
+              { label: 'Export all data', icon: 'share', onPress: ex.run },
+              { label: 'Your gear', icon: 'gear', onPress: () => router.navigate('/gear') },
+              { label: 'Show first launch again', icon: 'person', onPress: () => router.push('/welcome') },
+            ]}
+          />
+        }>
+        <Text variant="display" role="heading">
+          You
+        </Text>
 
         <Surface tone="green" style={{ borderRadius: radii.lg, overflow: 'hidden' }}>
           <Texture id="m-bag-0" />
@@ -163,14 +177,8 @@ export function ProfileVersion({ bottom }: { bottom: number }) {
               {ex.status}
             </Text>
           ) : null}
-          <Button variant="plain" onPress={() => router.navigate('/gear')} style={{ alignSelf: 'center' }}>
-            Your gear
-          </Button>
-          <Button variant="plain" onPress={() => router.push('/welcome')} style={{ alignSelf: 'center' }}>
-            Show first launch again
-          </Button>
         </View>
-      </ScrollView>
+      </PageScroll>
     </Surface>
   );
 }

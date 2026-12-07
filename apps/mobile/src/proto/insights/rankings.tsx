@@ -4,24 +4,21 @@ import { Card, Chip, Icon, PressableScale, Surface, Text, color, formatClock, la
 import { useRouter } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dayLabel, score } from '@/data/journal';
 
 import { MIN, findings, fmt, type Finding, type Group } from './findings';
-import { TopBar } from './parts';
+import { PageScroll } from './parts';
 
 export function RankingsVersion({ bottom }: { bottom: number }) {
-  const insets = useSafeAreaInsets();
   const [key, setKey] = useState<Finding['key']>('roaster');
   const [open, setOpen] = useState<string | null>(null);
   const f = findings.find((x) => x.key === key)!;
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: bottom }}>
-        <TopBar />
-        <Text variant="title" role="heading">
+      <PageScroll title="Your rankings" bottom={bottom}>
+        <Text variant="display" role="heading">
           Your rankings
         </Text>
         <ScrollView
@@ -57,7 +54,7 @@ export function RankingsVersion({ bottom }: { bottom: number }) {
         <Text variant="meta" style={{ marginTop: 8 }}>
           Average stars · brews. Ranked from {MIN} rated brews; finished bags count with their averages.
         </Text>
-      </ScrollView>
+      </PageScroll>
     </Surface>
   );
 }

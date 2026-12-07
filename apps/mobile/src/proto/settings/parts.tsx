@@ -1,9 +1,9 @@
 // PROTO:settings — pieces the three settings versions share. Delete with src/proto.
-import { Button, Card, Icon, IconButton, PressableScale, Text, color, layout, motion, radii, space, Surface, tones } from '@dialed/native-ui';
+import { Button, Card, Icon, IconButton, PageHeader, PressableScale, Text, color, layout, motion, radii, space, Surface, tones, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Modal, Pressable, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
+import { Animated, Easing, Modal, Pressable, View, type ScrollViewInstance } from 'react-native';
+import Reanimated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { home } from '@/navigation';
@@ -13,21 +13,6 @@ import { exportAll, fakeSignIn, usePrefs } from './prefs';
 export function useBack() {
   const router = useRouter();
   return () => (router.canGoBack() ? router.back() : router.replace(home));
-}
-
-/** The pinned back button row at the top of a settings page. */
-export function TopBar({ title }: { title?: string }) {
-  const back = useBack();
-  return (
-    <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <IconButton icon="back" label="Back" onPress={back} />
-      {title ? (
-        <Text variant="label" role="heading">
-          {title}
-        </Text>
-      ) : null}
-    </View>
-  );
 }
 
 export function Group({ title, children, footer }: { title: string; children: ReactNode; footer?: string }) {
@@ -146,5 +131,51 @@ export function Sheet({ open, title, onClose, children }: { open: boolean; title
         </Surface>
       </Animated.View>
     </Modal>
+  );
+}
+
+/**
+ * A pushed page's scroll and header, matching main's pages (Brewer, Grinder): Liquid Glass back
+ * button pinned in the bar, the big `display` title in the content, and the progressive blur
+ * with a small title once it scrolls away. Goes inside the page's `Surface`.
+ */
+export function PageScroll({
+  title,
+  bottom,
+  gap,
+  actions,
+  scrollRef,
+  onContentSizeChange,
+  children,
+}: {
+  title: string;
+  bottom: number;
+  gap?: number;
+  actions?: ReactNode;
+  scrollRef?: Ref<ScrollViewInstance>;
+  onContentSizeChange?: () => void;
+  children: ReactNode;
+}) {
+  const router = useRouter();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
+  const back = () => (router.canGoBack() ? router.back() : router.replace(home));
+  return (
+    <>
+      <Reanimated.ScrollView
+        ref={scrollRef}
+        {...scrollProps}
+        onContentSizeChange={onContentSizeChange}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingTop: contentTop, paddingHorizontal: layout.gutter, paddingBottom: bottom, gap }}>
+        {children}
+      </Reanimated.ScrollView>
+      <PageHeader
+        title={title}
+        scrollY={scrollY}
+        top={top}
+        leading={<IconButton icon="back" label="Back" onPress={back} glass />}
+        actions={actions}
+      />
+    </>
   );
 }

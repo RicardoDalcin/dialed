@@ -1,20 +1,13 @@
 // PROTO:insights — pieces the three insights versions share. Delete with src/proto.
-import { IconButton, Text, color, radii } from '@dialed/native-ui';
+import { IconButton, PageHeader, Text, color, layout, radii, usePageHeader } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { View, type ScrollViewInstance } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 
 import { home } from '@/navigation';
 
 import { MIN, fmt, type Group } from './findings';
-
-export function TopBar() {
-  const router = useRouter();
-  return (
-    <View style={{ height: 56, flexDirection: 'row', alignItems: 'center' }}>
-      <IconButton icon="back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(home))} />
-    </View>
-  );
-}
 
 /**
  * Small horizontal bars on the 1–5 rating scale. The best group is orange, the rest sand;
@@ -52,5 +45,51 @@ export function Bars({ groups, limit = 4 }: { groups: Group[]; limit?: number })
         );
       })}
     </View>
+  );
+}
+
+/**
+ * A pushed page's scroll and header, matching main's pages (Brewer, Grinder): Liquid Glass back
+ * button pinned in the bar, the big `display` title in the content, and the progressive blur
+ * with a small title once it scrolls away. Goes inside the page's `Surface`.
+ */
+export function PageScroll({
+  title,
+  bottom,
+  gap,
+  actions,
+  scrollRef,
+  onContentSizeChange,
+  children,
+}: {
+  title: string;
+  bottom: number;
+  gap?: number;
+  actions?: ReactNode;
+  scrollRef?: Ref<ScrollViewInstance>;
+  onContentSizeChange?: () => void;
+  children: ReactNode;
+}) {
+  const router = useRouter();
+  const { scrollY, top, contentTop, scrollProps } = usePageHeader();
+  const back = () => (router.canGoBack() ? router.back() : router.replace(home));
+  return (
+    <>
+      <Reanimated.ScrollView
+        ref={scrollRef}
+        {...scrollProps}
+        onContentSizeChange={onContentSizeChange}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingTop: contentTop, paddingHorizontal: layout.gutter, paddingBottom: bottom, gap }}>
+        {children}
+      </Reanimated.ScrollView>
+      <PageHeader
+        title={title}
+        scrollY={scrollY}
+        top={top}
+        leading={<IconButton icon="back" label="Back" onPress={back} glass />}
+        actions={actions}
+      />
+    </>
   );
 }

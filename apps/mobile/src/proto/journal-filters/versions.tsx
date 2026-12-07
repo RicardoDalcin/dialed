@@ -218,3 +218,74 @@ export function SearchFilters({ filters: f, set, query, setQuery }: Props & { qu
     </View>
   );
 }
+
+// ——— Quick + sheet (Ricardo's ask after the first round) ———
+
+/**
+ * Method as a quick chip row, always in view; bag and rating behind a Filter chip at the
+ * front of the row that opens a sheet. Active sheet filters show under the row, each removable.
+ */
+export function QuickFilters({ filters: f, set }: Props) {
+  const [open, setOpen] = useState(false);
+  const sheet = Number(!!f.bag) + Number(f.rating !== 'any');
+  const count = apply(f).length;
+  const extra = activeLabels(f).filter((a) => !('method' in a.clear));
+  return (
+    <>
+      <View style={{ marginTop: 12, gap: 8 }}>
+        <ChipRow>
+          <Chip selected={sheet > 0} onPress={() => setOpen(true)}>
+            {sheet ? `Filter · ${sheet}` : 'Filter'}
+          </Chip>
+          <View style={{ width: 1, alignSelf: 'stretch', marginVertical: 10, backgroundColor: color.divider }} />
+          <Chip selected={!f.method} onPress={() => set({ method: null })}>
+            All
+          </Chip>
+          {methodOptions.map((m) => (
+            <Chip key={m.id} icon={m.icon} selected={f.method === m.id} onPress={() => set({ method: f.method === m.id ? null : m.id })}>
+              {m.label}
+            </Chip>
+          ))}
+        </ChipRow>
+        {extra.length ? (
+          <ChipRow>
+            {extra.map((a) => (
+              <Chip key={a.label} icon="close" onPress={() => set(a.clear)}>
+                {a.label}
+              </Chip>
+            ))}
+          </ChipRow>
+        ) : null}
+      </View>
+      <Sheet open={open} onClose={() => setOpen(false)}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text variant="label" role="heading">
+            Filter brews
+          </Text>
+          {sheet ? (
+            <Button variant="plain" size="sm" onPress={() => set({ bag: null, rating: 'any' })}>
+              Clear
+            </Button>
+          ) : null}
+        </View>
+        <Section title="Bag">
+          {bagOptions.map((b) => (
+            <Chip key={b.id} selected={f.bag === b.id} onPress={() => set({ bag: f.bag === b.id ? null : b.id })}>
+              {b.label}
+            </Chip>
+          ))}
+        </Section>
+        <Section title="Rating">
+          {ratingOptions.map((r) => (
+            <Chip key={r.id} selected={f.rating === r.id} onPress={() => set({ rating: r.id })}>
+              {r.label}
+            </Chip>
+          ))}
+        </Section>
+        <Button variant="primary" size="lg" onPress={() => setOpen(false)} style={{ alignSelf: 'stretch' }}>
+          {count ? `Show ${count} brew${count === 1 ? '' : 's'}` : 'Nothing matches'}
+        </Button>
+      </Sheet>
+    </>
+  );
+}

@@ -3,10 +3,9 @@
 import { Button, ChoiceGroup, Surface, Text, layout, space } from '@dialed/native-ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
-import { Divider, Group, Row, Sheet, TopBar, useAccount, useExport } from './parts';
+import { Divider, Group, Row, Sheet, PageScroll, useAccount, useExport } from './parts';
 import {
   rateLaterWords,
   ratioExample,
@@ -31,7 +30,6 @@ const onOff = [
 ] as const;
 
 export function ListVersion({ bottom }: { bottom: number }) {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const p = usePrefs();
   const acct = useAccount();
@@ -43,9 +41,7 @@ export function ListVersion({ bottom }: { bottom: number }) {
 
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
-      <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: layout.gutter, paddingBottom: bottom, gap: layout.section }}>
-        <TopBar />
+      <PageScroll title="Settings" bottom={bottom} gap={layout.section}>
         <Text variant="display" role="heading">
           Settings
         </Text>
@@ -92,7 +88,7 @@ export function ListVersion({ bottom }: { bottom: number }) {
           <Divider />
           <Row title="Version" value="1.0 prototype" />
         </Group>
-      </ScrollView>
+      </PageScroll>
 
       <Sheet open={open === 'units'} title="Units" onClose={close}>
         <ChoiceGroup<Units>

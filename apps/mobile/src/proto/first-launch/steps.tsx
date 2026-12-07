@@ -57,7 +57,7 @@ export function StepsVersion({ bottom }: { bottom: number }) {
               </View>
             ) : null}
             <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              {page > 0 ? <IconButton icon="back" label="Back" onPress={() => setPage(page - 1)} /> : <View style={{ width: 44 }} />}
+              {page > 0 ? <IconButton icon="back" label="Back" onPress={() => setPage(page - 1)} glass /> : <View style={{ width: 44 }} />}
               <Text variant="meta" tabular aria-live="polite">
                 {page + 1} of {pages.length}
               </Text>
