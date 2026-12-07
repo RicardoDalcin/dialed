@@ -10,6 +10,7 @@ import {
   View,
   type LayoutChangeEvent,
   type StyleProp,
+  type ViewInstance,
   type ViewStyle,
 } from 'react-native';
 
@@ -218,37 +219,6 @@ export function Dock<K extends string, M extends string = string>({
     />
   );
 
-  const tabItems = tabs.map((t) => {
-    const on = t.key === active;
-    const fg = on ? tones.cream.text : tones.cream.textMuted;
-    return (
-      <Pressable
-        key={t.key}
-        role="tab"
-        aria-selected={on}
-        aria-label={t.label}
-        onPress={() => onTabPress(t.key)}
-        style={[
-          {
-            flex: 1,
-            height: 50,
-            borderRadius: 25,
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 1,
-            backgroundColor: on ? color.surfaceStrong : 'transparent',
-          },
-          pointer,
-        ]}>
-        <Icon name={t.icon} size={24} color={fg} />
-        <RNText numberOfLines={1} maxFontSizeMultiplier={1.2} style={[typeScale.micro, { color: fg }]}>
-          {t.label}
-        </RNText>
-      </Pressable>
-    );
-  });
-  const pill: ViewStyle = { flex: 1, flexDirection: 'row', padding: 5, borderRadius: 30 };
-
   return (
     <View style={[StyleSheet.absoluteFill, passThrough.box, style]} onLayout={onLayout}>
       <View
@@ -266,15 +236,7 @@ export function Dock<K extends string, M extends string = string>({
           },
           passThrough.box,
         ]}>
-        {glass ? (
-          <GlassView role="tablist" glassEffectStyle="regular" style={pill}>
-            {tabItems}
-          </GlassView>
-        ) : (
-          <View role="tablist" style={[pill, { backgroundColor: raised, boxShadow: elevation.floating }]}>
-            {tabItems}
-          </View>
-        )}
+        <TabPill tabs={tabs} active={active} glass={glass} onTabPress={onTabPress} onFeedback={onFeedback} />
         {/* The Brew button floats above the menu's scrim, so it's placed separately. */}
         <View style={{ width: BUTTON }} />
       </View>
@@ -309,6 +271,177 @@ export function Dock<K extends string, M extends string = string>({
           ) : null}
           {button}
         </>
+      )}
+    </View>
+  );
+}
+
+/** The pill's padding: the lens sits this far inside its edge. */
+const PILL_PAD = 5;
+const TAB_HEIGHT = 50;
+/** The lens swells this much while a finger holds it, the way iOS 26's does. */
+const LENS_SCALE = 1.12;
+/** Fast enough to stay under the finger, soft enough to read as liquid. */
+const LENS_FOLLOW = { stiffness: 520, damping: 38, mass: 1 };
+const LENS_SETTLE = { stiffness: 320, damping: 28, mass: 1 };
+
+type TabPillProps<K extends string> = {
+  tabs: readonly DockTab<K>[];
+  active: K;
+  glass: boolean;
+  onTabPress: (key: K) => void;
+  onFeedback?: (event: DockFeedback) => void;
+};
+
+/**
+ * The tabs, with one lens behind the selected one. Like iOS 26's tab bar, a
+ * finger can land anywhere on the pill and slide: the lens swells and follows
+ * it, a selection tick plays each time it crosses into another tab (or lands
+ * on one that isn't selected), and letting go selects the tab under it. A tap
+ * is the same gesture without the slide.
+ *
+ * On native one PanResponder on the pill takes the whole gesture; the tabs
+ * stay Pressables so screen readers can still activate them. Web keeps plain
+ * taps: a mouse doesn't scrub.
+ */
+function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback }: TabPillProps<K>) {
+  const activeIndex = Math.max(0, tabs.findIndex((t) => t.key === active));
+  const [inner, setInner] = useState(0);
+  const tabWidth = tabs.length ? inner / tabs.length : 0;
+  const [lensX] = useState(() => new Animated.Value(0));
+  const [lensScale] = useState(() => new Animated.Value(1));
+  // The tab under the finger while it's down; null when nothing's held.
+  const [held, setHeld] = useState<number | null>(null);
+  const box = useRef<ViewInstance>(null);
+  const boxX = useRef(0);
+  const holding = useRef(false);
+  const placed = useRef(false);
+
+  const latest = useRef({ tabs, activeIndex, tabWidth, inner, onTabPress, onFeedback });
+  useEffect(() => {
+    latest.current = { tabs, activeIndex, tabWidth, inner, onTabPress, onFeedback };
+  });
+
+  const measure = () => box.current?.measureInWindow((x) => (boxX.current = x));
+
+  // The lens rests on the selected tab, and glides there when the tab changes some other way.
+  useEffect(() => {
+    if (!tabWidth || holding.current) return;
+    if (!placed.current) {
+      placed.current = true;
+      lensX.setValue(activeIndex * tabWidth);
+      return;
+    }
+    Animated.spring(lensX, { toValue: activeIndex * tabWidth, ...LENS_SETTLE, useNativeDriver: nativeDriver }).start();
+  }, [activeIndex, tabWidth, lensX]);
+
+  const [responder] = useState(() => {
+    let over = 0;
+    const swell = (to: number) =>
+      Animated.spring(lensScale, { toValue: to, ...LENS_SETTLE, useNativeDriver: nativeDriver }).start();
+    const follow = (pageX: number) => {
+      const { tabWidth: w, inner: total, tabs: list } = latest.current;
+      const x = pageX - boxX.current - PILL_PAD;
+      Animated.spring(lensX, {
+        toValue: Math.min(Math.max(x - w / 2, 0), total - w),
+        ...LENS_FOLLOW,
+        useNativeDriver: nativeDriver,
+      }).start();
+      const next = Math.min(Math.max(Math.floor(x / w), 0), list.length - 1);
+      if (next !== over) {
+        over = next;
+        setHeld(next);
+        latest.current.onFeedback?.('select');
+      }
+    };
+    const settle = (index: number) => {
+      holding.current = false;
+      setHeld(null);
+      swell(1);
+      Animated.spring(lensX, { toValue: index * latest.current.tabWidth, ...LENS_SETTLE, useNativeDriver: nativeDriver }).start();
+    };
+
+    return PanResponder.create({
+      onStartShouldSetPanResponderCapture: () => latest.current.tabWidth > 0,
+      onMoveShouldSetPanResponderCapture: () => latest.current.tabWidth > 0,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => {
+        holding.current = true;
+        over = latest.current.activeIndex;
+        setHeld(over);
+        measure();
+        swell(LENS_SCALE);
+        follow(e.nativeEvent.pageX);
+      },
+      onPanResponderMove: (e) => follow(e.nativeEvent.pageX),
+      onPanResponderRelease: () => {
+        const tab = latest.current.tabs[over];
+        settle(over);
+        if (tab) latest.current.onTabPress(tab.key);
+      },
+      onPanResponderTerminate: () => settle(latest.current.activeIndex),
+    });
+  });
+
+  const lit = held ?? activeIndex;
+  const items = tabs.map((t, i) => {
+    const fg = i === lit ? tones.cream.text : tones.cream.textMuted;
+    return (
+      <Pressable
+        key={t.key}
+        role="tab"
+        aria-selected={t.key === active}
+        aria-label={t.label}
+        onPress={() => {
+          if (t.key !== active) onFeedback?.('select');
+          onTabPress(t.key);
+        }}
+        style={[{ flex: 1, height: TAB_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 1 }, pointer]}>
+        <Icon name={t.icon} size={24} color={fg} />
+        <RNText numberOfLines={1} maxFontSizeMultiplier={1.2} style={[typeScale.micro, { color: fg }]}>
+          {t.label}
+        </RNText>
+      </Pressable>
+    );
+  });
+
+  const lens = tabWidth ? (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: PILL_PAD,
+        top: PILL_PAD,
+        width: tabWidth,
+        height: TAB_HEIGHT,
+        borderRadius: TAB_HEIGHT / 2,
+        backgroundColor: color.surfaceStrong,
+        pointerEvents: 'none',
+        transform: [{ translateX: lensX }, { scale: lensScale }],
+      }}
+    />
+  ) : null;
+
+  const pill: ViewStyle = { flex: 1, flexDirection: 'row', padding: PILL_PAD, borderRadius: 30 };
+  return (
+    <View
+      ref={box}
+      role="tablist"
+      style={{ flex: 1 }}
+      onLayout={(e) => {
+        setInner(e.nativeEvent.layout.width - PILL_PAD * 2);
+        measure();
+      }}
+      {...(Platform.OS === 'web' ? null : responder.panHandlers)}>
+      {glass ? (
+        <GlassView glassEffectStyle="regular" style={pill}>
+          {lens}
+          {items}
+        </GlassView>
+      ) : (
+        <View style={[pill, { backgroundColor: raised, boxShadow: elevation.floating }]}>
+          {lens}
+          {items}
+        </View>
       )}
     </View>
   );
