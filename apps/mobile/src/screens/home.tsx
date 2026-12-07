@@ -125,7 +125,7 @@ export default function HomeScreen() {
         top={top}
         titleAt={180}
         actionsAt={0}
-        leading={<IconButton icon="person" label="Profile and settings" onPress={() => router.navigate('/gear')} glass />}
+        leading={<IconButton icon="person" label="Profile and settings" onPress={() => router.push('/settings')} glass />}
         actions={<IconButton icon="scan" label="Scan a bag" onPress={() => router.push({ pathname: '/bag/new', params: { scan: '1' } })} glass />}
       />
       <SavedToast />
