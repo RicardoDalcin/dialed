@@ -1,5 +1,6 @@
 import type { BoldTone, TextureId } from '@dialed/native-ui';
 
+import { BagReader, type BagLabelResult } from '../../modules/bag-reader';
 import { finishedBags } from './beans';
 import { methods, openBags, type Bag } from './sample';
 
@@ -14,6 +15,8 @@ export type Draft = {
   usual: string;
   /** Comma separated, as typed. */
   notes: string;
+  /** Producer, variety, process, altitude: only from a scan for now. */
+  facts?: Bag['facts'];
 };
 
 export const emptyDraft: Draft = {
@@ -88,23 +91,38 @@ export function bagFromDraft(d: Draft, look = nextLook()): Bag {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean),
-    facts: {},
+    facts: d.facts ?? {},
     brews: [],
   };
 }
 
 /** What photos of a bag's labels say, field by field. */
 export type LabelReading = Partial<Omit<Draft, 'usual'>> & {
-  /** True while label reading isn't built: the values are a fixed sample, not from the photos. */
+  /** True when label reading couldn't run here: the values are a fixed sample, not from the photos. */
   sample: boolean;
+  /** Proof of concept: what the on-device reader saw, to judge how well it works. */
+  device?: BagLabelResult;
 };
 
+/** The fields a reading can fill, without the extras. */
+export function readingFields({ sample: _, device: __, ...fields }: LabelReading): Partial<Draft> {
+  return fields;
+}
+
+/** Whether the on-device reader is in this build (a dev build on iOS, not Expo Go). */
+export const canReadOnDevice = () => BagReader !== undefined;
+
 /**
- * Reads the bag's labels from its photos. Not built yet: it answers with a
+ * Reads the bag's labels from its photos, on the phone: Vision reads the text,
+ * then Apple's on-device model picks out the fields (modules/bag-reader).
+ * Where that isn't in the build (Expo Go, Android, web) it answers with a
  * fixed sample so the form can show what a reading fills in, and says so.
- * Real reading replaces the body; the screen already handles the shape.
  */
 export async function readLabels(photos: string[]): Promise<LabelReading> {
+  if (BagReader) {
+    const device = await BagReader.readLabels(photos);
+    return { ...fromDevice(device), sample: false, device };
+  }
   await new Promise((r) => setTimeout(r, photos.length > 1 ? 1600 : 1200));
   return {
     sample: true,
@@ -115,4 +133,36 @@ export async function readLabels(photos: string[]): Promise<LabelReading> {
     weight: 250,
     notes: 'Blackcurrant, rhubarb, cane sugar',
   };
+}
+
+/** The draft fields a device reading fills in. Anything it didn't find stays as it was. */
+function fromDevice(r: BagLabelResult): Partial<Draft> {
+  const f = r.fields;
+  if (!f) return {};
+  const out: Partial<Draft> = {};
+  if (f.roaster) out.roaster = f.roaster;
+  if (f.name) out.name = f.name;
+  if (f.origin) out.origin = f.origin;
+  if (f.tastingNotes?.length) out.notes = f.tastingNotes.join(', ');
+  if (f.weightGrams && f.weightGrams >= 50 && f.weightGrams <= 5000) out.weight = Math.round(f.weightGrams);
+  const days = daysSince(f.roastDate);
+  if (days !== undefined) out.roastedDaysAgo = days;
+  const facts: NonNullable<Draft['facts']> = {};
+  if (f.producer) facts.producer = f.producer;
+  if (f.varieties?.length) facts.variety = f.varieties.join(', ');
+  if (f.process) facts.process = f.process;
+  if (f.altitude) facts.altitude = f.altitude;
+  if (Object.keys(facts).length) out.facts = facts;
+  return out;
+}
+
+/** Whole days from a YYYY-MM-DD roast date to today, if it's a plausible one (not in the future, under a year). */
+function daysSince(iso: string | undefined) {
+  const m = iso?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return undefined;
+  const roasted = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((today.getTime() - roasted.getTime()) / DAY);
+  return days >= 0 && days <= 365 ? days : undefined;
 }

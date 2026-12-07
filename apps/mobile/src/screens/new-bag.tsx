@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MethodChoice, RoastedChoice, SizeChoice } from '@/components/bag-choices';
 import { LabelScanner } from '@/components/label-scanner';
+import { ScanDetails } from '@/components/scan-details';
 import { grams } from '@/data/format';
 import { useKeyboardLift } from '@/hooks/use-keyboard-lift';
 import {
@@ -34,6 +35,7 @@ import {
   missing,
   nextLook,
   readLabels,
+  readingFields,
   shortName,
   type Draft,
   type LabelReading,
@@ -68,8 +70,7 @@ export default function NewBagScreen() {
 
   const read = async (taken: string[]) => {
     const r = await readLabels(taken);
-    const { sample: _, ...fields } = r;
-    setD((x) => ({ ...x, ...fields }));
+    setD((x) => ({ ...x, ...readingFields(r) }));
     setPhotos(taken);
     setReading(r);
     setTried(false);
@@ -130,7 +131,7 @@ export default function NewBagScreen() {
                       Filled in from {photos.length === 1 ? 'your photo' : `${photos.length} photos`}
                     </Text>
                     {reading.sample ? (
-                      <Text variant="meta">Sample values for now: reading labels isn’t built yet.</Text>
+                      <Text variant="meta">Sample values: reading labels needs a dev build on an iPhone.</Text>
                     ) : null}
                   </View>
                   <Button variant="plain" size="sm" onPress={() => setScanning(true)}>
@@ -148,6 +149,7 @@ export default function NewBagScreen() {
                     />
                   ))}
                 </View>
+                {reading.device ? <ScanDetails result={reading.device} /> : null}
               </Card>
             ) : (
               <PressableScale role="button" aria-label="Scan the bag" onPress={() => setScanning(true)}>
