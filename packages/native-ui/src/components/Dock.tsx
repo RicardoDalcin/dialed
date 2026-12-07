@@ -14,6 +14,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import Reanimated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+
 import type { IconName, UiIconName } from '../icons/paths';
 import { alpha, color, elevation, layout, motion, radii, tones, typeScale, type BoldTone } from '../tokens';
 import { GlassContainer, GlassView, useGlass } from './glass';
@@ -308,8 +310,9 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
   const activeIndex = Math.max(0, tabs.findIndex((t) => t.key === active));
   const [inner, setInner] = useState(0);
   const tabWidth = tabs.length ? inner / tabs.length : 0;
-  const [lensX] = useState(() => new Animated.Value(0));
-  const [lensScale] = useState(() => new Animated.Value(1));
+  // Reanimated, so each new finger position retargets the running spring on the UI thread.
+  const lensX = useSharedValue(0);
+  const lensScale = useSharedValue(1);
   // The tab under the finger while it's down; null when nothing's held.
   const [held, setHeld] = useState<number | null>(null);
   const box = useRef<ViewInstance>(null);
@@ -329,24 +332,19 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
     if (!tabWidth || holding.current) return;
     if (!placed.current) {
       placed.current = true;
-      lensX.setValue(activeIndex * tabWidth);
+      lensX.set(activeIndex * tabWidth);
       return;
     }
-    Animated.spring(lensX, { toValue: activeIndex * tabWidth, ...LENS_SETTLE, useNativeDriver: nativeDriver }).start();
+    lensX.set(withSpring(activeIndex * tabWidth, LENS_SETTLE));
   }, [activeIndex, tabWidth, lensX]);
 
   const [responder] = useState(() => {
     let over = 0;
-    const swell = (to: number) =>
-      Animated.spring(lensScale, { toValue: to, ...LENS_SETTLE, useNativeDriver: nativeDriver }).start();
+    const swell = (to: number) => lensScale.set(withSpring(to, LENS_SETTLE));
     const follow = (pageX: number) => {
       const { tabWidth: w, inner: total, tabs: list } = latest.current;
       const x = pageX - boxX.current - PILL_PAD;
-      Animated.spring(lensX, {
-        toValue: Math.min(Math.max(x - w / 2, 0), total - w),
-        ...LENS_FOLLOW,
-        useNativeDriver: nativeDriver,
-      }).start();
+      lensX.set(withSpring(Math.min(Math.max(x - w / 2, 0), total - w), LENS_FOLLOW));
       const next = Math.min(Math.max(Math.floor(x / w), 0), list.length - 1);
       if (next !== over) {
         over = next;
@@ -358,7 +356,7 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
       holding.current = false;
       setHeld(null);
       swell(1);
-      Animated.spring(lensX, { toValue: index * latest.current.tabWidth, ...LENS_SETTLE, useNativeDriver: nativeDriver }).start();
+      lensX.set(withSpring(index * latest.current.tabWidth, LENS_SETTLE));
     };
 
     return PanResponder.create({
@@ -366,6 +364,7 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
       onMoveShouldSetPanResponderCapture: () => latest.current.tabWidth > 0,
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: (e) => {
+        console.log('[tabpill] grant', e.nativeEvent.pageX, boxX.current, latest.current.tabWidth);
         holding.current = true;
         over = latest.current.activeIndex;
         setHeld(over);
@@ -373,13 +372,20 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
         swell(LENS_SCALE);
         follow(e.nativeEvent.pageX);
       },
-      onPanResponderMove: (e) => follow(e.nativeEvent.pageX),
+      onPanResponderMove: (e) => {
+        console.log('[tabpill] move', e.nativeEvent.pageX);
+        follow(e.nativeEvent.pageX);
+      },
       onPanResponderRelease: () => {
+        console.log('[tabpill] release', over);
         const tab = latest.current.tabs[over];
         settle(over);
         if (tab) latest.current.onTabPress(tab.key);
       },
-      onPanResponderTerminate: () => settle(latest.current.activeIndex),
+      onPanResponderTerminate: () => {
+        console.log('[tabpill] terminate');
+        settle(latest.current.activeIndex);
+      },
     });
   });
 
@@ -405,9 +411,12 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
     );
   });
 
+  const lensMotion = useAnimatedStyle(() => ({
+    transform: [{ translateX: lensX.get() }, { scale: lensScale.get() }],
+  }));
   const lens = tabWidth ? (
-    <Animated.View
-      style={{
+    <Reanimated.View
+      style={[{
         position: 'absolute',
         left: PILL_PAD,
         top: PILL_PAD,
@@ -416,8 +425,7 @@ function TabPill<K extends string>({ tabs, active, glass, onTabPress, onFeedback
         borderRadius: TAB_HEIGHT / 2,
         backgroundColor: color.surfaceStrong,
         pointerEvents: 'none',
-        transform: [{ translateX: lensX }, { scale: lensScale }],
-      }}
+      }, lensMotion]}
     />
   ) : null;
 

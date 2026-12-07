@@ -20,6 +20,7 @@ import { ScrollView, SectionList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabScrollToTop } from '@/hooks/use-tab-scroll-to-top';
 import { dayKey, dayLabel, score, time, type Entry } from '@/data/journal';
 import {
   activeLabels,
@@ -44,6 +45,7 @@ const List = Animated.createAnimatedComponent(SectionList<Entry, { title: string
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
   const { scrollY, top, contentTop, scrollProps } = usePageHeader();
+  const scrollRef = useTabScrollToTop();
   const filters = useJournalFilters();
   const list = apply(filters);
 
@@ -58,6 +60,7 @@ export default function JournalScreen() {
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <List
+        ref={scrollRef}
         {...scrollProps}
         sections={sections}
         keyExtractor={(e) => e.id}

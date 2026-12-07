@@ -21,6 +21,7 @@ import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabScrollToTop } from '@/hooks/use-tab-scroll-to-top';
 import {
   bagState,
   bagStateLabel,
@@ -44,6 +45,7 @@ export default function HomeScreen() {
   const sortedBags = sortBags(useOpenBags());
   const featured = sortedBags[0];
   const { scrollY, top, contentTop, scrollProps } = usePageHeader();
+  const scrollRef = useTabScrollToTop();
   // Pulling down past the top (iOS bounce) moves the content but not the texture:
   // it shifts up by exactly the overscroll. Scrolling down, it scrolls away as usual.
   const pin = useAnimatedStyle(() => ({ transform: [{ translateY: Math.min(0, scrollY.get()) }] }));
@@ -51,6 +53,7 @@ export default function HomeScreen() {
   return (
     <Surface tone="cream" style={{ flex: 1 }}>
       <Animated.ScrollView
+        ref={scrollRef}
         {...scrollProps}
         contentContainerStyle={{
           paddingTop: contentTop,
